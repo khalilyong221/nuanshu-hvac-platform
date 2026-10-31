@@ -225,6 +225,9 @@
   .lg-sub{ font-size:12px; color: var(--ink-muted); }
   .lg-code{ display:flex; gap:8px; }
   .lg-code input{ flex:1; min-width:0; }
+  /* 只读的演示验证码：视觉上明确「这不是你能输的」，而不是伪装成一个真输入框 */
+  .lg-code input[readonly]{ background: var(--surface-sunken); color: var(--ink-faint); cursor:default; }
+  .lg-fixed{ font-size:10.5px; font-weight:400; color: var(--brass-ink); opacity:.85; margin-left:4px; }
   .lg-code button{ flex:none; border:1px solid var(--brass); background:transparent; color: var(--brass-ink); border-radius: var(--radius-s); padding:0 12px; font-size:12px; font-family:inherit; cursor:pointer; white-space:nowrap; }
   .lg-code button:disabled{ border-color: var(--border-strong); color: var(--ink-faint); cursor:default; }
   .lg-agree{ display:flex; align-items:flex-start; gap:7px; font-size:11px; color: var(--ink-muted); line-height:1.5; cursor:pointer; }
@@ -576,6 +579,49 @@
   var roomTarget = { living:25.5, master:25.1, kids:25.5, study:23.8 };
   var roomMode = { living:'heat', master:'heat', kids:'heat', study:'heat' };
 
+  /* ============================================================ */
+  /* 暖通侧 · 三端共享房间状态（nuanshu-rooms-v1）                      */
+  /* ------------------------------------------------------------ */
+  /* 权威源是 panel.html 的 8 个房间；本页展示其中常用 4 间，是派生视图。  */
+  /* 写入时只覆盖这 4 间的字段，并把面板独有的 fan 原样带回去，            */
+  /* 不会把 8 间冲成 4 间。                                            */
+  /* 在这之前暖通侧两端各存一份硬编码，面板调温度本页不变 —— 那正是       */
+  /* 「三端联动」最大的破绽（智能家居能联、主功能不能）。                  */
+  /* ============================================================ */
+  var RM_KEY = 'nuanshu-rooms-v1';
+  function rmLoad(){
+    try{ var o = JSON.parse(localStorage.getItem(RM_KEY)); if(o && o.rooms) return o; }catch(e){}
+    return null;
+  }
+  function rmApply(){            // 存储 → 本页 4 间房
+    var o = rmLoad(); if(!o) return;
+    rooms.forEach(function(r){
+      var s = o.rooms[r.key]; if(!s) return;
+      if(typeof s.on === 'boolean') r.on = s.on;
+      if(typeof s.target === 'number') roomTarget[r.key] = s.target;
+      if(s.mode) roomMode[r.key] = s.mode;
+      if(typeof s.temp === 'number') r.temp = s.temp;
+      if(typeof s.humidity === 'number') r.humidity = s.humidity;
+    });
+  }
+  function rmPush(){             // 本页 4 间房 → 存储（只动这 4 间）
+    var o = rmLoad() || { v:1, rooms:{} };
+    rooms.forEach(function(r){
+      var prev = o.rooms[r.key] || {};
+      o.rooms[r.key] = {
+        on: r.on, target: roomTarget[r.key], mode: roomMode[r.key],
+        temp: r.temp, humidity: r.humidity,
+        // 风速只有面板能调，这里原样保留，别覆盖掉
+        fan: (typeof prev.fan === 'number' ? prev.fan : 2)
+      };
+    });
+    o.v = 1; o.source = 'app'; o.updatedAt = Date.now();
+    try{ localStorage.setItem(RM_KEY, JSON.stringify(o)); }catch(e){}
+  }
+  window.addEventListener('storage', function(e){
+    if(e.key === RM_KEY){ rmApply(); render(); }
+  });
+
   var modes = [
     { key:'cool', label:'制冷', icon:'❄' },
     { key:'heat', label:'制热', icon:'☀' },
@@ -583,17 +629,18 @@
     { key:'dry',  label:'除湿', icon:'⬦' }
   ];
 
-  /* ⚠️ scenes[].rooms 的目标温度与 panel.html 的 scenes 同源（同一户、同一时刻），
+  /* scenes[].rooms 的目标温度与 panel.html 的 scenes 同源（同一户、同一时刻），
      只保留本页 4 个房间里 panel 同名房间也有目标的那些：
        回家 = 把房间拉回各自设定值（panel 客厅 25.5 / 老人房 25.5）→ 取本页 roomTarget
+       离家 = 全屋 18℃ 防冻待机（panel 打 6 间，本页占其中 4 间，值完全一致）
        睡眠 = 主卧 23 · 儿童房 24（panel 原值）
        节能 = 客厅 27 · 主卧 26（panel 原值，未变）
        观影 / 烹饪 = 本页自有（panel 打的是影视厅 / 厨房，本页无这两个房间）
-     ⛔ 「离家」两边语义不同：panel 是「全屋降到 18℃ 低温待机」，本页是「关闭全部设备」
-        （靠 rooms:[] 触发，见 runScene）。属已知差异，不在本轮改动范围。 */
+     ✅ 「离家」两端已统一为「18℃ 防冻待机」。原来本页是「关闭全部设备」，与面板相反，
+        而且工程上是错的 —— 直接关设备会让管道冻裂。 */
   var scenes = [
     { key:'home',  label:'回家', icon:'🏠', built:true,  rooms:[['living',25.5],['master',25.1]] },
-    { key:'away',  label:'离家', icon:'🚪', built:true,  rooms:[] },
+    { key:'away',  label:'离家', icon:'🚪', built:true,  rooms:[['living',18],['master',18],['kids',18],['study',18]] },
     { key:'sleep', label:'睡眠', icon:'🌙', built:true,  rooms:[['master',23],['kids',24]] },
     { key:'eco',   label:'节能', icon:'🍃', built:true,  rooms:[['living',27],['master',26]] },
     { key:'movie', label:'观影', icon:'🎬', built:true,  rooms:[['living',25]] },
@@ -1132,7 +1179,10 @@
   function focusFirstError(){ var first = document.querySelector('.np-field.invalid'); if(first) first.scrollIntoView({ block:'center' }); }
 
   /* ---------- 登录 ---------- */
-  var lg = { phone:'', code:'', agree:false, errs:{}, countdown:0 };
+  /* 演示环境没有服务端，验证码固定 123456 —— 所以不做「发短信」的假动作，
+     直接把固定码预填进去并只读展示。原来那套 /^\d{6}$/ 校验看起来能防、实际什么都防不住。 */
+  var DEMO_CODE = '123456';
+  var lg = { phone:'', code:DEMO_CODE, agree:false, errs:{}, countdown:0 };
   var lgTimer = null;
   function loginHtml(){
     var e = lg.errs;
@@ -1140,8 +1190,8 @@
       + '<div class="lg-brand"><div class="lg-logo"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="15" fill="#173f37"/><path d="M17.9 46.1A20 20 0 1 1 46.1 46.1" fill="none" stroke="#2c6457" stroke-width="4" stroke-linecap="round"/><path d="M17.9 46.1A20 20 0 1 1 49.3 22" fill="none" stroke="#f4b860" stroke-width="4" stroke-linecap="round"/><circle cx="49.3" cy="22" r="3.4" fill="#fff0cf"/><path d="M32 21.5 42 29.5v11a2 2 0 0 1-2 2H24a2 2 0 0 1-2-2v-11Z" fill="#f3e3b5"/><circle cx="32" cy="35" r="3.4" fill="#e39b3c"/></svg></div>'
       + '<div class="lg-title">暖枢管家</div><div class="lg-sub">登录后查看和控制您名下的家庭</div></div>'
       + '<div class="' + fieldCls(e, 'phone') + '"><label for="lgPhone">手机号</label><input type="tel" id="lgPhone" maxlength="11" inputmode="numeric" autocomplete="tel" placeholder="请输入 11 位手机号" value="' + esc(lg.phone) + '">' + fieldErr(e, 'phone') + '</div>'
-      + '<div class="' + fieldCls(e, 'code') + '"><label for="lgCode">验证码</label><div class="lg-code"><input type="text" id="lgCode" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="6 位验证码" value="' + esc(lg.code) + '">'
-      + '<button type="button" id="lgSend"' + (lg.countdown ? ' disabled' : '') + '>' + (lg.countdown ? lg.countdown + ' 秒后重发' : '获取验证码') + '</button></div>' + fieldErr(e, 'code') + '</div>'
+      + '<div class="' + fieldCls(e, 'code') + '"><label for="lgCode">验证码<span class="lg-fixed">演示环境 · 固定 123456</span></label><div class="lg-code"><input type="text" id="lgCode" maxlength="6" readonly value="' + DEMO_CODE + '">'
+      + '<button type="button" id="lgSend" disabled>演示环境</button></div>' + fieldErr(e, 'code') + '</div>'
       + '<label class="lg-agree"><input type="checkbox" id="lgAgree"' + (lg.agree ? ' checked' : '') + '><span>我已阅读并同意<a href="#" onclick="return false">《用户协议》</a>和<a href="#" onclick="return false">《隐私政策》</a></span></label>' + fieldErr(e, 'agree')
       + '<button type="button" class="btn primary lg-btn" id="lgSubmit">登录</button>'
       + '<div class="lg-or">其他登录方式</div>'
@@ -1154,25 +1204,12 @@
     document.getElementById('lgAgree').addEventListener('change', function(e){ lg.agree = e.target.checked; lg.errs.agree = ''; });
     // 一键进入演示账号，无需输入手机号和验证码
     document.getElementById('lgDemo').addEventListener('click', function(){ doLogin(DEMO_PHONE, 'demo'); });
-    document.getElementById('lgSend').addEventListener('click', function(){
-      lg.phone = lg.phone.trim();
-      if(!/^1\d{10}$/.test(lg.phone)){ lg.errs = { phone:'请输入正确的 11 位手机号' }; render(); return; }
-      lg.errs = {}; lg.code = '123456'; lg.countdown = 60;
-      toast('演示环境：验证码 123456 已自动填入');
-      clearInterval(lgTimer);
-      lgTimer = setInterval(function(){
-        lg.countdown--;
-        var b = document.getElementById('lgSend');
-        if(b){ b.disabled = lg.countdown > 0; b.textContent = lg.countdown > 0 ? lg.countdown + ' 秒后重发' : '获取验证码'; }
-        if(lg.countdown <= 0) clearInterval(lgTimer);
-      }, 1000);
-      render();
-    });
+    // 演示环境没有短信通道：验证码是只读的固定值，这里不再有「获取验证码」的假动作
     document.getElementById('lgSubmit').addEventListener('click', function(){
       var e = {};
       lg.phone = lg.phone.trim(); lg.code = lg.code.trim();
       if(!/^1\d{10}$/.test(lg.phone)) e.phone = '请输入正确的 11 位手机号';
-      if(!/^\d{6}$/.test(lg.code)) e.code = '请输入 6 位验证码';
+      if(lg.code !== DEMO_CODE) e.code = '演示环境验证码固定为 ' + DEMO_CODE;
       if(!lg.agree) e.agree = '请先阅读并同意用户协议和隐私政策';
       lg.errs = e;
       if(Object.keys(e).length){ render(); return; }
@@ -1188,7 +1225,7 @@
     session = { phone:phone, via:via, loginAt:nowStr() };
     try{ localStorage.setItem(SESSION_KEY, JSON.stringify(session)); }catch(e){}
     clearInterval(lgTimer);
-    lg = { phone:'', code:'', agree:false, errs:{}, countdown:0 };
+    lg = { phone:'', code:DEMO_CODE, agree:false, errs:{}, countdown:0 };
     currentHomeId = null; currentTab = 'home'; homeView = 'list'; selectTab('home');
     render();
     var n = myHomes().length;
@@ -1738,7 +1775,13 @@
       else if(!home){ homeView = 'list'; body.innerHTML = noHomeHtml(); var b = document.getElementById('hmReqAdd'); if(b) b.addEventListener('click', openReqAdd); }
       else if(!isFlagship(home)){ homeView = 'list'; body.innerHTML = homeBarHtml(home) + accessBannerHtml(home) + reportCardHtml(home) + simpleHomeHtml(home) + dealerCardHtml(home); bindHomeBar(); bindAccessBanner(); bindReportCard(); bindDealerCard(); bindSimpleHome(); }
       else if(homeView==='smart'){ body.innerHTML = smartHtml(); bindSmart(); }
-      else { body.innerHTML = homeView==='list' ? homeListHtml() : roomDetailHtml(homeView); bindHome(); }
+      /* ⚠️ 这里原来两种视图都只调 bindHome()，导致房间详情页的
+         +/− 调温、模式选择、开关**一个都没绑上**（bindRoomDetail 是死代码）——
+         表现就是「小程序里房间页所有按钮都点不动」。按视图分开绑定。 */
+      else {
+        if(homeView==='list'){ body.innerHTML = homeListHtml(); bindHome(); }
+        else { body.innerHTML = roomDetailHtml(homeView); bindRoomDetail(homeView); }
+      }
     }
     else if(currentTab==='scenes'){ if(home && !isFlagship(home)){ body.innerHTML = notFlagshipNote('场景'); } else { body.innerHTML = scenesHtml(); bindScenes(); } }
     else if(currentTab==='history'){ if(home && !isFlagship(home)){ body.innerHTML = notFlagshipNote('历史数据'); } else { body.innerHTML = historyHtml(); bindHistory(); } }
@@ -1888,15 +1931,12 @@
   function runScene(key){
     activeScene = key;
     var s = scenes.filter(function(x){ return x.key===key; })[0];
-    if(s.rooms.length===0 && key==='away'){
-      rooms.forEach(function(r){ r.on=false; });
-    } else {
-      s.rooms.forEach(function(pair){
-        var r = rooms.filter(function(x){ return x.key===pair[0]; })[0];
-        if(r){ r.on = true; roomTarget[r.key] = pair[1]; }
-      });
-    }
-    toast('已执行「'+s.label+'」场景，相关设备已联动');
+    s.rooms.forEach(function(pair){
+      var r = rooms.filter(function(x){ return x.key===pair[0]; })[0];
+      if(r){ r.on = true; roomTarget[r.key] = pair[1]; }
+    });
+    rmPush();   // 场景 → 写回共享状态，面板那边会跟着变
+    toast('已执行「'+s.label+'」，'+s.rooms.length+' 个房间已联动调整');
     render();
   }
 
@@ -1916,11 +1956,11 @@
   }
   function bindRoomDetail(key){
     document.getElementById('rdBack').addEventListener('click', function(){ homeView='list'; render(); });
-    document.getElementById('rdMode').addEventListener('change', function(e){ roomMode[key]=e.target.value; });
-    document.getElementById('rdUp').addEventListener('click', function(){ roomTarget[key]=Math.min(30, roomTarget[key]+0.5); render(); });
-    document.getElementById('rdDown').addEventListener('click', function(){ roomTarget[key]=Math.max(16, roomTarget[key]-0.5); render(); });
+    document.getElementById('rdMode').addEventListener('change', function(e){ roomMode[key]=e.target.value; rmPush(); });
+    document.getElementById('rdUp').addEventListener('click', function(){ roomTarget[key]=Math.min(30, roomTarget[key]+0.5); rmPush(); render(); });
+    document.getElementById('rdDown').addEventListener('click', function(){ roomTarget[key]=Math.max(16, roomTarget[key]-0.5); rmPush(); render(); });
     document.getElementById('rdPower').addEventListener('click', function(){
-      var r = rooms.filter(function(x){ return x.key===key; })[0]; r.on = !r.on; render();
+      var r = rooms.filter(function(x){ return x.key===key; })[0]; r.on = !r.on; rmPush(); render();
     });
   }
 
@@ -1929,7 +1969,9 @@
   /* ============================================================ */
   function scenesHtml(){
     var list = scenes.map(function(s){
-      var sub = s.rooms.length ? s.rooms.map(function(p){ var r=rooms.filter(function(x){return x.key===p[0];})[0]; return r.name+' '+p[1]+'℃'; }).join(' · ') : '关闭全部设备';
+      // 「离家」4 个房间全是 18℃，逐个列出来太长，直接用一句自解释的文案
+      var sub = s.key === 'away' ? '全屋 18℃ 防冻待机'
+        : (s.rooms.length ? s.rooms.map(function(p){ var r=rooms.filter(function(x){return x.key===p[0];})[0]; return r.name+' '+p[1]+'℃'; }).join(' · ') : '关闭全部设备');
       return '<div class="scene-list-item"><span class="si">'+s.icon+'</span><span class="sn">'+s.label+'<div class="ssub">'+sub+'</div></span>'
         + '<button class="btn ghost sm" data-run="'+s.key+'" style="border:1px solid var(--border);">执行</button></div>';
     }).join('');
@@ -2175,6 +2217,11 @@
     if(sw) sw.addEventListener('click', function(){ var on = sw.getAttribute('aria-checked')!=='true'; sw.setAttribute('aria-checked', on); });
   }
 
+  // 先读面板写下的房间状态（如果面板开着过），再渲染；
+  // 若还没有共享基线（从没打开过面板），就先以自己的 4 间为准写一次，
+  // 这样三端从一开始就有同一个起点，而不是各跑各的默认值。
+  rmApply();
+  if(!rmLoad()) rmPush();
   render();
 })();
 </script>

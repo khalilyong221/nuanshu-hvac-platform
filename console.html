@@ -204,6 +204,14 @@
   .kpi-card .delta.up{ color: var(--good); }
   .kpi-card .delta.down{ color: var(--critical); }
   .kpi-card .delta.flat{ color: var(--ink-faint); }
+  /* 口径后缀：只在「全网汇总」口径的两张卡上出现 */
+  .kpi-card .label .kpi-scope{ font-style:normal; font-size:9.5px; font-weight:500; margin-left:5px;
+    padding:1px 4px; border-radius:3px; background: rgba(127,145,137,0.16); color: var(--ink-faint); letter-spacing:0; }
+  /* 演示数据集说明：紧贴 KPI 行的下一行 */
+  .kpi-demo{ font-size:10.5px; line-height:1.45; color: var(--ink-faint); margin:-6px 0 12px; }
+  .kpi-demo[hidden]{ display:none; }
+  .kpi-demo b{ color: var(--ink); font-weight:600; }
+  .kpi-demo span{ opacity:.8; }
 
   .breadcrumb{ display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink-faint); padding:12px 18px 0; flex-wrap:wrap; }
   .breadcrumb .cur{ color:var(--ink); font-weight:600; }
@@ -486,6 +494,10 @@
   .ck-dealers > *, .ck-projects > *{ flex-shrink:0; }
   .ov-title{ font-size:12.5px; font-weight:600; color: var(--ink); display:flex; align-items:center; gap:7px; letter-spacing:0.3px; }
   .ov-title::before{ content:""; width:3px; height:12px; border-radius:2px; background: var(--brass); }
+  /* 口径角标：标明这组数字是「全网规模」而不是「当前演示数据集」，避免 64 / 16 / 3 被当成互相矛盾 */
+  .ov-scope{ font-size:10px; font-weight:500; color: var(--ink-faint); letter-spacing:0;
+    padding:1.5px 6px; border-radius:4px; background: rgba(127,145,137,0.13);
+    border:1px solid rgba(127,145,137,0.18); white-space:nowrap; }
   .ov-pad{ padding: 12px 18px 6px; border-top:1px solid var(--border); }
   .ck-left .kpi-row{ grid-template-columns: 1fr 1fr; gap:8px; margin:0; }
   .ck-left .kpi-row .kpi-card{ padding:9px 10px 8px; border-radius: var(--radius-s); box-shadow:none; background: color-mix(in srgb, var(--surface-sunken) 85%, transparent); }
@@ -655,8 +667,9 @@
   <section id="sec-overview" class="cockpit">
     <aside class="panel ck-left" aria-label="运营指标">
       <div class="ck-pad">
-        <div class="ov-title">基础信息</div>
+        <div class="ov-title">基础信息<span class="ov-scope" title="下面这组指标是全网口径，不是当前演示数据集">全网 · 6 个运营中心汇总</span></div>
         <div class="kpi-row" id="kpiRow"></div>
+        <div class="kpi-demo" id="kpiDemoNote" hidden></div>
         <div class="ov-title">近 12 个月新增项目</div>
         <div class="trend-mini" id="mapTrend"></div>
       </div>
@@ -972,9 +985,18 @@
     var totalOnline = Math.round(dealers.reduce(function(s,d){ return s+d.devices*d.onlineRate; }, 0));
     document.getElementById('onlineChip').textContent = totalOnline.toLocaleString() + ' / ' + totalDevices.toLocaleString() + ' 台设备在线中';
 
+    /* ⚠️ 口径分层，别把三个数字当成同一个集合：
+         64 项目 / 2,169 设备 = 6 个运营中心的汇总（全网示意）
+         16 个点             = 地图上的重点项目代表点位
+         3 项目 / 18 设备    = 当前演示数据集（有完整设备明细、可下钻）
+       注意 projects 在 hmApply() 之后会多出「业主自建家庭」（homeBound:true，deviceIds 为空），
+       它们不是有设备明细的项目，所以下面要把两者拆开报，别混成一个数。 */
+    var homeBound = projects.filter(function(p){ return p.homeBound; }).length;
+    var demoProjects = projects.length - homeBound;
+    var demoDevices = projects.reduce(function(s,p){ return s + p.deviceIds.length; }, 0);
     var kpis = [
-      { label:'接入项目', value: totalProjects, delta:'较上月 +6', up:true },
-      { label:'接入设备', value: totalDevices.toLocaleString(), delta:'较上月 +214', up:true },
+      { label:'接入项目<em class="kpi-scope">全网</em>', value: totalProjects, delta:'较上月 +6', up:true },
+      { label:'接入设备<em class="kpi-scope">全网</em>', value: totalDevices.toLocaleString(), delta:'较上月 +214', up:true },
       { label:'总建筑面积', value:'18.4<small>万m²</small>', delta:'较上月 +0.6万', up:true },
       { label:'总供暖/冷面积', value:'15.9<small>万m²</small>', delta:'较上月 +0.4万', up:true },
       { label:'本月总耗电', value:'42.6<small>万kWh</small>', delta:'较上月 −4.1%', up:true },
@@ -983,10 +1005,19 @@
       { label:'平均在线率', value:'92.1<small>%</small>', delta:'较上月 +0.4pt', up:true }
     ];
     document.getElementById('kpiRow').innerHTML = kpis.map(function(k){
-      return '<div class="kpi-card"><div class="label">'+k.label+'</div>'
+      return '<div class="kpi-card"><div class="label"><span>'+k.label+'</span></div>'
         + '<div class="value">'+k.value+'</div>'
         + '<div class="delta '+(k.up?'up':'down')+'">'+(k.up?'▲':'▼')+' '+k.delta+'</div></div>';
     }).join('');
+    /* 演示数据集单独一行，紧贴 KPI —— 被问「那 64 个项目在哪」时，答案就在旁边 */
+    var note = document.getElementById('kpiDemoNote');
+    if(note){
+      note.innerHTML = '演示数据集：<b>' + demoProjects + ' 个项目 · ' + demoDevices + ' 台设备</b>'
+        + '<span>（有完整设备明细，可在右侧项目列表下钻）'
+        + (homeBound ? '；另有 ' + homeBound + ' 个业主自建家庭，尚无设备明细' : '')
+        + '</span>';
+      note.hidden = false;
+    }
   }
 
   /* ============================================================ */
@@ -1639,7 +1670,7 @@
         + '<div class="drawer-stat"><div class="v" style="color:var(--warn)">' + c.warn + '</div><div class="l">! 预警</div></div>'
         + '<div class="drawer-stat"><div class="v" style="color:var(--critical)">' + c.critical + '</div><div class="l">✕ 故障</div></div>'
         + '</div>'
-        + '<div class="mc-empty">点击地图上的圆点查看项目，点击着色区域按大区筛选。</div>';
+        + '<div class="mc-empty">点击地图圆点看该点位概览；其中 3 个重点项目（星海国际公寓 · 云港商业广场 · 悦景办公园区）可下钻到设备明细。</div>';
       return;
     }
     var meta = mapStatusMeta[m.status];

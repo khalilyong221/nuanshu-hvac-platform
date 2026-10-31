@@ -488,6 +488,46 @@
     { key:'cinema',  name:'影视厅', floor:'-1楼', icon:'🎬', on:true,  temp:20.8, humidity:58, target:20.8, mode:'cool', fan:2, auto:false }
   ];
 
+  /* ============================================================ */
+  /* 暖通侧 · 三端共享房间状态（nuanshu-rooms-v1）                      */
+  /* ------------------------------------------------------------ */
+  /* 面板是权威源：这里写全部 8 个房间；小程序只读其中 4 间、只回写那 4 间。 */
+  /* 靠 localStorage + storage 事件联动 —— 同一浏览器内实时，没有服务端。   */
+  /* 在这之前，暖通侧是「两端各存一份硬编码」，面板调温度小程序不会变。      */
+  /* ============================================================ */
+  var RM_KEY = 'nuanshu-rooms-v1';
+  function rmLoad(){
+    try{ var o = JSON.parse(localStorage.getItem(RM_KEY)); if(o && o.rooms) return o; }catch(e){}
+    return null;
+  }
+  function rmPush(){
+    var o = rmLoad() || { v:1, rooms:{} };
+    rooms.forEach(function(r){
+      o.rooms[r.key] = { on:r.on, target:r.target, mode:r.mode, fan:r.fan, temp:r.temp, humidity:r.humidity };
+    });
+    o.v = 1; o.source = 'panel'; o.updatedAt = Date.now();
+    try{ localStorage.setItem(RM_KEY, JSON.stringify(o)); }catch(e){}
+  }
+  function rmApply(){            // 小程序那边调过温 → 同步回面板
+    var o = rmLoad(); if(!o) return;
+    rooms.forEach(function(r){
+      var s = o.rooms[r.key]; if(!s) return;
+      if(typeof s.on === 'boolean') r.on = s.on;
+      if(typeof s.target === 'number') r.target = s.target;
+      if(s.mode) r.mode = s.mode;
+      if(typeof s.fan === 'number') r.fan = s.fan;
+    });
+  }
+  // 写入节流：风速是一个 input range，拖动时会连续触发，攒 120ms 再落盘
+  var rmTimer = null;
+  function rmPushSoon(){
+    clearTimeout(rmTimer);
+    rmTimer = setTimeout(function(){ rmPush(); }, 120);
+  }
+  window.addEventListener('storage', function(e){
+    if(e.key === RM_KEY){ rmApply(); render(); }
+  });
+
   var devices = [
     { key:'ac',      name:'空调主机', icon:'❄', on:true,  onTxt:'制热',   offTxt:'待机' },
     { key:'water',   name:'生活热水', icon:'♨', on:true,  onTxt:'45°C',   offTxt:'待机' },
@@ -499,7 +539,7 @@
 
   var scenes = [
     { key:'home',   icon:'🏠', name:'回家模式',  desc:'客厅 25.5℃ · 老人房 25.5℃', rooms:[['living',25.5],['elder',25.5]] },
-    { key:'away',   icon:'🚪', name:'离家模式',  desc:'全屋设备转为节能待机',        rooms:[['living',18],['elder',18],['tea',18],['lounge',18],['master',18],['kids',18]] },
+    { key:'away',   icon:'🚪', name:'离家模式',  desc:'全屋 18℃ 防冻待机 · 与小程序同义', rooms:[['living',18],['elder',18],['tea',18],['lounge',18],['master',18],['kids',18]] },
     { key:'sleep',  icon:'🌙', name:'睡眠模式',  desc:'卧室 23℃ · 儿童房 24℃',      rooms:[['master',23],['kids',24]] },
     { key:'eco',    icon:'🌿', name:'节能模式',  desc:'客厅 27℃ · 卧室 26℃',        rooms:[['living',27],['master',26]] },
     { key:'movie',  icon:'🎬', name:'观影模式',  desc:'影视厅 25℃ · 灯光调暗',       rooms:[['cinema',25]] },
@@ -768,11 +808,11 @@
     Array.prototype.forEach.call(document.querySelectorAll('.hp-roomtab'), function(b){
       b.addEventListener('click', function(){ view.roomKey = b.getAttribute('data-room'); render(); });
     });
-    document.getElementById('hpRoomPwr').addEventListener('click', function(){ r.on = !r.on; toast(r.name + (r.on?' 已开启':' 已关闭')); render(); });
+    document.getElementById('hpRoomPwr').addEventListener('click', function(){ r.on = !r.on; rmPush(); toast(r.name + (r.on?' 已开启':' 已关闭')); render(); });
     Array.prototype.forEach.call(document.querySelectorAll('.hp-modebtn'), function(b){
-      b.addEventListener('click', function(){ r.mode = b.getAttribute('data-mode'); render(); });
+      b.addEventListener('click', function(){ r.mode = b.getAttribute('data-mode'); rmPush(); render(); });
     });
-    document.getElementById('hpFan').addEventListener('input', function(e){ r.fan = +e.target.value; });
+    document.getElementById('hpFan').addEventListener('input', function(e){ r.fan = +e.target.value; rmPushSoon(); });
     document.getElementById('hpAuto').addEventListener('click', function(){ r.auto = !r.auto; render(); });
     Array.prototype.forEach.call(document.querySelectorAll('.hp-shortcut'), function(b){
       b.addEventListener('click', function(){
@@ -799,6 +839,7 @@
         var key = b.getAttribute('data-scene');
         var sc = scenes.filter(function(s){ return s.key===key; })[0];
         sc.rooms.forEach(function(pair){ var r = roomByKey(pair[0]); if(r){ r.target = pair[1]; r.temp = pair[1]; r.on = true; } });
+        rmPush();   // 场景 → 三端同步，小程序那边的房间温度会跟着变
         toast('已执行「'+sc.name+'」，'+sc.rooms.length+' 个房间已联动调整'); render();
       });
     });
@@ -1386,7 +1427,10 @@
   }
   setInterval(tickClock, 15000);
 
+  // 先吸收小程序那边可能做过的调整，再把面板的 8 间房作为权威值写回去
+  rmApply();
   render();
+  rmPush();
   tickClock();
 })();
 </script>

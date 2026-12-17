@@ -10,7 +10,8 @@
 | 服务商中控台（console.html） | 面向暖通服务商的大屏 SaaS 管理后台：项目分布地图、多站点监控、工单、能耗、告警联动 | https://khalilzheng.cn/nuanshu-hvac-platform/console.html |
 | 业主端小程序（app.html） | 面向终端业主的移动端小程序风格界面：设备控制、历史数据、用电量分析 | https://khalilzheng.cn/nuanshu-hvac-platform/app.html |
 | 硬件中控面板（panel.html） | 模拟墙面硬件面板的深色触屏界面：本地控制、传感器数据、用电量分析 | https://khalilzheng.cn/nuanshu-hvac-platform/panel.html |
-| 最初的三端合一原型（legacy.html） | 项目早期版本，三端整合在一个页面内，作为设计演进的起点保留 | https://khalilzheng.cn/nuanshu-hvac-platform/legacy.html |
+| 数据链路报告（pipeline.html） | 从现场设备到三端页面的完整数据链路拆解，中控台页签栏的「05 数据链路」入口指向这里 | https://khalilzheng.cn/nuanshu-hvac-platform/pipeline.html |
+| 最初的三端合一原型（legacy.html） | 已归档：项目早期版本，三端整合在一个页面内，仅作设计演进对照保留 | https://khalilzheng.cn/nuanshu-hvac-platform/legacy.html |
 
 > 仓库首页 `/` 会自动跳转到作品集展示页，因此任何指向仓库根目录的链接都能落到最新内容。
 
@@ -23,8 +24,11 @@
 ├── app.html        # 业主端小程序（移动端）
 ├── panel.html      # 硬件中控面板（深色触屏风格）
 ├── showcase.html   # 作品集 / 案例展示页
+├── pipeline.html   # 数据链路 demo 报告页（中控台页签栏「05 数据链路 ↗」的外链目标）
 ├── index.html      # 目录首页：自动跳转到 showcase.html
-├── legacy.html     # 早期三端合一原型（设计演进起点）
+├── legacy.html     # 早期三端合一原型（已归档，页面顶部有归档提示、noindex）
+├── ns-bridge.js    # 可选增强：尝试读取本机能耗 API，取不到时静默回落到演示数据
+├── og-cover.png    # 社交分享卡 1200×630（供各页 og:image / twitter:image 引用）
 ├── fonts/          # 自托管字体（Oswald / IBM Plex，SIL OFL 开源许可）
 └── images/         # showcase.html 使用的界面截图（WebP，由无头 Chrome 按真实页面截取）与素材
     ├── console.webp / console-monitor.webp
@@ -46,6 +50,7 @@
 - 地图：省界与南海诸岛数据来自阿里云 DataV.GeoAtlas，主图右下角附南海诸岛小图；地图为示意用途
 - 品牌图标「温控环」：核心创意「温暖中枢，一核控全屋」——深绿圆角底上一圈温控旋钮，暖色弧线像温度刻度，旋钮中间是一座亮着暖光的房子；纯 SVG 平面绘制，缩到 16 像素仍可辨认，同时用作页面 favicon
 - 页面右上角均提供主题手动切换（浅色 / 深色 / 跟随系统三档），作用于页面外围的明暗，不影响硬件面板的设备屏幕渲染
+- **token 契约（为什么不抽公共 CSS）**：三端共 29 个同名 CSS 变量（`--surface` / `--ink` / `--brass` / `--good`…），命名与语义一致，但其中 22 个的取值在三端不同——中控台是深蓝数据大屏，业主端与面板是暖米色底。把它们合并成一份 `ns-tokens.css` 只会让三套主题靠层层覆盖还原，改一处要看三层；同时会破坏「每个页面单文件、零外部依赖、双击即开」这个设定。所以这里只锁**命名契约**（同名 = 同一个语义角色），取值留在各端自己的 `:root` 里，三端 `:root` 上方都有对应注释说明
 
 ## 核心功能
 

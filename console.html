@@ -1,11 +1,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>暖枢云控</title>
+<meta name="description" content="服务商中控台演示：全国项目分布地图、多站点运行监测、故障与安防预警、服务工单，以及家庭绑定、业主授权与预约处理。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="暖枢 NUANSHU">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="暖枢云控 · 服务商中控台">
+<meta property="og:description" content="服务商中控台演示：全国项目分布地图、多站点运行监测、故障与安防预警、服务工单，以及家庭绑定、业主授权与预约处理。">
+<meta property="og:url" content="https://khalilzheng.cn/nuanshu-hvac-platform/console.html">
+<meta property="og:image" content="https://khalilzheng.cn/nuanshu-hvac-platform/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="暖枢三端物联网暖通运维平台：服务商中控台、业主端小程序、硬件中控面板">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="暖枢云控 · 服务商中控台">
+<meta name="twitter:description" content="服务商中控台演示：全国项目分布地图、多站点运行监测、故障与安防预警、服务工单，以及家庭绑定、业主授权与预约处理。">
+<meta name="twitter:image" content="https://khalilzheng.cn/nuanshu-hvac-platform/og-cover.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjQgNjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMxNzNmMzciLz48cGF0aCBkPSJNMTcuOSA0Ni4xQTIwIDIwIDAgMSAxIDQ2LjEgNDYuMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmM2NDU3IiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNy45IDQ2LjFBMjAgMjAgMCAxIDEgNDkuMyAyMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjRiODYwIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjQ5LjMiIGN5PSIyMiIgcj0iMy40IiBmaWxsPSIjZmZmMGNmIi8+PHBhdGggZD0iTTMyIDIxLjUgNDIgMjkuNXYxMWEyIDIgMCAwIDEtMiAySDI0YTIgMiAwIDAgMS0yLTJ2LTExWiIgZmlsbD0iI2YzZTNiNSIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzUiIHI9IjMuNCIgZmlsbD0iI2UzOWIzYyIvPjwvc3ZnPg==">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
   /* ============ design tokens (shared across 暖枢 NUANSHU 三端) ============ */
   /* 深蓝数据大屏为默认外观；切换到浅色时使用淡蓝浅色版 */
+  /* 变量**命名**与 app.html / panel.html 一致，但取值是独立的深蓝主题：
+     两套主题（中控台深蓝 / 端点暖米）不能合并成一份共享 CSS，详见 app.html 顶部注释。 */
   :root{
     --surface: #050f26;
     --surface-raised: #0b1c40;
@@ -804,7 +821,8 @@
       <div class="filter-row">
         <button class="chip" data-ofilter="all" aria-pressed="true">全部</button>
         <button class="chip" data-ofilter="pending" aria-pressed="false">待接单</button>
-        <button class="chip" data-ofilter="progress" aria-pressed="false">处理中</button>
+        <button class="chip" data-ofilter="accepted" aria-pressed="false">已接单</button>
+        <button class="chip" data-ofilter="progress" aria-pressed="false">上门中</button>
         <button class="chip" data-ofilter="done" aria-pressed="false">已完成</button>
       </div>
       <div class="order-list-head"><span>工单号</span><span>项目</span><span>设备</span><span>类型</span><span>负责人</span><span>状态</span></div>
@@ -823,7 +841,7 @@
   </section>
 
 
-  <div class="footer-note">暖枢云控 NUANSHU CONSOLE — 三端中的服务商端，与「业主端小程序」「硬件中控面板」通过云端数据独立同步</div>
+  <div class="footer-note">暖枢云控 NUANSHU CONSOLE — 三端中的服务商端，与「业主端小程序」「硬件中控面板」在同一浏览器内本地联动（浏览器本地存储共享，无服务端）</div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -972,7 +990,8 @@
     { id:'WO-2231', projectId:'p2', deviceId:'d6', type:'故障维修', tech:'王师傅', status:'progress', createdAt:'今天 09:12', faultText:'设备离线，最后心跳 47 分钟前' },
     { id:'WO-2214', projectId:'p1', deviceId:'d1', type:'定期保养', tech:'李师傅', status:'done', createdAt:'昨天 14:20', faultText:'季度保养巡检' },
     { id:'WO-2209', projectId:'p3', deviceId:'d9', type:'安装调试', tech:'赵师傅', status:'done', createdAt:'3 天前', faultText:'新增设备联网调试' },
-    { id:'WO-2233', projectId:'p1', deviceId:'d3', type:'故障维修', tech:'—', status:'pending', createdAt:'刚刚', faultText:'供水温度超上限' }
+    { id:'WO-2233', projectId:'p1', deviceId:'d3', type:'故障维修', tech:'—', status:'pending', createdAt:'刚刚', faultText:'供水温度超上限' },
+    { id:'WO-2226', projectId:'p2', deviceId:'x7', type:'故障维修', tech:'孙师傅', status:'accepted', createdAt:'今天 08:40', faultText:'风机盘管出水温度偏高，已电话确认，等待上门' }
   ];
   var orderSeq = 2234;
 
@@ -1399,8 +1418,22 @@
   /* 04 服务工单                                                     */
   /* ============================================================ */
   var orderFilter = 'all';
-  var statusLabel = { pending:'待接单', progress:'处理中', done:'已完成' };
-  var statusPillClass = { pending:'warn', progress:'neutral', done:'good' };
+  /* ---- 状态文案：按实体分表，不共用一张 map ----------------------------
+     'pending' 这个词在中控台同时出现在三种实体上，含义完全不同，共用一张表
+     会导致「待接单 / 处理中 / 待确认」互相串味。这里按实体各自锁死：
+       ORDER_STATUS   工单   —— 与四步进度条（创建→已接单→上门中→已完成）一一对应
+       REQUEST_STATUS 家庭申请 —— 与业主端 app.html 的 reqStatus 保持同词
+       BOOKING_STATUS 上门预约 —— 待确认 / 已确认 / 已取消
+     新增状态时只改对应那张表，别再加一张全局的。                        */
+  var ORDER_STATUS = { pending:'待接单', accepted:'已接单', progress:'上门中', done:'已完成' };
+  var ORDER_PILL   = { pending:'warn', accepted:'neutral', progress:'neutral', done:'good' };
+  /* 进度条四步的索引：每个状态都必须落在 0..3 的某一步上，不允许留空档 */
+  var ORDER_STAGE  = { pending:0, accepted:1, progress:2, done:3 };
+  var REQUEST_STATUS = { pending:'处理中', done:'已完成', rejected:'未通过' };
+  var BOOKING_STATUS = { pending:'待确认', confirmed:'已确认', cancelled:'已取消', done:'已完成' };
+  // 兼容旧引用（工单详情、列表都用工单口径）
+  var statusLabel = ORDER_STATUS;
+  var statusPillClass = ORDER_PILL;
 
   function updateOrderBadge(){
     var pendingCount = orders.filter(function(o){ return o.status==='pending'; }).length;
@@ -1420,7 +1453,9 @@
 
   function renderOrderList(){
     var list = orders.filter(function(o){ return orderFilter==='all' || o.status===orderFilter; });
-    document.getElementById('orderCountPill').textContent = '共 '+orders.length+' 单，待接单 '+orders.filter(function(o){return o.status==='pending';}).length;
+    document.getElementById('orderCountPill').textContent = '共 '+orders.length+' 单 · 待接单 '
+      + orders.filter(function(o){return o.status==='pending';}).length + ' · 已接单 '
+      + orders.filter(function(o){return o.status==='accepted';}).length;
     var el = document.getElementById('orderList');
     if(list.length===0){ el.innerHTML = '<div class="drawer-empty">没有匹配的工单</div>'; return; }
     el.innerHTML = list.map(function(o){
@@ -1453,7 +1488,7 @@
     document.getElementById('orderDetailPanel').dataset.order = id;
     var d = deviceById[o.deviceId];
     var steps = ['创建','已接单','上门中','已完成'];
-    var stageIndex = { pending:0, progress:2, done:3 }[o.status];
+    var stageIndex = ORDER_STAGE[o.status];
     document.getElementById('orderDetailPanel').hidden = false;
     document.getElementById('orderDetailTitle').textContent = o.id + ' · ' + o.type;
     document.getElementById('orderDetailSub').textContent = projName(o.projectId) + ' · ' + d.name;
@@ -1465,6 +1500,39 @@
       ['工单类型', o.type], ['负责技师', o.tech], ['创建时间', o.createdAt], ['当前状态', statusLabel[o.status]],
       ['关联设备', d.name], ['问题描述', o.faultText]
     ].map(function(c){ return '<div class="info-cell"><div class="l">'+c[0]+'</div><div class="v">'+c[1]+'</div></div>'; }).join('');
+    // 工单流转：待接单 → 已接单 → 上门中 → 已完成
+    // （原来只有 pending/progress/done 三个值，进度条第 2 步「已接单」永远不亮，
+    //   演示时进度条会从第 1 步直接跳到第 3 步。现在四态齐全，且每态都有下一步操作。）
+    var grid0 = document.getElementById('orderInfoGrid');
+    var flow = document.getElementById('orderFlowActions');
+    if(!flow){ flow = document.createElement('div'); flow.id = 'orderFlowActions'; flow.className = 'hb-actions'; flow.style.padding = '10px 0 0'; flow.style.justifyContent = 'flex-start'; }
+    if(!flow.parentNode) grid0.parentNode.appendChild(flow);
+    var NEXT_STEP = {
+      pending:  { to:'accepted', label:'接单并派技师' },
+      accepted: { to:'progress', label:'技师出发（上门中）' },
+      progress: { to:'done',     label:'标记已完成' }
+    };
+    var nx = NEXT_STEP[o.status];
+    flow.innerHTML = nx
+      ? '<button class="btn primary sm" id="orderAdvance" data-to="' + nx.to + '">' + nx.label + '</button>'
+        + '<span class="hb-note" style="padding:0;">当前：' + ORDER_STATUS[o.status] + ' → 点击后变为「' + ORDER_STATUS[nx.to] + '」</span>'
+      : '<span class="hb-note" style="padding:0;">该工单已闭环（' + ORDER_STATUS[o.status] + '），无需后续操作</span>';
+    var adv = document.getElementById('orderAdvance');
+    if(adv) adv.addEventListener('click', function(){
+      var to = adv.getAttribute('data-to');
+      var cur = orders.filter(function(x){ return x.id === id; })[0];
+      if(!cur) return;
+      cur.status = to;
+      if(to === 'accepted' && (!cur.tech || cur.tech === '—')) cur.tech = techs[Math.floor(Math.random() * techs.length)];
+      if(to === 'done' && cur.booking){
+        HM = hmLoad(); var bk = HM.bookings.filter(function(x){ return x.id === cur.booking; })[0];
+        if(bk){ bk.status = 'done'; hmCommit('工单 ' + cur.id + ' 已完成，同步回业主端'); }
+      }
+      toast(id + ' · ' + ORDER_STATUS[to]);
+      renderOrderList();
+      showOrderDetail(id, true);
+    });
+
     // 业主预约的工单：确认预约并派技师，结果同步回业主端
     var grid = document.getElementById('orderInfoGrid');
     var act = document.getElementById('orderBookingActions');
@@ -2150,7 +2218,7 @@
       var h = hmHome(b.homeId); if(!h) return;
       deviceById['bk-' + b.id] = { id:'bk-' + b.id, name:'预约上门 · ' + h.name, type:'上门服务', status:'online', temp:0, power:0 };
       orders.unshift({ id:bookingOrderId(b), booking:b.id, projectId:h.projectId || h.id, deviceId:'bk-' + b.id, type:b.type + '（业主预约）', tech:b.tech || '—',
-        status:b.status === 'confirmed' ? 'progress' : (b.status === 'done' ? 'done' : 'pending'), createdAt:b.createdAt, faultText:b.dateLabel + ' ' + b.slot + (b.note ? ' · ' + b.note : '') });
+        status:b.status === 'confirmed' ? 'accepted' : (b.status === 'done' ? 'done' : 'pending'), createdAt:b.createdAt, faultText:b.dateLabel + ' ' + b.slot + (b.note ? ' · ' + b.note : '') });
     });
     if(selectedProject && !projects.some(function(p){ return p.id === selectedProject; })){ selectedProject = null; }
     if(mapSelected && !mapProjects.some(function(m){ return m.id === mapSelected; })){ mapSelected = null; }
@@ -2445,7 +2513,8 @@
         + '<div class="hb-actions"><button class="btn ghost sm" id="nhCancel">取消</button><button class="btn primary sm" id="nhCreate">新建并绑定</button></div>';
     }
     var r = HM.requests.filter(function(x){ return x.id === selectedRequest; })[0];
-    var st = { pending:['待处理','warn'], done:['已完成','good'], rejected:['已驳回','neutral'] }[r.status];
+    var rs = REQUEST_STATUS[r.status];
+    var st = [rs, { '处理中':'warn', '已完成':'good', '未通过':'critical' }[rs]];
     var cells = [['业主账号', hmMask(r.phone)], ['提交时间', r.createdAt], ['所在城市', hmCityText(r)], ['详细地址', hmEsc(r.address)]]
       .concat(r.kind === 'add' ? [['联系人', hmEsc(r.contact)], ['就近网点', dealerName(hmDealerOf(r.province))]] : [['申请移除', hmEsc(r.homeName)], ['原因', r.reason]]);
     var head = '<div class="panel-head"><div><h2>' + (r.kind === 'add' ? '业主申请添加家庭' : '业主申请移除家庭') + ' <span class="pill ' + st[1] + '" style="font-size:11px;vertical-align:2px;">' + st[0] + '</span></h2>'

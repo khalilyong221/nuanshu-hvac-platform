@@ -1,9 +1,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>暖枢面板</title>
+<meta name="description" content="硬件中控面板演示：模拟 10.1 英寸墙面触控终端，就地温控与场景、安防与家居控制，闲置时进入带天气提醒的锁屏。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="暖枢 NUANSHU">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="暖枢面板 · 硬件中控面板">
+<meta property="og:description" content="硬件中控面板演示：模拟 10.1 英寸墙面触控终端，就地温控与场景、安防与家居控制，闲置时进入带天气提醒的锁屏。">
+<meta property="og:url" content="https://khalilzheng.cn/nuanshu-hvac-platform/panel.html">
+<meta property="og:image" content="https://khalilzheng.cn/nuanshu-hvac-platform/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="暖枢三端物联网暖通运维平台：服务商中控台、业主端小程序、硬件中控面板">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="暖枢面板 · 硬件中控面板">
+<meta name="twitter:description" content="硬件中控面板演示：模拟 10.1 英寸墙面触控终端，就地温控与场景、安防与家居控制，闲置时进入带天气提醒的锁屏。">
+<meta name="twitter:image" content="https://khalilzheng.cn/nuanshu-hvac-platform/og-cover.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjQgNjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMxNzNmMzciLz48cGF0aCBkPSJNMTcuOSA0Ni4xQTIwIDIwIDAgMSAxIDQ2LjEgNDYuMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmM2NDU3IiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNy45IDQ2LjFBMjAgMjAgMCAxIDEgNDkuMyAyMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjRiODYwIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjQ5LjMiIGN5PSIyMiIgcj0iMy40IiBmaWxsPSIjZmZmMGNmIi8+PHBhdGggZD0iTTMyIDIxLjUgNDIgMjkuNXYxMWEyIDIgMCAwIDEtMiAySDI0YTIgMiAwIDAgMS0yLTJ2LTExWiIgZmlsbD0iI2YzZTNiNSIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzUiIHI9IjMuNCIgZmlsbD0iI2UzOWIzYyIvPjwvc3ZnPg==">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
+  /* ============ design tokens ============
+     与 app.html 同源的一套变量命名（见 app.html 顶部注释）。本端同样是暖米色默认 +
+     深色覆盖，但**设备屏幕恒为深色**（.hp-screen 内部自成一套取值，不跟主题走）——
+     因为这里渲染的是一台真实墙面触控终端，屏幕配色是它的固定外观。
+     改页面外围（页签栏 / 状态胶囊 / 页脚）改 :root；改屏幕内的观感改 .hp-screen 作用域。 */
   :root{
     --surface: #f3eee1; --surface-raised: #ffffff; --surface-sunken: #e2e7dd; --surface-inset: #d8ded1;
     --ink: #16211c; --ink-muted: #52625a; --ink-faint: #8b988e;
@@ -447,7 +467,7 @@
     </div>
   </div>
 
-  <div class="footer-note">暖枢面板 NUANSHU PANEL — 三端中的硬件终端，安装于星海国际公寓 · 3栋 2703，与「服务商中控台」「业主端小程序」通过云端数据独立同步</div>
+  <div class="footer-note">暖枢面板 NUANSHU PANEL — 三端中的硬件终端，安装于星海国际公寓 · 3栋 2703，与「服务商中控台」「业主端小程序」在同一浏览器内本地联动（浏览器本地存储共享，无服务端）</div>
 </div>
 
 <div class="hp-toast" id="hpToast"></div>

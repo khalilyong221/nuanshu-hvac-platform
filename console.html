@@ -768,7 +768,7 @@
         <div class="panel">
           <div class="panel-head">
             <div><h2>能耗趋势</h2><div class="desc">近 24 小时 · 全网合计</div></div>
-            <span class="pill good"><span class="pdot"></span>较昨日 −6.2%</span>
+            <span class="pill neutral" id="energySource">演示数据</span>
           </div>
           <div class="chart-wrap">
             <div class="chart-legend"><span><span class="swatch" style="background:var(--brass)"></span>用电量 (kWh)</span></div>
@@ -846,6 +846,8 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="ns-operations.js"></script>
+<script src="ns-bookings.js"></script>
 <script>
 (function(){
   "use strict";
@@ -890,7 +892,7 @@
       series:{ indoor:[23,23.4,23.9,24.1,24.5,24.6,24.5,24.3,24.5,24.7,24.5,24.4], outdoor:[9,8,7,9,11,13,15,16,15,13,11,9], target:[24,24,24,24,24,24,24,24,24,24,24,24], discharge:[41,42,43,44,45,46,47,46,45,44,43,42], condense:[36,36,37,38,39,40,41,40,39,38,37,36] } },
     { id:'d2', name:'新风机组 F-02', type:'新风机组', status:'online', temp:22.1, power:0.6,
       series:{ indoor:[21,21.3,21.6,21.9,22.1,22.2,22.1,22.0,21.9,22.0,22.1,22.0], outdoor:[9,8,7,9,11,13,15,16,15,13,11,9], target:[22,22,22,22,22,22,22,22,22,22,22,22], discharge:[24,24,25,25,26,26,26,25,25,24,24,24], condense:[20,20,21,21,22,22,22,21,21,20,20,20] } },
-    { id:'d3', name:'地暖分集水器 R-03', type:'地暖水器', status:'warn', temp:31.2, power:2.4,
+    { id:'d3', homeId:'h-xh', name:'地暖分集水器 R-03', type:'地暖水器', status:'warn', temp:31.2, power:2.4,
       series:{ indoor:[27,28,29,29.5,30,30.5,31,31.2,31.1,31.0,31.2,31.2], outdoor:[9,8,7,9,11,13,15,16,15,13,11,9], target:[28,28,28,28,28,28,28,28,28,28,28,28], discharge:[52,53,54,55,56,57,58,58,57,57,58,58], condense:[45,46,47,48,49,50,51,51,50,50,51,51] } },
     { id:'d4', name:'VRF室内机 3F-东', type:'VRF末端', status:'online', temp:23.8, power:1.1,
       series:{ indoor:[23,23.2,23.5,23.7,23.8,23.9,23.8,23.7,23.8,23.9,23.8,23.8], outdoor:[12,11,10,12,14,16,18,19,18,16,14,12], target:[24,24,24,24,24,24,24,24,24,24,24,24], discharge:[38,39,40,40,41,42,41,41,40,40,41,41], condense:[33,34,35,35,36,37,36,36,35,35,36,36] } },
@@ -919,7 +921,7 @@
     { id:'x4', name:'生活热水机组 W-01', type:'热水机组', status:'online', temp:48.5, power:1.5, series: mkSeries(23.5, 24, 50, 44, 0.5) },
     { id:'x5', name:'风机盘管 12F-客厅', type:'风机盘管', status:'online', temp:23.9, power:0.08, series: mkSeries(23.9, 24, 30, 26, 0.3) },
     { id:'x6', name:'风机盘管 12F-主卧', type:'风机盘管', status:'online', temp:24.2, power:0.06, series: mkSeries(24.2, 24, 30, 26, 0.3) },
-    { id:'x7', name:'风机盘管 12F-书房', type:'风机盘管', status:'warn', temp:27.8, power:0.07, series: mkSeries(27.0, 24, 31, 27, 0.8) },
+    { id:'x7', homeId:'h-xh', name:'风机盘管 12F-书房', type:'风机盘管', status:'warn', temp:27.8, power:0.07, series: mkSeries(27.0, 24, 31, 27, 0.8) },
     { id:'x8', name:'循环水泵 P-01', type:'循环水泵', status:'online', temp:38.0, power:0.75, series: mkSeries(23.8, 24, 40, 36, 0.4) },
     { id:'x9', name:'除湿新风一体机 F-05', type:'新风机组', status:'offline', temp:0, power:0, series: mkSeries(25.0, 24, 0, 0, 0) }
   );
@@ -929,6 +931,15 @@
     '循环水泵':['NS-CP25','0.75 kW'], 'VRF末端':['NS-VR28','2.8 kW'], '除湿机组':['NS-DH90','0.9 kW']
   };
   var deviceById = {}; devices.forEach(function(d){ deviceById[d.id] = d; });
+  var initialReadings = devices.filter(function(d){ return d.homeId; }).map(function(d){
+    return { id:d.id, status:d.status, temp:d.temp };
+  });
+  function canMonitor(d){
+    if(!d.homeId) return true;
+    var home = HM && hmHome(d.homeId);
+    return !!home && accessState(home) !== 'none';
+  }
+  function visibleFault(f){ return canMonitor(deviceById[f.deviceId]); }
 
   /* 项目设备的「在线 / 异常 / 离线」统计 —— 全仓唯一口径。
      项目详情（renderProjectPanel）与地图卡（mapProjects）都从这里取数，
@@ -947,7 +958,7 @@
      设备状态变化后（如远程处理 d3 / x7）需再调一次。 */
   function syncXinghaiDevices(){
     mapProjects.forEach(function(m){
-      if(!m.projectId) return;
+      if(!m.projectId || m.home) return;
       var p = projects.filter(function(x){ return x.id === m.projectId; })[0];
       if(!p) return;
       var st = projectDeviceStats(p);
@@ -982,18 +993,20 @@
     { dev:'VRF室内机 5F-会议室', text:'CO₂ 浓度短时超标，已自动加大新风', time:'40 分钟前' },
     { dev:'户式空调主机 A-07', text:'滤网使用已满 90 天，建议更换', time:'3 小时前' },
     { dev:'新风机组 F-02', text:'通讯延迟波动，暂未影响运行', time:'5 小时前' },
-    { dev:'地暖分集水器 R-03', text:'已连续 3 天高负荷运行', time:'昨天' }
+    { deviceId:'d3', dev:'地暖分集水器 R-03', text:'已连续 3 天高负荷运行', time:'昨天' }
   ];
 
   var techs = ['王师傅','李师傅','赵师傅','孙师傅'];
   var orders = [
-    { id:'WO-2231', projectId:'p2', deviceId:'d6', type:'故障维修', tech:'王师傅', status:'progress', createdAt:'今天 09:12', faultText:'设备离线，最后心跳 47 分钟前' },
+    { id:'WO-2231', faultId:'f3', projectId:'p2', deviceId:'d6', type:'故障维修', tech:'王师傅', status:'progress', createdAt:'今天 09:12', faultText:'设备离线，最后心跳 47 分钟前' },
     { id:'WO-2214', projectId:'p1', deviceId:'d1', type:'定期保养', tech:'李师傅', status:'done', createdAt:'昨天 14:20', faultText:'季度保养巡检' },
     { id:'WO-2209', projectId:'p3', deviceId:'d9', type:'安装调试', tech:'赵师傅', status:'done', createdAt:'3 天前', faultText:'新增设备联网调试' },
-    { id:'WO-2233', projectId:'p1', deviceId:'d3', type:'故障维修', tech:'—', status:'pending', createdAt:'刚刚', faultText:'供水温度超上限' },
-    { id:'WO-2226', projectId:'p2', deviceId:'x7', type:'故障维修', tech:'孙师傅', status:'accepted', createdAt:'今天 08:40', faultText:'风机盘管出水温度偏高，已电话确认，等待上门' }
+    { id:'WO-2233', faultId:'f1', projectId:'p1', deviceId:'d3', type:'故障维修', tech:'—', status:'pending', createdAt:'刚刚', faultText:'供水温度超上限' },
+    { id:'WO-2226', projectId:'p1', deviceId:'x7', type:'故障维修', tech:'孙师傅', status:'accepted', createdAt:'今天 08:40', faultText:'风机盘管出水温度偏高，已电话确认，等待上门' }
   ];
   var orderSeq = 2234;
+  var initialOrders = JSON.stringify(orders), initialFaults = JSON.stringify(faults);
+  var resolvedFaults = {};
 
   /* ============================================================ */
   /* KPI                                                            */
@@ -1121,6 +1134,7 @@
       ];
       var devRows = p.deviceIds.map(function(id){
         var d = deviceById[id];
+        if(!canMonitor(d)) return '<div class="device-mini-row"><span></span><span>'+d.name+'</span><span>'+d.type+'</span><span>未共享</span></div>';
         var sm = { online:{label:'在线',cls:'online'}, warn:{label:'异常',cls:'warn'}, offline:{label:'离线',cls:'offline'} }[d.status];
         return '<div class="device-mini-row">'
           + '<span class="statusdot '+sm.cls+'"></span>'
@@ -1194,6 +1208,7 @@
 
   function renderDeviceList(){
     var list = devices.filter(function(d){
+      if(!canMonitor(d)) return false;
       if(activeFilter!=='all' && d.status!==activeFilter) return false;
       if(searchTerm){ var hay=(d.name+d.type).toLowerCase(); if(hay.indexOf(searchTerm.toLowerCase())===-1) return false; }
       return true;
@@ -1218,8 +1233,14 @@
   }
 
   function selectDevice(id){
-    selectedDeviceId = id; renderDeviceList();
     var d = deviceById[id];
+    if(!canMonitor(d)){
+      selectedDeviceId = null;
+      document.getElementById('deviceDrawer').innerHTML = '<div class="drawer-empty">业主已关闭数据共享</div>';
+      renderDeviceList();
+      return;
+    }
+    selectedDeviceId = id; renderDeviceList();
     var sm = statusMeta[d.status];
     var proj = projects.filter(function(p){ return p.deviceIds.indexOf(id) !== -1; })[0];
     var drawer = document.getElementById('deviceDrawer');
@@ -1233,14 +1254,22 @@
       + '<div class="drawer-stat"><div class="v">'+(d.status==='offline'?'—':d.power.toFixed(1)+'kW')+'</div><div class="l">实时功率</div></div>'
       + '<div class="drawer-stat"><div class="v">'+(d.status==='offline'?'47min':'2s')+'</div><div class="l">心跳延迟</div></div>'
       + '</div><div class="drawer-actions">'
-      + '<button class="btn primary sm" data-act="dispatch">远程下发指令</button>'
+      + '<button class="btn primary sm" data-act="dispatch">'+(d.homeId ? '查看授权与远程处理' : '模拟下发指令')+'</button>'
       + '<button class="btn sm" data-act="ticket">生成运维工单</button>'
       + '</div></div>';
     drawer.querySelectorAll('[data-act]').forEach(function(b){
       b.addEventListener('click', function(){
         var act = b.getAttribute('data-act');
+        HM = hmLoad();
+        if(!canMonitor(d)){ hmRefresh(); return; }
         if(act==='ticket'){ createOrder(d, proj, '主动运维', '设备巡检工单（手动创建）'); return; }
-        toast('指令已下发至「'+d.name+'」');
+        if(d.homeId){
+          selectedRequest = null; selectedProject = proj.id; selectedDealer = proj.dealer;
+          activateSection('overview'); renderDealerList(); renderProjectPanel();
+          document.getElementById('access-' + d.homeId).scrollIntoView({block:'center'});
+          return;
+        }
+        toast('已模拟向「'+d.name+'」下发指令');
       });
     });
     renderTelemetryPanel(d);
@@ -1304,10 +1333,12 @@
   function renderEnergyChart(){
     /* ns-bridge 挂点①：接口有数据就用接口的，否则用内置演示数据 */
     var NS_E = window.__NS_ENERGY;
-    var data = (NS_E && NS_E.length === 24) ? NS_E : [4.2,3.8,3.5,3.3,3.6,4.5,6.8,8.9,9.6,9.1,8.7,9.3,9.8,9.2,8.8,9.0,9.6,10.4,11.2,10.6,9.1,7.4,5.9,4.8];
+    var valid = Array.isArray(NS_E) && NS_E.length === 24 && NS_E.every(function(n){ return Number.isFinite(n) && n >= 0; });
+    document.getElementById('energySource').textContent = valid ? '接口数据' : '演示数据';
+    var data = valid ? NS_E : [4.2,3.8,3.5,3.3,3.6,4.5,6.8,8.9,9.6,9.1,8.7,9.3,9.8,9.2,8.8,9.0,9.6,10.4,11.2,10.6,9.1,7.4,5.9,4.8];
     var svg = document.getElementById('energyChart');
     var W=560,H=170,padL=8,padR=8,padT=10,padB=24,innerW=W-padL-padR,innerH=H-padT-padB;
-    var max=Math.max.apply(null,data), min=0, stepX=innerW/(data.length-1);
+    var max=Math.max.apply(null,data) || 1, min=0, stepX=innerW/(data.length-1);
     function xy(i){ return [padL+i*stepX, padT+innerH-((data[i]-min)/(max-min))*innerH]; }
     var linePts = data.map(function(_,i){ return xy(i).join(','); }).join(' ');
     var areaPts = linePts+' '+(padL+innerW)+','+(padT+innerH)+' '+padL+','+(padT+innerH);
@@ -1380,7 +1411,7 @@
         + '<button class="btn '+(a.d.order?'ghost':'primary')+' sm" data-sh-fault="'+a.d.id+'" '+(a.d.order?'disabled':'')+'>'+(a.d.order?'已建单':'发起服务')+'</button>'
         + '</div>';
     }).join('');
-    el.innerHTML = live + faults.map(function(f){
+    el.innerHTML = live + faults.filter(visibleFault).map(function(f){
       var d = deviceById[f.deviceId];
       return '<div class="fault-row">'
         + '<span class="sev '+f.sev+'">'+(f.sev==='critical'?'⚠':'●')+'</span>'
@@ -1394,11 +1425,11 @@
     el.querySelectorAll('[data-fault]').forEach(function(btn){
       btn.addEventListener('click', function(){
         var f = faults.filter(function(x){ return x.id===btn.getAttribute('data-fault'); })[0];
-        if(f.hasOrder) return;
+        HM = hmLoad();
+        if(!f || f.hasOrder || !visibleFault(f)){ renderFaultList(); return; }
         var d = deviceById[f.deviceId];
         var proj = projects.filter(function(x){ return x.id===f.projectId; })[0];
-        f.hasOrder = true;
-        createOrder(d, proj, '故障维修', f.text);
+        if(createOrder(d, proj, '故障维修', f.text, f.id)) f.hasOrder = true;
         renderFaultList();
       });
     });
@@ -1408,7 +1439,9 @@
   }
 
   function renderWatchAlerts(){
-    document.getElementById('alertFeed').innerHTML = watchAlerts.map(function(a){
+    document.getElementById('alertFeed').innerHTML = watchAlerts.filter(function(a){
+      return !a.deviceId || canMonitor(deviceById[a.deviceId]);
+    }).map(function(a){
       return '<div class="alert-item warn"><span class="aicon">●</span>'
         + '<span class="atxt"><span class="a1">'+a.dev+'</span><div class="a2">'+a.text+' · '+a.time+'</div></span></div>';
     }).join('');
@@ -1423,14 +1456,13 @@
      会导致「待接单 / 处理中 / 待确认」互相串味。这里按实体各自锁死：
        ORDER_STATUS   工单   —— 与四步进度条（创建→已接单→上门中→已完成）一一对应
        REQUEST_STATUS 家庭申请 —— 与业主端 app.html 的 reqStatus 保持同词
-       BOOKING_STATUS 上门预约 —— 待确认 / 已确认 / 已取消
+       NSBookings.labels 上门预约 —— 待确认 / 已确认 / 上门中 / 已完成 / 已取消
      新增状态时只改对应那张表，别再加一张全局的。                        */
   var ORDER_STATUS = { pending:'待接单', accepted:'已接单', progress:'上门中', done:'已完成' };
   var ORDER_PILL   = { pending:'warn', accepted:'neutral', progress:'neutral', done:'good' };
   /* 进度条四步的索引：每个状态都必须落在 0..3 的某一步上，不允许留空档 */
   var ORDER_STAGE  = { pending:0, accepted:1, progress:2, done:3 };
   var REQUEST_STATUS = { pending:'处理中', done:'已完成', rejected:'未通过' };
-  var BOOKING_STATUS = { pending:'待确认', confirmed:'已确认', cancelled:'已取消', done:'已完成' };
   // 兼容旧引用（工单详情、列表都用工单口径）
   var statusLabel = ORDER_STATUS;
   var statusPillClass = ORDER_PILL;
@@ -1441,10 +1473,10 @@
     if(pendingCount>0){ badge.hidden=false; badge.textContent=pendingCount; } else { badge.hidden = true; }
   }
 
-  function createOrder(device, proj, type, faultText){
-    var tech = techs[Math.floor(Math.random()*techs.length)];
+  function createOrder(device, proj, type, faultText, faultId){
     var id = 'WO-'+(orderSeq++);
-    orders.unshift({ id:id, projectId: proj?proj.id:'p1', deviceId: device.id, type:type, tech: tech, status:'pending', createdAt:'刚刚', faultText: faultText });
+    orders.unshift({ id:id, projectId: proj?proj.id:'p1', deviceId: device.id, faultId:faultId || null, type:type, tech:'—', status:'pending', createdAt:hmNow(), faultText:faultText });
+    if(!saveOperations()) return null;
     toast('已生成工单 '+id+'，待分配技师接单');
     updateOrderBadge();
     renderOrderList();
@@ -1452,6 +1484,7 @@
   }
 
   function renderOrderList(){
+    updateOrderBadge();
     var list = orders.filter(function(o){ return orderFilter==='all' || o.status===orderFilter; });
     document.getElementById('orderCountPill').textContent = '共 '+orders.length+' 单 · 待接单 '
       + orders.filter(function(o){return o.status==='pending';}).length + ' · 已接单 '
@@ -1463,16 +1496,15 @@
       return '<div class="order-row" data-id="'+o.id+'">'
         + '<span class="order-id">'+o.id+'</span>'
         + '<span>'+projName(o.projectId)+'</span>'
-        + '<span>'+d.name+'</span>'
-        + '<span>'+o.type+'</span>'
-        + '<span>'+o.tech+'</span>'
+        + '<span>'+hmEsc(d.name)+'</span>'
+        + '<span>'+hmEsc(o.type)+'</span>'
+        + '<span>'+hmEsc(o.tech)+'</span>'
         + '<span class="pill '+statusPillClass[o.status]+'"><span class="pdot"></span>'+statusLabel[o.status]+'</span>'
         + '</div>';
     }).join('');
     el.querySelectorAll('.order-row').forEach(function(row){
       row.addEventListener('click', function(){ showOrderDetail(row.getAttribute('data-id')); });
     });
-    updateOrderBadge();
   }
 
   document.querySelectorAll('.chip[data-ofilter]').forEach(function(chip){
@@ -1499,59 +1531,47 @@
     document.getElementById('orderInfoGrid').innerHTML = [
       ['工单类型', o.type], ['负责技师', o.tech], ['创建时间', o.createdAt], ['当前状态', statusLabel[o.status]],
       ['关联设备', d.name], ['问题描述', o.faultText]
-    ].map(function(c){ return '<div class="info-cell"><div class="l">'+c[0]+'</div><div class="v">'+c[1]+'</div></div>'; }).join('');
-    // 工单流转：待接单 → 已接单 → 上门中 → 已完成
-    // （原来只有 pending/progress/done 三个值，进度条第 2 步「已接单」永远不亮，
-    //   演示时进度条会从第 1 步直接跳到第 3 步。现在四态齐全，且每态都有下一步操作。）
-    var grid0 = document.getElementById('orderInfoGrid');
+    ].map(function(c){ return '<div class="info-cell"><div class="l">'+c[0]+'</div><div class="v">'+hmEsc(c[1])+'</div></div>'; }).join('');
+
+    // 所有工单共用一个操作入口。预约工单只更新家庭记录，再由 hmRefresh 映射回列表。
     var flow = document.getElementById('orderFlowActions');
-    if(!flow){ flow = document.createElement('div'); flow.id = 'orderFlowActions'; flow.className = 'hb-actions'; flow.style.padding = '10px 0 0'; flow.style.justifyContent = 'flex-start'; }
-    if(!flow.parentNode) grid0.parentNode.appendChild(flow);
-    var NEXT_STEP = {
-      pending:  { to:'accepted', label:'接单并派技师' },
+    if(!flow){
+      flow = document.createElement('div');
+      flow.id = 'orderFlowActions';
+      flow.className = 'hb-actions';
+      flow.style.cssText = 'padding:10px 0 0;justify-content:flex-start';
+      document.getElementById('orderInfoGrid').parentNode.appendChild(flow);
+    }
+    var nx = {
+      pending:  { to:'accepted', label:o.booking ? '确认预约并派技师' : '接单并派技师' },
       accepted: { to:'progress', label:'技师出发（上门中）' },
       progress: { to:'done',     label:'标记已完成' }
-    };
-    var nx = NEXT_STEP[o.status];
+    }[o.status];
     flow.innerHTML = nx
       ? '<button class="btn primary sm" id="orderAdvance" data-to="' + nx.to + '">' + nx.label + '</button>'
-        + '<span class="hb-note" style="padding:0;">当前：' + ORDER_STATUS[o.status] + ' → 点击后变为「' + ORDER_STATUS[nx.to] + '」</span>'
-      : '<span class="hb-note" style="padding:0;">该工单已闭环（' + ORDER_STATUS[o.status] + '），无需后续操作</span>';
+        + '<span class="hb-note" style="padding:0;">' + ORDER_STATUS[o.status] + ' → ' + ORDER_STATUS[nx.to]
+        + (o.booking ? ' · 进度同步至业主端' : '') + '</span>'
+      : '<span class="hb-note" style="padding:0;">该工单已完成，无需后续操作</span>';
     var adv = document.getElementById('orderAdvance');
     if(adv) adv.addEventListener('click', function(){
-      var to = adv.getAttribute('data-to');
-      var cur = orders.filter(function(x){ return x.id === id; })[0];
-      if(!cur) return;
-      cur.status = to;
-      if(to === 'accepted' && (!cur.tech || cur.tech === '—')) cur.tech = techs[Math.floor(Math.random() * techs.length)];
-      if(to === 'done' && cur.booking){
-        HM = hmLoad(); var bk = HM.bookings.filter(function(x){ return x.id === cur.booking; })[0];
-        if(bk){ bk.status = 'done'; hmCommit('工单 ' + cur.id + ' 已完成，同步回业主端'); }
-      }
-      toast(id + ' · ' + ORDER_STATUS[to]);
-      renderOrderList();
-      showOrderDetail(id, true);
-    });
-
-    // 业主预约的工单：确认预约并派技师，结果同步回业主端
-    var grid = document.getElementById('orderInfoGrid');
-    var act = document.getElementById('orderBookingActions');
-    if(!act){ act = document.createElement('div'); act.id = 'orderBookingActions'; act.className = 'hb-actions'; act.style.padding = '4px 0 0'; act.style.justifyContent = 'flex-start'; grid.parentNode.insertBefore(act, grid.nextSibling); }
-    act.innerHTML = '';
-    if(o.booking){
-      var b = HM.bookings.filter(function(x){ return x.id === o.booking; })[0];
-      act.innerHTML = b && b.status === 'pending'
-        ? '<button class="btn primary sm" id="bkConfirm">确认预约并派技师</button><span class="hb-note" style="padding:0;">业主通过暖枢管家小程序一键预约，确认后同步通知业主</span>'
-        : '<span class="hb-note" style="padding:0;">已于 ' + (b && b.confirmedAt) + ' 确认预约并通知业主</span>';
-      var cf = document.getElementById('bkConfirm');
-      if(cf) cf.addEventListener('click', function(){
+      var cur = orders.find(function(x){ return x.id === id; });
+      if(!cur || cur.status !== o.status) return;
+      var tech = cur.tech;
+      if(nx.to === 'accepted' && (!tech || tech === '—')) tech = techs[Math.floor(Math.random() * techs.length)];
+      if(cur.booking){
+        var error = NSBookings.advance(cur.booking, nx.to, tech);
         HM = hmLoad();
-        var bk = HM.bookings.filter(function(x){ return x.id === o.booking; })[0];
-        if(!bk || bk.status !== 'pending'){ hmRefresh(); return; }
-        bk.status = 'confirmed'; bk.tech = techs[Math.floor(Math.random() * techs.length)]; bk.confirmedAt = hmNow();
-        hmCommit('已确认预约，' + bk.tech + ' 将于 ' + bk.dateLabel + ' ' + bk.slot.split(' ')[0] + ' 上门');
-      });
-    }
+        hmRefresh();
+        if(error){ toast(error); return; }
+      } else {
+        cur.status = nx.to;
+        cur.tech = tech;
+        if(!saveOperations()) return;
+        renderOrderList();
+        showOrderDetail(id, true);
+      }
+      toast(id + ' · ' + ORDER_STATUS[nx.to]);
+    });
     if(!silent) document.getElementById('orderDetailPanel').scrollIntoView({behavior:'smooth', block:'nearest'});
   }
   document.getElementById('orderDetailClose').addEventListener('click', function(){ document.getElementById('orderDetailPanel').hidden = true; });
@@ -1809,7 +1829,7 @@
       var h = hmHome(b.homeId);
       return '<div class="pend-row" data-bkid="' + b.id + '" tabindex="0" role="button">'
         + '<span class="pend-icon req">约</span>'
-        + '<span class="pend-txt"><span class="pn1">业主预约 · ' + b.type + '</span><span class="pn2">' + hmEsc(h.name) + ' · ' + b.dateLabel + ' ' + b.slot.split(' ')[0] + '</span></span>'
+        + '<span class="pend-txt"><span class="pn1">' + (b.source === '硬件面板' ? '面板求助' : '业主预约') + ' · ' + hmEsc(b.type) + '</span><span class="pn2">' + hmEsc(h.name + ' · ' + b.dateLabel + ' ' + b.slot.split(' ')[0]) + '</span></span>'
         + '<span class="pend-city">' + h.city + '</span></div>';
     }).join('') + reqs.map(function(r){
       return '<div class="pend-row' + (r.id === selectedRequest ? ' selected' : '') + '" data-rid="' + r.id + '" tabindex="0" role="button">'
@@ -2091,10 +2111,17 @@
   }
   // 为尚未派单的安防报警建单，工单号写回共享状态，业主端 / 面板随即可见
   function shDispatch(onlyId){
+    HM = hmLoad();
+    SH = shLoad();
+    if(!xhShared()){ renderFaultList(); toast('业主已关闭数据共享，无法派单'); return; }
     var p = projects.filter(function(x){ return x.id === 'p1'; })[0];
     var todo = shAlarms().filter(function(a){ return !a.d.order && (!onlyId || a.d.id === onlyId); });
     if(!todo.length) return;
-    todo.forEach(function(a){ a.d.order = createOrder(deviceById['sh-'+a.d.id], p, '安防报警', a.name+'报警，请立即上门核查'); });
+    todo = todo.filter(function(a){
+      a.d.order = createOrder(deviceById['sh-'+a.d.id], p, '安防报警', a.name+'报警，请立即上门核查');
+      return !!a.d.order;
+    });
+    if(!todo.length) return;
     shCommit('服务工单', '已派单 '+todo.map(function(a){ return a.d.order; }).join('、'), SRC_CONSOLE, 'info');
   }
   function bindSmartProject(p){
@@ -2115,20 +2142,7 @@
   /* ============================================================ */
   var HM_KEY = 'nuanshu-homes-v1';
   try{ localStorage.removeItem('nuanshu-projects-v1'); }catch(e){} // 旧版「业主自建项目」数据已停用
-  function hmDefault(){
-    return { v:1, homes:[
-      { id:'h-xh', code:'HM-20230120-01', name:'我的一号家', province:'上海', city:'上海', lon:121.60, lat:31.20, dealer:'dl-hd',
-        address:'星海国际公寓 3栋 2703', houseType:'公寓', area:168, rooms:4, projectId:'p1', devices:[], bindings:['18888888888'], createdAt:'2023-01-20', updatedAt:null },
-      { id:'h-bj', code:'HM-20251108-02', name:'滨江花园的家', province:'浙江', city:'杭州', lon:120.10, lat:30.30, dealer:'dl-hd',
-        address:'滨江花园 5栋 1202', houseType:'叠墅 / 复式', area:138, rooms:4, projectId:null,
-        devices:[ {id:'bj1',type:'空调主机',room:'全屋'}, {id:'bj2',type:'地暖主机',room:'全屋'}, {id:'bj3',type:'新风机组',room:'全屋'}, {id:'bj4',type:'风机盘管',room:'客厅'}, {id:'bj5',type:'风机盘管',room:'主卧'} ],
-        bindings:['18888888888'], createdAt:'2025-11-08', updatedAt:null },
-      { id:'h-jl', code:'HM-20260315-03', name:'锦里新居', province:'四川', city:'成都', lon:104.02, lat:30.68, dealer:'dl-xn',
-        address:'锦里花园 2栋 801', houseType:'公寓', area:96, rooms:3, projectId:null,
-        devices:[ {id:'jl1',type:'空调主机',room:'客厅'}, {id:'jl2',type:'风机盘管',room:'主卧'}, {id:'jl3',type:'生活热水机',room:'厨房'}, {id:'jl4',type:'除湿机',room:'卫生间'} ],
-        bindings:['18888888888'], createdAt:'2026-03-15', updatedAt:null }
-    ], requests:[] };
-  }
+  var hmDefault = NSBookings.defaultHomes;
   function hmLoad(){
     try{ var raw = localStorage.getItem(HM_KEY); if(raw){ var o = JSON.parse(raw); if(o && o.v === 1 && o.homes && o.requests) { hmMigrate(o); return o; } } }catch(e){}
     return hmMigrate(hmDefault());
@@ -2139,7 +2153,7 @@
     o.homes.forEach(function(h){ h.bindings = h.bindings.map(function(p){ return p === OLD_DEMO_PHONE ? '18888888888' : p; }); });
     o.requests.forEach(function(r){ if(r.phone === OLD_DEMO_PHONE) r.phone = '18888888888'; });
     o.homes.forEach(ensureAccess);
-    if(!o.bookings) o.bookings = []; // 业主预约上门服务（type/date/slot/status pending→confirmed / cancelled）
+    if(!o.bookings) o.bookings = [];
     return o;
   }
   // 业主对服务商的访问授权：full 持续监测+远程调节 / monitor 仅监测（远程调节需临时授权 2 小时）/ none 不共享数据
@@ -2214,11 +2228,12 @@
     monthlyNew[monthlyNew.length - 1][1] = baseMonthlyNew + standalone.filter(function(h){ return h.createdAt.slice(0, 7) === thisMonth; }).length;
     // 业主预约 → 服务工单（工单号由预约 id 推导，多个中控台窗口保持一致）
     orders = orders.filter(function(o){ return !o.booking; });
-    HM.bookings.filter(function(b){ return b.status !== 'cancelled'; }).forEach(function(b){
+    HM.bookings.filter(function(b){ return NSBookings.toOrder[b.status]; }).forEach(function(b){
       var h = hmHome(b.homeId); if(!h) return;
       deviceById['bk-' + b.id] = { id:'bk-' + b.id, name:'预约上门 · ' + h.name, type:'上门服务', status:'online', temp:0, power:0 };
-      orders.unshift({ id:bookingOrderId(b), booking:b.id, projectId:h.projectId || h.id, deviceId:'bk-' + b.id, type:b.type + '（业主预约）', tech:b.tech || '—',
-        status:b.status === 'confirmed' ? 'accepted' : (b.status === 'done' ? 'done' : 'pending'), createdAt:b.createdAt, faultText:b.dateLabel + ' ' + b.slot + (b.note ? ' · ' + b.note : '') });
+      orders.unshift({ id:bookingOrderId(b), booking:b.id, projectId:h.projectId || h.id, deviceId:'bk-' + b.id,
+        type:b.type + (b.source === '硬件面板' ? '（面板求助）' : '（业主预约）'), tech:b.tech || '—',
+        status:NSBookings.toOrder[b.status], createdAt:b.createdAt, faultText:b.dateLabel + ' ' + b.slot + (b.note ? ' · ' + b.note : '') });
     });
     if(selectedProject && !projects.some(function(p){ return p.id === selectedProject; })){ selectedProject = null; }
     if(mapSelected && !mapProjects.some(function(m){ return m.id === mapSelected; })){ mapSelected = null; }
@@ -2226,11 +2241,16 @@
   }
   function hmRefresh(){
     hmApply();
+    refreshXinghaiStatus();
+    if(selectedDeviceId) selectDevice(selectedDeviceId);
+    else renderDeviceList();
+    renderWatchAlerts();
+    renderFaultList();
     renderKpis(); renderMapTrend(); renderDealerList(); renderProjectPanel(); renderOrderList();
     var od = document.getElementById('orderDetailPanel');
     if(od && !od.hidden && od.dataset.order){ var still = orders.some(function(o){ return o.id === od.dataset.order; }); if(still) showOrderDetail(od.dataset.order, true); else od.hidden = true; }
   }
-  function bookingOrderId(b){ return 'BK-' + b.id.slice(-4).toUpperCase(); }
+  function bookingOrderId(b){ return 'BK-' + b.id.toUpperCase(); }
   function hmCommit(msg){ hmSave(); hmRefresh(); if(msg) toast(msg); }
   window.addEventListener('storage', function(e){
     if(e.key !== HM_KEY) return;
@@ -2304,28 +2324,90 @@
   var accessLabels = { full:'持续监测 + 远程调节', monitor:'仅监测', none:'不共享数据' };
   function hmLog(h, text, by){ h.access.log.unshift({ t:hmNow(), text:text, by:by }); h.access.log = h.access.log.slice(0, 20); }
   // 星海国际公寓 3栋 2703 的业主是否共享数据（决定中控台能否看到智能家居状态与安防报警）
-  function xhShared(){ var h = HM && hmHome('h-xh'); return !h || h.access.level !== 'none'; }
+  function xhShared(){ var h = HM && hmHome('h-xh'); return !!h && h.access.level !== 'none'; }
   function faultById(id){ return faults.filter(function(f){ return f.id === id; })[0]; }
   function refreshXinghaiStatus(){
-    var fs = faults.filter(function(f){ return f.projectId === 'p1'; });
+    var fs = faults.filter(function(f){ return f.projectId === 'p1' && visibleFault(f); });
     var m = mapProjects.filter(function(x){ return x.id === 'm1'; })[0];
     m.status = fs.some(function(f){ return f.sev === 'critical'; }) ? 'critical' : (fs.length ? 'warn' : 'good');
     m.note = fs.length ? fs[0].text : '运行正常';
     // 远程处理会把 d3 / x7 的 status 从 warn 改成 online → 设备统计要跟着重算
     syncXinghaiDevices();
   }
+  // 关联到故障编号，不能把同台设备的保养、巡检或其他故障工单一并结单。
+  function resolveFault(id){
+    var f = faultById(id);
+    if(!f) return;
+    resolvedFaults[id] = resolvedFaults[id] || hmNow();
+    faults = faults.filter(function(x){ return x.id !== id; });
+    var device = deviceById[f.deviceId];
+    device.status = 'online';
+    device.temp = id === 'f1' ? 28.0 : 24.3;
+    orders.forEach(function(o){
+      if(o.faultId !== id || o.status === 'done') return;
+      o.status = 'done';
+      o.tech = '远程处理';
+      o.completedAt = resolvedFaults[id];
+      o.faultText += '（已远程处理，无需上门）';
+    });
+  }
+
+  function restoreOperations(){
+    var saved = NSOperations.read();
+    initialReadings.forEach(function(reading){ Object.assign(deviceById[reading.id], reading); });
+    orders = saved ? saved.orders : JSON.parse(initialOrders);
+    orderSeq = saved ? saved.nextId : 2234;
+    faults = JSON.parse(initialFaults);
+    resolvedFaults = NSOperations.resolutions(hmHome('h-xh'));
+    // 兼容旧版只记录在报警上的派单号，补回对应工单并保留序号。
+    var migrated = !saved && Object.keys(resolvedFaults).length > 0;
+    shAlarms().forEach(function(a){
+      var id = a.d.order;
+      if(!/^WO-\d+$/.test(id) || orders.some(function(o){ return o.id === id; })) return;
+      orders.unshift({id:id, projectId:'p1', deviceId:'sh-'+a.d.id, type:'安防报警',
+        tech:'—', status:'pending', createdAt:'历史派单', faultText:a.name+'报警，请立即上门核查'});
+      orderSeq = Math.max(orderSeq, Number(id.slice(3)) + 1);
+      migrated = true;
+    });
+    faults.forEach(function(f){
+      f.hasOrder = orders.some(function(o){ return o.faultId === f.id; });
+    });
+    ['f1','f6'].forEach(function(id){ if(resolvedFaults[id]) resolveFault(id); });
+    refreshXinghaiStatus();
+    if(migrated){
+      try{ NSOperations.save(orders, resolvedFaults, orderSeq); }
+      catch(e){ toast('旧工单暂时无法保存，请检查浏览器存储'); }
+    }
+  }
+
+  function refreshOperations(){
+    restoreOperations();
+    hmRefresh();
+  }
+
+  function saveOperations(){
+    try{
+      NSOperations.save(orders, resolvedFaults, orderSeq);
+      return true;
+    }catch(e){
+      refreshOperations();
+      toast('工单未保存，请检查浏览器本地存储');
+      return false;
+    }
+  }
+  window.addEventListener('storage', function(e){
+    if(e.key === NSOperations.key){ SH = shLoad(); refreshOperations(); }
+  });
+
   // 远程可处理的事项：星海国际公寓按当前故障给出，其他家庭提供通用检查
   function remoteActionsFor(h){
     var list = [];
     if(h.projectId === 'p1'){
       if(faultById('f1')) list.push({ id:'f1', label:'下调地暖供水温度设定（30℃ → 28℃）并复位告警', run:function(){
-        faults = faults.filter(function(f){ return f.id !== 'f1'; });
-        var d = deviceById['d3']; d.status = 'online'; d.temp = 28.0;
-        orders.forEach(function(o){ if(o.deviceId === 'd3' && o.status !== 'done'){ o.status = 'done'; o.tech = '远程处理'; o.faultText += '（已远程下调设定并复位，无需上门）'; } });
+        resolveFault('f1');
       }});
       if(faultById('f6')) list.push({ id:'f6', label:'远程校准书房风机盘管水阀开度', run:function(){
-        faults = faults.filter(function(f){ return f.id !== 'f6'; });
-        var d = deviceById['x7']; d.status = 'online'; d.temp = 24.3;
+        resolveFault('f6');
       }});
     }
     list.push({ id:'check', label:'远程检查全部设备运行参数', run:function(){} });
@@ -2353,7 +2435,7 @@
       body = '<div class="hb-note">' + (st === 'window' ? '业主已授权远程调节，剩余 <b data-until="' + a.until + '">' + accessRemain(a.until) + '</b>，到期自动关闭。' : '业主已开启持续远程调节，可直接处理。') + '处理结果会记录并同步给业主。</div>'
         + '<div class="ac-actions">' + remoteActionsFor(h).map(function(x){ return '<button class="btn sm" data-ac-act="' + h.id + '|' + x.id + '">🔧 ' + x.label + '</button>'; }).join('') + '</div>';
     }
-    return '<div class="cfg-title">业主授权 · 远程访问 <span class="pill ' + pill[1] + '" style="font-size:10.5px;margin-left:6px;">' + pill[0] + '</span></div>'
+    return '<div class="cfg-title" id="access-' + h.id + '">业主授权 · 远程访问 <span class="pill ' + pill[1] + '" style="font-size:10.5px;margin-left:6px;">' + pill[0] + '</span></div>'
       + body
       + '<div class="hb-list ac-log">' + a.log.slice(0, 3).map(function(l){
           return '<div class="hb-row"><span class="hb-main">' + hmEsc(l.text) + '<div class="hb-sub">' + l.t + ' · ' + l.by + '</div></span></div>';
@@ -2399,8 +2481,9 @@
           var act = remoteActionsFor(h).filter(function(x){ return x.id === p[1]; })[0];
           if(!act) return false;
           act.run();
-          if(h.projectId === 'p1'){ refreshXinghaiStatus(); renderFaultList(); renderOrderList(); renderDeviceList(); }
-          hmLog(h, '远程完成：' + act.label + (act.id === 'check' ? '，未发现异常' : '，无需上门'), dealerName(h.dealer));
+          if(act.id !== 'check' && !saveOperations()) return false;
+          var result = act.id === 'check' ? (remoteActionsFor(h).length > 1 ? '，仍有待处理故障' : '，检查结束') : '，无需上门';
+          hmLog(h, '远程完成：' + act.label + result, dealerName(h.dealer));
           return '已远程完成：' + act.label;
         });
       });
@@ -2581,6 +2664,7 @@
   /* ============================================================ */
   /* INIT                                                           */
   /* ============================================================ */
+  restoreOperations();
   hmApply();
   renderKpis();
   renderMapTrend();

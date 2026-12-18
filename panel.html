@@ -244,7 +244,9 @@
   .hp-pwrbtn[aria-pressed="true"]{ background:#5cc48c; border-color:#5cc48c; color:#06231a; }
   .hp-modebtn{ border:1px solid rgba(255,255,255,0.16); background:transparent; color:#c9d4cd; padding:7px 13px; border-radius:11px; font-size:11.5px; cursor:pointer; display:flex; align-items:center; gap:5px; }
   .hp-modebtn[aria-pressed="true"]{ background:#d6a95f; border-color:#d6a95f; color:#20160a; }
-  .hp-settemp{ text-align:center; margin:20px 0 8px; }
+  .hp-settemp{ text-align:center; margin:20px 0 8px; display:flex; align-items:center; justify-content:center; gap:12px; }
+  .hp-adjust{ width:38px; height:38px; border:1px solid rgba(255,255,255,.18); background:#132119; color:#f0d9ab; border-radius:50%; font-size:22px; cursor:pointer; }
+  .hp-adjust:disabled{ opacity:.35; cursor:default; }
   .hp-settemp .v{ font-family: var(--font-display); font-size:52px; font-weight:600; }
   .hp-settemp .l{ font-size:10.5px; color:#8fa39a; margin-top:2px; }
   .hp-ticks{ display:flex; justify-content:center; align-items:flex-end; gap:9px; margin:10px 0 18px; }
@@ -311,7 +313,7 @@
   .hp-ds{ font-size:11px; color:#8fa39a; margin-top:3px; line-height:1.5; }
   .hp-escalate{ background:#132119; border:1px solid rgba(255,255,255,0.07); border-radius:16px; padding:16px; margin-top:14px; }
   .hp-escalate textarea{ width:100%; background:#0d1a15; border:1px solid rgba(255,255,255,0.14); border-radius:10px; color:#eef2ec; font-family:inherit; font-size:12px; padding:10px; resize:vertical; min-height:56px; }
-  .hp-escalate input[type="tel"]{ width:100%; background:#0d1a15; border:1px solid rgba(255,255,255,0.14); border-radius:10px; color:#eef2ec; font-family:inherit; font-size:12px; padding:9px 10px; margin-top:8px; }
+  .hp-escalate select{ width:100%; background:#0d1a15; border:1px solid rgba(255,255,255,0.14); border-radius:10px; color:#eef2ec; font-family:inherit; font-size:12px; padding:9px 10px; margin-top:8px; }
   .hp-submitbtn{ width:100%; margin-top:10px; background:#d6a95f; border:none; color:#20160a; font-weight:600; padding:11px; border-radius:10px; font-size:12.5px; cursor:pointer; }
   .hp-worker{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
   .hp-worker .wav{ width:34px; height:34px; border-radius:50%; background:conic-gradient(from 200deg,#7fc2d6,#d6a95f); flex:none; }
@@ -472,6 +474,8 @@
 
 <div class="hp-toast" id="hpToast"></div>
 
+<script src="ns-rooms.js"></script>
+<script src="ns-bookings.js"></script>
 <script>
 (function(){
   "use strict";
@@ -497,56 +501,15 @@
 
   /* ---------------- data model ---------------- */
   var floors = ['-1楼','1楼','2楼'];
-  var rooms = [
-    { key:'living',  name:'客厅',   floor:'1楼',  icon:'🛋', on:true,  temp:24.8, humidity:62, target:25.5, mode:'heat', fan:3, auto:false },
-    { key:'elder',   name:'老人房', floor:'1楼',  icon:'👴', on:true,  temp:25.9, humidity:55, target:25.5, mode:'heat', fan:2, auto:true  },
-    { key:'tea',     name:'茶室',   floor:'1楼',  icon:'🍵', on:true,  temp:23.6, humidity:52, target:23.8, mode:'heat', fan:2, auto:false },
-    { key:'lounge',  name:'休闲厅', floor:'1楼',  icon:'🎮', on:true,  temp:24.0, humidity:54, target:24.1, mode:'heat', fan:1, auto:false },
-    { key:'master',  name:'卧室',   floor:'2楼',  icon:'🛏', on:true,  temp:24.9, humidity:56, target:25.1, mode:'heat', fan:2, auto:true  },
-    { key:'kids',    name:'儿童房', floor:'2楼',  icon:'🧸', on:true,  temp:25.3, humidity:58, target:25.5, mode:'heat', fan:1, auto:true  },
-    { key:'study',   name:'书房',   floor:'2楼',  icon:'📖', on:false, temp:22.0, humidity:50, target:23.8, mode:'heat', fan:2, auto:false },
-    { key:'cinema',  name:'影视厅', floor:'-1楼', icon:'🎬', on:true,  temp:20.8, humidity:58, target:20.8, mode:'cool', fan:2, auto:false }
-  ];
-
-  /* ============================================================ */
-  /* 暖通侧 · 三端共享房间状态（nuanshu-rooms-v1）                      */
-  /* ------------------------------------------------------------ */
-  /* 面板是权威源：这里写全部 8 个房间；小程序只读其中 4 间、只回写那 4 间。 */
-  /* 靠 localStorage + storage 事件联动 —— 同一浏览器内实时，没有服务端。   */
-  /* 在这之前，暖通侧是「两端各存一份硬编码」，面板调温度小程序不会变。      */
-  /* ============================================================ */
-  var RM_KEY = 'nuanshu-rooms-v1';
-  function rmLoad(){
-    try{ var o = JSON.parse(localStorage.getItem(RM_KEY)); if(o && o.rooms) return o; }catch(e){}
-    return null;
-  }
-  function rmPush(){
-    var o = rmLoad() || { v:1, rooms:{} };
-    rooms.forEach(function(r){
-      o.rooms[r.key] = { on:r.on, target:r.target, mode:r.mode, fan:r.fan, temp:r.temp, humidity:r.humidity };
-    });
-    o.v = 1; o.source = 'panel'; o.updatedAt = Date.now();
-    try{ localStorage.setItem(RM_KEY, JSON.stringify(o)); }catch(e){}
-  }
-  function rmApply(){            // 小程序那边调过温 → 同步回面板
-    var o = rmLoad(); if(!o) return;
-    rooms.forEach(function(r){
-      var s = o.rooms[r.key]; if(!s) return;
-      if(typeof s.on === 'boolean') r.on = s.on;
-      if(typeof s.target === 'number') r.target = s.target;
-      if(s.mode) r.mode = s.mode;
-      if(typeof s.fan === 'number') r.fan = s.fan;
-    });
-  }
-  // 写入节流：风速是一个 input range，拖动时会连续触发，攒 120ms 再落盘
-  var rmTimer = null;
-  function rmPushSoon(){
-    clearTimeout(rmTimer);
-    rmTimer = setTimeout(function(){ rmPush(); }, 120);
-  }
-  window.addEventListener('storage', function(e){
-    if(e.key === RM_KEY){ rmApply(); render(); }
+  var hvac = NSRooms.open('panel', function(){
+    if(view.tab === 'home' || view.tab === 'data') render();
   });
+  var rooms = hvac.rooms;
+  function runRoomScene(scene){
+    var saved = hvac.run(scene);
+    render();
+    toast(saved ? '已执行「'+scene.label+'」，'+scene.rooms.length+' 个房间已联动调整' : '浏览器未能保存场景设置');
+  }
 
   var devices = [
     { key:'ac',      name:'空调主机', icon:'❄', on:true,  onTxt:'制热',   offTxt:'待机' },
@@ -557,22 +520,26 @@
     { key:'other',   name:'其他设备',icon:'⋯', on:false, onTxt:'开启',   offTxt:'—'   }
   ];
 
-  var scenes = [
-    { key:'home',   icon:'🏠', name:'回家模式',  desc:'客厅 25.5℃ · 老人房 25.5℃', rooms:[['living',25.5],['elder',25.5]] },
-    { key:'away',   icon:'🚪', name:'离家模式',  desc:'全屋 18℃ 防冻待机 · 与小程序同义', rooms:[['living',18],['elder',18],['tea',18],['lounge',18],['master',18],['kids',18]] },
-    { key:'sleep',  icon:'🌙', name:'睡眠模式',  desc:'卧室 23℃ · 儿童房 24℃',      rooms:[['master',23],['kids',24]] },
-    { key:'eco',    icon:'🌿', name:'节能模式',  desc:'客厅 27℃ · 卧室 26℃',        rooms:[['living',27],['master',26]] },
-    { key:'movie',  icon:'🎬', name:'观影模式',  desc:'影视厅 25℃ · 灯光调暗',       rooms:[['cinema',25]] },
-    { key:'cook',   icon:'🍳', name:'烹饪模式',  desc:'厨房新风开启 · 客厅 26℃',     rooms:[['living',26]] }
-  ];
-  var seasonPresets = ['夏季回家','冬季回家','春秋过渡','离家'];
-  var activeSeason = '冬季回家';
+  var scenes = NSRooms.scenes;
+  var seasonPresets = NSRooms.presets;
 
-  var shortcuts = [
-    { key:'light',    icon:'💡', name:'灯光', on:true  },
-    { key:'curtain',  icon:'🪟', name:'窗帘', on:false },
-    { key:'freshair2',icon:'≋', name:'新风', on:false, devKey:'freshair' }
-  ];
+  function roomShortcuts(room){
+    var lights = SH.lights.filter(function(l){ return l.zone === room.name; });
+    var curtain = SH.curtains.find(function(c){ return c.zone === room.name; });
+    var items = [];
+    if(lights.length){
+      var anyOn = lights.some(function(l){ return l.on; });
+      items.push({ key:'light', icon:'💡', name:'灯光', on:anyOn, toggle:function(){
+        lights.forEach(function(l){ if(l.on === anyOn) shToggleLight(l.id, SRC_PANEL); });
+      } });
+    }
+    if(curtain) items.push({ key:'curtain', icon:'🪟', name:'窗帘', on:curtain.open,
+      toggle:function(){ shToggleCurtain(curtain.id, SRC_PANEL); } });
+    var fresh = deviceByKey('freshair');
+    items.push({ key:'freshair2', icon:'≋', name:'全屋新风', on:fresh.on,
+      toggle:function(){ fresh.on = !fresh.on; render(); } });
+    return items;
+  }
 
   var faqs = [
     { q:'机组遇冷死机，无法启动', a:'1、检查电源故障断电开关；2、查机组电源接线是否松动或脱开电源开关，检查电源；3、查机组控制电源断路器是否跳断，查明原因后更换新熔断器。' },
@@ -690,7 +657,7 @@
     }).join('');
 
     var scenebtns = seasonPresets.map(function(s){
-      return '<button type="button" class="hp-scenebtn" data-season="'+s+'" aria-pressed="'+(s===activeSeason)+'">'+s+'</button>';
+      return '<button type="button" class="hp-scenebtn" data-season="'+s.label+'" aria-pressed="'+(s.key===hvac.active())+'">'+s.label+'</button>';
     }).join('');
 
     return ''+
@@ -752,7 +719,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.hp-floortab'), function(b){
       b.addEventListener('click', function(){ view.floor = b.getAttribute('data-floor'); render(); });
     });
-    Array.prototype.forEach.call(document.querySelectorAll('.hp-devtile'), function(b){
+    Array.prototype.forEach.call(document.querySelectorAll('.hp-devtile[data-dev]'), function(b){
       b.addEventListener('click', function(){
         var d = deviceByKey(b.getAttribute('data-dev')); d.on = !d.on;
         toast(d.name + (d.on? ' 已开启' : ' 已关闭')); render();
@@ -762,7 +729,10 @@
       b.addEventListener('click', function(){ view.roomKey = b.getAttribute('data-room'); render(); });
     });
     Array.prototype.forEach.call(document.querySelectorAll('.hp-scenebtn'), function(b){
-      b.addEventListener('click', function(){ activeSeason = b.getAttribute('data-season'); toast('已切换至「'+activeSeason+'」预设'); render(); });
+      b.addEventListener('click', function(){
+        var preset = seasonPresets.find(function(s){ return s.label === b.getAttribute('data-season'); });
+        runRoomScene(preset);
+      });
     });
   }
 
@@ -778,7 +748,7 @@
     }).join('');
 
     var ticks = [];
-    var base = Math.round(r.target*2)/2 - 1.5;
+    var base = Math.max(16, Math.min(27, r.target - 1.5));
     for(var i=0;i<7;i++){ var v = Math.round((base+i*0.5)*10)/10; ticks.push(v); }
     var tickHtml = ticks.map(function(v){
       var active = Math.abs(v-r.target) < 0.01;
@@ -790,9 +760,8 @@
       return '<button type="button" class="hp-modebtn" data-mode="'+m[0]+'" aria-pressed="'+(r.mode===m[0])+'"><span>'+m[1]+'</span>'+m[2]+'</button>';
     }).join('');
 
-    var sc = shortcuts.map(function(s){
-      var on = s.devKey ? deviceByKey(s.devKey).on : s.on;
-      return '<button type="button" class="hp-shortcut" data-sc="'+s.key+'" aria-pressed="'+on+'"><span class="si">'+s.icon+'</span>'+s.name+'</button>';
+    var sc = roomShortcuts(r).map(function(s){
+      return '<button type="button" class="hp-shortcut" data-sc="'+s.key+'" aria-pressed="'+s.on+'"><span class="si">'+s.icon+'</span>'+s.name+'</button>';
     }).join('');
 
     return ''+
@@ -808,7 +777,11 @@
           '<button type="button" class="hp-pwrbtn" id="hpRoomPwr" aria-pressed="'+r.on+'">⏻</button>'+
           modeBtns+
         '</div>'+
-        '<div class="hp-settemp"><div class="v mono">'+r.target.toFixed(1)+'℃</div><div class="l">设定温度 · '+r.name+'</div></div>'+
+        '<div class="hp-settemp">'+
+          '<button type="button" class="hp-adjust" id="hpTempDown" aria-label="调低设定温度"'+(r.target<=16?' disabled':'')+'>−</button>'+
+          '<div><div class="v mono">'+r.target.toFixed(1)+'℃</div><div class="l">设定温度 · '+r.name+'</div></div>'+
+          '<button type="button" class="hp-adjust" id="hpTempUp" aria-label="调高设定温度"'+(r.target>=30?' disabled':'')+'>+</button>'+
+        '</div>'+
         '<div class="hp-ticks">'+tickHtml+'</div>'+
         '<div class="hp-fanrow"><span style="font-size:11px;color:#8fa39a;">风速</span><input type="range" min="1" max="5" value="'+r.fan+'" id="hpFan"><button type="button" class="hp-autobtn" id="hpAuto" aria-pressed="'+r.auto+'">自动</button></div>'+
       '</div>'+
@@ -828,20 +801,22 @@
     Array.prototype.forEach.call(document.querySelectorAll('.hp-roomtab'), function(b){
       b.addEventListener('click', function(){ view.roomKey = b.getAttribute('data-room'); render(); });
     });
-    document.getElementById('hpRoomPwr').addEventListener('click', function(){ r.on = !r.on; rmPush(); toast(r.name + (r.on?' 已开启':' 已关闭')); render(); });
+    function change(patch){
+      if(!hvac.set(key, patch)) toast('浏览器未能保存设置，请检查本地存储权限');
+      render();
+    }
+    document.getElementById('hpRoomPwr').addEventListener('click', function(){ change({on:!r.on}); });
+    document.getElementById('hpTempDown').addEventListener('click', function(){ change({target:r.target-0.5}); });
+    document.getElementById('hpTempUp').addEventListener('click', function(){ change({target:r.target+0.5}); });
     Array.prototype.forEach.call(document.querySelectorAll('.hp-modebtn'), function(b){
-      b.addEventListener('click', function(){ r.mode = b.getAttribute('data-mode'); rmPush(); render(); });
+      b.addEventListener('click', function(){ change({mode:b.getAttribute('data-mode')}); });
     });
-    document.getElementById('hpFan').addEventListener('input', function(e){ r.fan = +e.target.value; rmPushSoon(); });
-    document.getElementById('hpAuto').addEventListener('click', function(){ r.auto = !r.auto; render(); });
+    document.getElementById('hpFan').addEventListener('change', function(e){ change({fan:+e.target.value, auto:false}); });
+    document.getElementById('hpAuto').addEventListener('click', function(){ change({auto:!r.auto}); });
+    var shortcuts = roomShortcuts(r);
     Array.prototype.forEach.call(document.querySelectorAll('.hp-shortcut'), function(b){
-      b.addEventListener('click', function(){
-        var key2 = b.getAttribute('data-sc');
-        var s = shortcuts.filter(function(x){ return x.key===key2; })[0];
-        if(s.devKey){ var d = deviceByKey(s.devKey); d.on = !d.on; toast(s.name+(d.on?' 已开启':' 已关闭')); }
-        else{ s.on = !s.on; toast(s.name+(s.on?' 已开启':' 已关闭')); }
-        render();
-      });
+      var action = shortcuts.find(function(s){ return s.key === b.getAttribute('data-sc'); });
+      b.addEventListener('click', action.toggle);
     });
   }
 
@@ -849,7 +824,7 @@
   function scenesHtml(){
     return '<div class="hp-sectitle"><h3>全屋场景 · 与业主端小程序同步</h3></div><div class="hp-scene-grid">'+
       scenes.map(function(s){
-        return '<div class="hp-scenecard"><div class="sci">'+s.icon+'</div><div><div class="scn">'+s.name+'</div><div class="scd">'+s.desc+'</div></div>'+
+        return '<div class="hp-scenecard"><div class="sci">'+s.icon+'</div><div><div class="scn">'+s.label+'模式</div><div class="scd">'+s.desc+'</div></div>'+
           '<button type="button" class="hp-runbtn" data-scene="'+s.key+'">执行</button></div>';
       }).join('') + '</div>';
   }
@@ -857,10 +832,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.hp-runbtn'), function(b){
       b.addEventListener('click', function(){
         var key = b.getAttribute('data-scene');
-        var sc = scenes.filter(function(s){ return s.key===key; })[0];
-        sc.rooms.forEach(function(pair){ var r = roomByKey(pair[0]); if(r){ r.target = pair[1]; r.temp = pair[1]; r.on = true; } });
-        rmPush();   // 场景 → 三端同步，小程序那边的房间温度会跟着变
-        toast('已执行「'+sc.name+'」，'+sc.rooms.length+' 个房间已联动调整'); render();
+        runRoomScene(scenes.find(function(s){ return s.key === key; }));
       });
     });
   }
@@ -984,6 +956,12 @@
   }
 
   /* ---------------- service tab ---------------- */
+  var repairDraft = { note:'', date:'', slot:'' };
+  function repairOptions(items, value){
+    return items.map(function(item){
+      return '<option value="'+item.value+'"'+(item.value === value ? ' selected' : '')+'>'+item.label+'</option>';
+    }).join('');
+  }
   function serviceHtml(){
     var list = faqs.map(function(f,i){
       var open = view.faqOpen===i;
@@ -992,9 +970,10 @@
     }).join('');
 
     var escalateBody = view.escalate
-      ? '<div class="hp-worker"><div class="wav"></div><div><div class="wn">王师傅 · 暖通工程师</div><div class="wr">平均响应 10 分钟内</div></div></div>'+
-        '<textarea id="hpDesc" placeholder="请简要描述您的问题"></textarea>'+
-        '<input type="tel" id="hpPhone" value="186 8888 8145">'+
+      ? '<div class="hp-worker"><div class="wav"></div><div><div class="wn">预约故障维修 · '+hmEsc(panelHome().name)+'</div><div class="wr">通过本户演示账号提交，服务商确认后分配技师</div></div></div>'+
+        '<textarea id="hpDesc" maxlength="120" aria-label="故障描述" placeholder="请简要描述您的问题">'+hmEsc(repairDraft.note)+'</textarea>'+
+        '<select id="hpRepairDate" aria-label="上门日期">'+repairOptions(NSBookings.nextDays(), repairDraft.date)+'</select>'+
+        '<select id="hpRepairSlot" aria-label="上门时段">'+repairOptions(NSBookings.slots.map(function(s){ return {value:s,label:s}; }), repairDraft.slot)+'</select>'+
         '<button type="button" class="hp-submitbtn" id="hpSubmitRepair">立即预约</button>'
       : '<button type="button" class="hp-submitbtn" id="hpEscalateBtn">仍无法解决，我要求助</button>';
 
@@ -1009,18 +988,31 @@
       b.addEventListener('click', function(){ var i = +b.getAttribute('data-faq'); view.faqOpen = (view.faqOpen===i? null : i); render(); });
     });
     var eb = document.getElementById('hpEscalateBtn'); if(eb) eb.addEventListener('click', function(){ view.escalate = true; render(); });
-    var sb = document.getElementById('hpSubmitRepair'); if(sb) sb.addEventListener('click', function(){
-      repairLog.unshift({ title:'一键求助 · 王师傅上门', date:'2026-09-15', status:'待上门' });
+    if(!view.escalate) return;
+    var desc = document.getElementById('hpDesc'), date = document.getElementById('hpRepairDate'), slot = document.getElementById('hpRepairSlot');
+    desc.addEventListener('input', function(){ repairDraft.note = desc.value; });
+    date.addEventListener('change', function(){ repairDraft.date = date.value; });
+    slot.addEventListener('change', function(){ repairDraft.slot = slot.value; });
+    document.getElementById('hpSubmitRepair').addEventListener('click', function(){
+      var error = NSBookings.create({ homeId:'h-xh', phone:'18888888888', type:'故障维修',
+        date:date.value, slot:slot.value, note:desc.value, source:'硬件面板' });
+      if(error){ toast(error); return; }
+      repairDraft = { note:'', date:'', slot:'' };
       view.escalate = false; view.faqOpen = null;
-      toast('预约成功，工单已同步至服务商中控台，工作人员将尽快与您联系'); render();
+      toast('预约已提交，请在「我的」查看服务商确认进度'); render();
     });
   }
 
   /* ---------------- me tab ---------------- */
   var brightness = 78, volume = 40, childLock = false;
   function meHtml(){
-    var maint = repairLog.map(function(m){
-      return '<div class="hp-maint-row"><span class="mt">'+m.title+'</span><span class="md">'+m.date+' · '+m.status+'</span></div>';
+    var saved;
+    try { saved = JSON.parse(localStorage.getItem(HM_KEY)); } catch(e) {}
+    var recent = saved && Array.isArray(saved.bookings) ? saved.bookings.filter(function(b){ return b.homeId === 'h-xh'; }) : [];
+    var maint = recent.reverse().map(function(b){
+      return { title:b.type + (b.tech ? ' · ' + b.tech : ''), date:b.date + ' ' + b.slot.split(' ')[0], status:NSBookings.labels[b.status] };
+    }).concat(repairLog).map(function(m){
+      return '<div class="hp-maint-row"><span class="mt">'+hmEsc(m.title)+'</span><span class="md">'+hmEsc(m.date+' · '+m.status)+'</span></div>';
     }).join('');
     return '<div class="hp-sectitle"><h3>关于本设备</h3></div>'+
       '<div class="hp-card hp-devinfo"><dl>'+
@@ -1447,10 +1439,7 @@
   }
   setInterval(tickClock, 15000);
 
-  // 先吸收小程序那边可能做过的调整，再把面板的 8 间房作为权威值写回去
-  rmApply();
   render();
-  rmPush();
   tickClock();
 })();
 </script>

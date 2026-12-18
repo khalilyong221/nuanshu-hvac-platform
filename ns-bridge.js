@@ -61,14 +61,16 @@
   }
 
   get(API + '/api/energy24h').then(function (d) {
-    if (!d || !d.values || d.values.length !== 24) throw new Error('不是 24 个点');
+    if (!d || !Array.isArray(d.values) || d.values.length !== 24 ||
+        !d.values.every(function (n) { return Number.isFinite(n) && n >= 0; }) ||
+        (d.unit && d.unit.toLowerCase() !== 'kwh')) throw new Error('需要 24 个有效的小时用电量数据（kWh）');
     window.__NS_ENERGY = d.values;                      // ← 页面挂点 ①
     if (typeof window.__NS_rerender === 'function') {
       window.__NS_rerender();                           // ← 页面挂点 ②
     }
     window.__NS_STATUS.ok = true;
     window.__NS_STATUS.source = 'api /api/energy24h';
-    showBadge('● 实时数据 · ' + d.n + ' 小时 · ' + d.unit + ' · 来自 ' + d.source);
+    showBadge('● 接口数据 · 24 小时 · kWh' + (d.source ? ' · 来自 ' + d.source : ''));
     console.log(TAG, '能耗趋势已切到接口数据：', d.values);
   }).catch(function (e) {
     /* 静默回落：只写控制台，页面上不留任何痕迹 */

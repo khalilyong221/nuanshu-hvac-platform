@@ -561,6 +561,9 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="ns-rooms.js"></script>
+<script src="ns-operations.js"></script>
+<script src="ns-bookings.js"></script>
 <script>
 (function(){
   "use strict";
@@ -596,60 +599,19 @@
   /* DATA                                                           */
   /* ============================================================ */
 
-  /* ⚠️ 这 4 个房间与 panel.html 的 rooms 是「同一户、同一时刻」的两处副本，数值必须一致。
-     权威源 = panel.html（它有完整 8 个房间 / 3 个楼层 / 模式与风速）。
-     当前没有共享数据层，属手工同步 —— 改这里请同步改 panel.html 的对应房间。 */
-  var rooms = [
-    { key:'living', name:'客厅', icon:'🛋', on:true,  temp:24.8, humidity:62 },
-    { key:'master', name:'主卧', icon:'🛏', on:true,  temp:24.9, humidity:56 },
-    { key:'kids',   name:'儿童房', icon:'🧸', on:true,  temp:25.3, humidity:58 },
-    { key:'study',  name:'书房', icon:'📚', on:false, temp:22.0, humidity:50 }
-  ];
-  var roomTarget = { living:25.5, master:25.1, kids:25.5, study:23.8 };
-  var roomMode = { living:'heat', master:'heat', kids:'heat', study:'heat' };
-
-  /* ============================================================ */
-  /* 暖通侧 · 三端共享房间状态（nuanshu-rooms-v1）                      */
-  /* ------------------------------------------------------------ */
-  /* 权威源是 panel.html 的 8 个房间；本页展示其中常用 4 间，是派生视图。  */
-  /* 写入时只覆盖这 4 间的字段，并把面板独有的 fan 原样带回去，            */
-  /* 不会把 8 间冲成 4 间。                                            */
-  /* 在这之前暖通侧两端各存一份硬编码，面板调温度本页不变 —— 那正是       */
-  /* 「三端联动」最大的破绽（智能家居能联、主功能不能）。                  */
-  /* ============================================================ */
-  var RM_KEY = 'nuanshu-rooms-v1';
-  function rmLoad(){
-    try{ var o = JSON.parse(localStorage.getItem(RM_KEY)); if(o && o.rooms) return o; }catch(e){}
-    return null;
-  }
-  function rmApply(){            // 存储 → 本页 4 间房
-    var o = rmLoad(); if(!o) return;
-    rooms.forEach(function(r){
-      var s = o.rooms[r.key]; if(!s) return;
-      if(typeof s.on === 'boolean') r.on = s.on;
-      if(typeof s.target === 'number') roomTarget[r.key] = s.target;
-      if(s.mode) roomMode[r.key] = s.mode;
-      if(typeof s.temp === 'number') r.temp = s.temp;
-      if(typeof s.humidity === 'number') r.humidity = s.humidity;
-    });
-  }
-  function rmPush(){             // 本页 4 间房 → 存储（只动这 4 间）
-    var o = rmLoad() || { v:1, rooms:{} };
-    rooms.forEach(function(r){
-      var prev = o.rooms[r.key] || {};
-      o.rooms[r.key] = {
-        on: r.on, target: roomTarget[r.key], mode: roomMode[r.key],
-        temp: r.temp, humidity: r.humidity,
-        // 风速只有面板能调，这里原样保留，别覆盖掉
-        fan: (typeof prev.fan === 'number' ? prev.fan : 2)
-      };
-    });
-    o.v = 1; o.source = 'app'; o.updatedAt = Date.now();
-    try{ localStorage.setItem(RM_KEY, JSON.stringify(o)); }catch(e){}
-  }
-  window.addEventListener('storage', function(e){
-    if(e.key === RM_KEY){ rmApply(); render(); }
+  // 小程序展示四间常用房间，全屋指令由共享模块处理。
+  var hvac = NSRooms.open('app', function(){
+    if(currentTab === 'home' && (homeView === 'list' || rooms.some(function(r){ return r.key === homeView; }))){
+      keepScroll(render);
+    }
   });
+  var rooms = hvac.rooms.filter(function(r){ return ['living','master','kids','study'].includes(r.key); });
+  function changeRoom(key, patch, message){
+    var saved = hvac.set(key, patch);
+    keepScroll(render);
+    if(!saved) toast('浏览器未能保存设置，请检查本地存储权限');
+    else if(message) toast(message);
+  }
 
   var modes = [
     { key:'cool', label:'制冷', icon:'❄' },
@@ -658,24 +620,7 @@
     { key:'dry',  label:'除湿', icon:'⬦' }
   ];
 
-  /* scenes[].rooms 的目标温度与 panel.html 的 scenes 同源（同一户、同一时刻），
-     只保留本页 4 个房间里 panel 同名房间也有目标的那些：
-       回家 = 把房间拉回各自设定值（panel 客厅 25.5 / 老人房 25.5）→ 取本页 roomTarget
-       离家 = 全屋 18℃ 防冻待机（panel 打 6 间，本页占其中 4 间，值完全一致）
-       睡眠 = 主卧 23 · 儿童房 24（panel 原值）
-       节能 = 客厅 27 · 主卧 26（panel 原值，未变）
-       观影 / 烹饪 = 本页自有（panel 打的是影视厅 / 厨房，本页无这两个房间）
-     ✅ 「离家」两端已统一为「18℃ 防冻待机」。原来本页是「关闭全部设备」，与面板相反，
-        而且工程上是错的 —— 直接关设备会让管道冻裂。 */
-  var scenes = [
-    { key:'home',  label:'回家', icon:'🏠', built:true,  rooms:[['living',25.5],['master',25.1]] },
-    { key:'away',  label:'离家', icon:'🚪', built:true,  rooms:[['living',18],['master',18],['kids',18],['study',18]] },
-    { key:'sleep', label:'睡眠', icon:'🌙', built:true,  rooms:[['master',23],['kids',24]] },
-    { key:'eco',   label:'节能', icon:'🍃', built:true,  rooms:[['living',27],['master',26]] },
-    { key:'movie', label:'观影', icon:'🎬', built:true,  rooms:[['living',25]] },
-    { key:'cook',  label:'烹饪', icon:'🍳', built:true,  rooms:[['living',26]] }
-  ];
-  var activeScene = null;
+  var scenes = NSRooms.scenes.slice();
 
   var messages = [
     { who:'服务商', text:'亲爱的客户，我们的工作人员王师傅已经完成地暖检修服务，请您对他的服务进行评价。', time:'昨天 15:05' },
@@ -1073,20 +1018,7 @@
   var SESSION_KEY = 'nuanshu-session-v1';
   var DEMO_PHONE = '18888888888';
   try{ localStorage.removeItem('nuanshu-projects-v1'); }catch(e){} // 旧版「业主自建项目」数据已停用
-  function hmDefault(){
-    return { v:1, homes:[
-      { id:'h-xh', code:'HM-20230120-01', name:'我的一号家', province:'上海', city:'上海', lon:121.60, lat:31.20, dealer:'dl-hd',
-        address:'星海国际公寓 3栋 2703', houseType:'公寓', area:168, rooms:4, projectId:'p1', devices:[], bindings:['18888888888'], createdAt:'2023-01-20', updatedAt:null },
-      { id:'h-bj', code:'HM-20251108-02', name:'滨江花园的家', province:'浙江', city:'杭州', lon:120.10, lat:30.30, dealer:'dl-hd',
-        address:'滨江花园 5栋 1202', houseType:'叠墅 / 复式', area:138, rooms:4, projectId:null,
-        devices:[ {id:'bj1',type:'空调主机',room:'全屋'}, {id:'bj2',type:'地暖主机',room:'全屋'}, {id:'bj3',type:'新风机组',room:'全屋'}, {id:'bj4',type:'风机盘管',room:'客厅'}, {id:'bj5',type:'风机盘管',room:'主卧'} ],
-        bindings:['18888888888'], createdAt:'2025-11-08', updatedAt:null },
-      { id:'h-jl', code:'HM-20260315-03', name:'锦里新居', province:'四川', city:'成都', lon:104.02, lat:30.68, dealer:'dl-xn',
-        address:'锦里花园 2栋 801', houseType:'公寓', area:96, rooms:3, projectId:null,
-        devices:[ {id:'jl1',type:'空调主机',room:'客厅'}, {id:'jl2',type:'风机盘管',room:'主卧'}, {id:'jl3',type:'生活热水机',room:'厨房'}, {id:'jl4',type:'除湿机',room:'卫生间'} ],
-        bindings:['18888888888'], createdAt:'2026-03-15', updatedAt:null }
-    ], requests:[] };
-  }
+  var hmDefault = NSBookings.defaultHomes;
   function hmLoad(){
     try{ var raw = localStorage.getItem(HM_KEY); if(raw){ var o = JSON.parse(raw); if(o && o.v === 1 && o.homes && o.requests) { hmMigrate(o); return o; } } }catch(e){}
     return hmMigrate(hmDefault());
@@ -1097,7 +1029,7 @@
     o.homes.forEach(function(h){ h.bindings = h.bindings.map(function(p){ return p === OLD_DEMO_PHONE ? '18888888888' : p; }); });
     o.requests.forEach(function(r){ if(r.phone === OLD_DEMO_PHONE) r.phone = '18888888888'; });
     o.homes.forEach(ensureAccess);
-    if(!o.bookings) o.bookings = []; // 业主预约上门服务（type/date/slot/status pending→confirmed / cancelled）
+    if(!o.bookings) o.bookings = [];
     return o;
   }
   // 业主对服务商的访问授权：full 持续监测+远程调节 / monitor 仅监测（远程调节需临时授权 2 小时）/ none 不共享数据
@@ -1158,7 +1090,7 @@
     else if(removedCount) toast('服务商已移除 ' + removedCount + ' 个家庭');
     else if(handled.length) toast('您的申请已处理：' + (handled[0].status === 'done' ? '已完成' : '未通过'));
     if(editHomeId && !myHomes().some(function(h){ return h.id === editHomeId; })){ editHomeId = null; if(homeView === 'homeEdit') homeView = 'homes'; }
-    if(currentTab === 'home' || currentTab === 'me') keepScroll(render);
+    if(currentTab === 'home' || currentTab === 'me' || currentTab === 'service') keepScroll(render);
   });
 
   // 服务网点按省份就近分配（与中控台 6 大区运营中心一致）
@@ -1279,7 +1211,7 @@
        'pending' 在业主端同时出现在「家庭申请」和「上门预约」上，含义不同，不能共用文案。
        工单状态在业主端不展示，只在服务商中控台出现（那边是 ORDER_STATUS 四态）。 */
   var reqStatus = { pending:['处理中','warn'], done:['已完成','good'], rejected:['未通过','crit'] };
-  var bookingStatus = { pending:'待确认', confirmed:'已确认', cancelled:'已取消', done:'已完成' };
+  var bookingStatus = NSBookings.labels;
   function requestsHtml(){
     var list = myRequests().slice().reverse();
     if(!list.length) return '';
@@ -1602,8 +1534,7 @@
     'dl-hz':{ short:'华中', manager:'赵敏' }, 'dl-xn':{ short:'西南', manager:'刘洋' }, 'dl-db':{ short:'东北', manager:'孙磊' }
   };
   var bookingTypes = ['年度保养', '故障维修', '滤网更换', '设备咨询'];
-  var bookingSlots = ['上午 9:00–12:00', '下午 14:00–18:00'];
-  var weekNames = ['周日','周一','周二','周三','周四','周五','周六'];
+  var bookingSlots = NSBookings.slots;
   function activeBooking(h){
     return HM.bookings.filter(function(b){ return b.homeId === h.id && b.phone === session.phone && b.status !== 'cancelled' && b.status !== 'done'; }).slice(-1)[0] || null;
   }
@@ -1612,9 +1543,9 @@
     return '<div class="section-label">我的服务商</div>'
       + '<div class="dl-card"><div class="dl-top"><span class="dl-logo">' + d.short + '</span>'
       + '<span class="dl-info"><b>' + dealerNames[h.dealer] + '</b><span>专属服务商 · 负责人 ' + d.manager + ' · 服务时间 8:00–20:00</span></span></div>'
-      + (b ? '<div class="dl-booking"><span class="tag ' + (b.status === 'confirmed' ? 'good' : 'warn') + '">' + bookingStatus[b.status] + '</span>'
-          + '<span>' + b.type + ' · ' + b.dateLabel + ' ' + b.slot.split(' ')[0] + (b.tech ? ' · 技师 ' + b.tech : '') + '</span>'
-          + '<button type="button" class="dl-cancel" data-bk-cancel="' + b.id + '">取消</button></div>' : '')
+      + (b ? '<div class="dl-booking"><span class="tag ' + (b.status === 'pending' ? 'warn' : 'good') + '">' + bookingStatus[b.status] + '</span>'
+          + '<span>' + esc(b.type + ' · ' + b.dateLabel + ' ' + b.slot.split(' ')[0] + (b.tech ? ' · 技师 ' + b.tech : '')) + '</span>'
+          + (NSBookings.canCancel(b) ? '<button type="button" class="dl-cancel" data-bk-cancel="' + esc(b.id) + '">取消</button>' : '') + '</div>' : '')
       + '<div class="dl-actions"><button type="button" class="btn primary sm" data-bk-open="' + h.id + '">' + (b ? '再约一次' : '一键预约') + '</button>'
       + '<button type="button" class="btn sm" data-dl-call="' + h.id + '">联系负责人</button></div></div>';
   }
@@ -1631,34 +1562,25 @@
       if(b.dataset.bound) return; b.dataset.bound = '1';
       b.addEventListener('click', function(){
         if(!window.confirm('取消这次预约？')) return;
+        var error = NSBookings.cancel(b.getAttribute('data-bk-cancel'), session.phone);
         HM = hmLoad();
-        var bk = HM.bookings.filter(function(x){ return x.id === b.getAttribute('data-bk-cancel'); })[0];
-        if(bk && bk.status !== 'cancelled'){ bk.status = 'cancelled'; hmSave(); }
         keepScroll(render);
-        toast('已取消预约，服务商端同步更新');
+        toast(error || '已取消预约，服务商端同步更新');
       });
     });
   }
 
   var bk = null, bkErrs = {}, bkReturn = 'list';
-  function nextDays(n){
-    var out = [], d = new Date();
-    for(var i = 1; i <= n; i++){
-      var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i);
-      out.push({ value: x.getFullYear() + '-' + pad(x.getMonth()+1) + '-' + pad(x.getDate()), label: (x.getMonth()+1) + '月' + x.getDate() + '日 ' + weekNames[x.getDay()] });
-    }
-    return out;
-  }
   function openBooking(homeId, type){
     bkReturn = homeView === 'report' ? 'report' : 'list';
-    var days = nextDays(6);
+    var days = NSBookings.nextDays();
     bk = { homeId:homeId, type:type || '年度保养', date:days[0].value, slot:bookingSlots[0], note:'' };
     bkErrs = {};
     currentHomeId = homeId;
     goHomeView('booking');
   }
   function bookingHtml(){
-    var h = HM.homes.filter(function(x){ return x.id === bk.homeId; })[0], days = nextDays(6);
+    var h = HM.homes.filter(function(x){ return x.id === bk.homeId; })[0], days = NSBookings.nextDays();
     function chips(list, cur, attr){
       return '<div class="np-chips">' + list.map(function(o){ var v = o.value || o, l = o.label || o; return '<button type="button" class="np-chip" ' + attr + '="' + v + '" aria-pressed="' + (v === cur) + '">' + l + '</button>'; }).join('') + '</div>';
     }
@@ -1682,22 +1604,24 @@
       document.querySelectorAll('[' + p[0] + ']').forEach(function(b){ b.addEventListener('click', function(){ bk[p[1]] = b.getAttribute(p[0]); keepScroll(render); }); });
     });
     document.getElementById('bkSubmit').addEventListener('click', function(){
-      var day = nextDays(6).filter(function(d){ return d.value === bk.date; })[0];
+      var error = NSBookings.create({ homeId:bk.homeId, phone:session.phone, type:bk.type, date:bk.date,
+        slot:bk.slot, note:bk.note, source:'业主端' });
       HM = hmLoad();
-      var h = HM.homes.filter(function(x){ return x.id === bk.homeId; })[0];
-      HM.bookings.push({ id:'b' + Date.now().toString(36), homeId:h.id, phone:session.phone, type:bk.type, date:bk.date, dateLabel:day.label, slot:bk.slot,
-        note:bk.note.trim(), source:'业主端', status:'pending', tech:null, createdAt:nowStr(), confirmedAt:null });
-      hmSave();
+      var h = myHomes().find(function(x){ return x.id === bk.homeId; });
+      if(error){ if(!h) homeView = 'list'; render(); toast(error); return; }
       homeView = bkReturn; render();
       toast('预约已提交，' + dealerNames[h.dealer] + ' 会尽快确认');
     });
   }
 
   /* ---------- 月度系统健康报告（参考 Sensi Predict 的每月报告） ---------- */
-  function logHas(h, text){ return h.access.log.some(function(l){ return l.text.indexOf(text) !== -1; }); }
+  window.addEventListener('storage', function(e){
+    if(e.key === NSOperations.key && session && currentTab === 'home' && (homeView === 'list' || homeView === 'report')) keepScroll(render);
+  });
   function reportGroups(h){
     if(isFlagship(h)){
-      var f1 = logHas(h, '下调地暖供水温度'), f6 = logHas(h, '校准书房风机盘管');
+      var resolved = NSOperations.resolutions(h);
+      var f1 = !!resolved.f1, f6 = !!resolved.f6;
       var smokeAlarm = SH.smoke.some(function(d){ return d.alarm; }), gasAlarm = SH.gas.some(function(d){ return d.alarm; });
       var camsOn = SH.cameras.filter(function(c){ return c.on; }).length;
       return [
@@ -1833,6 +1757,7 @@
     var home = currentHome();
     var loc = home.city;
     var room = rooms[0];
+    var selectedScene = scenes.find(function(s){ return s.key === hvac.active(); });
     return homeBarHtml(home) + accessBannerHtml(home) + shAlarmBanner()
       + '<div class="weather-card"><div><div class="wloc">室外气象 · '+loc+'</div>'
       + '<div class="wvals"><span><b>12</b>℃</span><span>湿度 79%</span><span class="tag warn">PM2.5 142 中度污染</span></div></div></div>'
@@ -1843,13 +1768,13 @@
       + '<circle cx="44" cy="44" r="38" fill="none" stroke="var(--surface-sunken)" stroke-width="8"/>'
       + '<circle id="gaugeArc" cx="44" cy="44" r="38" fill="none" stroke="var(--frost)" stroke-width="8" stroke-linecap="round" transform="rotate(-90 44 44)"/>'
       + '</svg>'
-      + '<div class="gauge-num" id="targetTempNum">'+roomTarget.living+'<small>℃</small></div>'
+      + '<div class="gauge-num" id="targetTempNum">'+room.target+'<small>℃</small></div>'
       + '<div class="gauge-controls"><button class="roundbtn" id="tempUp">+</button><button class="roundbtn" id="tempDown">−</button></div>'
       + '</div>'
       + '<div class="mode-row" id="modeRow"></div>'
       + '</div>'
       + reportCardHtml(home)
-      + foldSection('scenes', '一键场景', activeScene ? '当前：'+scenes.filter(function(s){ return s.key===activeScene; })[0].label : scenes.length+' 个场景',
+      + foldSection('scenes', '一键场景', selectedScene ? '当前：'+esc(selectedScene.label) : scenes.length+' 个场景',
           '<div class="scene-grid" id="sceneGridHome"></div>')
       + foldSection('rooms', '房间设备', rooms.filter(function(r){return r.on;}).length+' / '+rooms.length+' 间运行中',
           '<div class="room-list" id="roomList"></div>')
@@ -1892,20 +1817,23 @@
     var modeRowEl = document.getElementById('modeRow');
     if(modeRowEl){
       modeRowEl.innerHTML = modes.map(function(m){
-        return '<button type="button" class="mode-chip" data-mode="'+m.key+'" aria-pressed="'+(m.key===roomMode.living)+'"><span class="mi">'+m.icon+'</span>'+m.label+'</button>';
+        return '<button type="button" class="mode-chip" data-mode="'+m.key+'" aria-pressed="'+(m.key===rooms[0].mode)+'"><span class="mi">'+m.icon+'</span>'+m.label+'</button>';
       }).join('');
       modeRowEl.querySelectorAll('.mode-chip').forEach(function(btn){
-        btn.addEventListener('click', function(){ roomMode.living = btn.getAttribute('data-mode'); bindHome(); toast('客厅已切换至「'+modes.filter(function(m){return m.key===roomMode.living;})[0].label+'」模式'); });
+        btn.addEventListener('click', function(){
+          var mode = btn.getAttribute('data-mode');
+          changeRoom('living', {mode:mode}, '客厅已切换至「'+btn.textContent.trim()+'」模式');
+        });
       });
       updateGauge();
-      document.getElementById('tempUp').addEventListener('click', function(){ roomTarget.living = Math.min(30, roomTarget.living+0.5); updateGauge(); });
-      document.getElementById('tempDown').addEventListener('click', function(){ roomTarget.living = Math.max(16, roomTarget.living-0.5); updateGauge(); });
+      document.getElementById('tempUp').addEventListener('click', function(){ changeRoom('living', {target:rooms[0].target+0.5}); });
+      document.getElementById('tempDown').addEventListener('click', function(){ changeRoom('living', {target:rooms[0].target-0.5}); });
     }
 
     var sg = document.getElementById('sceneGridHome');
     if(sg){
       sg.innerHTML = scenes.map(function(s){
-        return '<button type="button" class="scene-btn" data-scene="'+s.key+'" aria-pressed="'+(s.key===activeScene)+'"><span class="si">'+s.icon+'</span>'+s.label+'</button>';
+        return '<button type="button" class="scene-btn" data-scene="'+s.key+'" aria-pressed="'+(s.key===hvac.active())+'"><span class="si">'+s.icon+'</span>'+esc(s.label)+'</button>';
       }).join('');
       sg.querySelectorAll('.scene-btn').forEach(function(btn){ btn.addEventListener('click', function(){ runScene(btn.getAttribute('data-scene')); }); });
     }
@@ -1916,7 +1844,7 @@
         return '<div class="room-card'+(r.on?'':' off')+'" data-room="'+r.key+'">'
           + '<span class="ri">'+r.icon+'</span>'
           + '<span class="rt"><span class="rn">'+r.name+'</span><div class="rv">'+(r.on ? r.temp.toFixed(1)+'℃ · 运行中' : '已关闭')+'</div></span>'
-          + '<span class="switch" role="switch" aria-checked="'+r.on+'" data-swkey="'+r.key+'" tabindex="0"></span>'
+          + '<span class="switch" role="switch" aria-label="'+r.name+'开关" aria-checked="'+r.on+'" data-swkey="'+r.key+'" tabindex="0"></span>'
           + '<span class="chev">›</span></div>';
       }).join('');
       rl.querySelectorAll('.room-card').forEach(function(card){
@@ -1926,8 +1854,16 @@
         });
       });
       rl.querySelectorAll('.switch').forEach(function(sw){
-        function toggle(e){ e.stopPropagation(); var key=sw.getAttribute('data-swkey'); var r=rooms.filter(function(x){return x.key===key;})[0]; r.on=!r.on; toast(r.name+(r.on?' 已开启':' 已关闭')); bindHome(); document.getElementById('roomList').outerHTML = document.getElementById('roomList').outerHTML; render(); }
+        function toggle(e){
+          e.stopPropagation();
+          var key = sw.getAttribute('data-swkey');
+          var r = rooms.find(function(x){ return x.key === key; });
+          changeRoom(key, {on:!r.on}, r.name+(r.on?' 已关闭':' 已开启'));
+        }
         sw.addEventListener('click', toggle);
+        sw.addEventListener('keydown', function(e){
+          if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); toggle(e); }
+        });
       });
     }
     var em = document.getElementById('energyMini');
@@ -1955,22 +1891,17 @@
   }
   function updateGauge(){
     var numEl = document.getElementById('targetTempNum'); if(!numEl) return;
-    numEl.innerHTML = roomTarget.living + '<small>℃</small>';
+    numEl.innerHTML = rooms[0].target + '<small>℃</small>';
     var circumference = 2*Math.PI*38;
-    var pct = Math.max(0, Math.min(1, (roomTarget.living-16)/(30-16)));
+    var pct = Math.max(0, Math.min(1, (rooms[0].target-16)/(30-16)));
     document.getElementById('gaugeArc').style.strokeDasharray = (pct*circumference)+' '+circumference;
   }
 
   function runScene(key){
-    activeScene = key;
-    var s = scenes.filter(function(x){ return x.key===key; })[0];
-    s.rooms.forEach(function(pair){
-      var r = rooms.filter(function(x){ return x.key===pair[0]; })[0];
-      if(r){ r.on = true; roomTarget[r.key] = pair[1]; }
-    });
-    rmPush();   // 场景 → 写回共享状态，面板那边会跟着变
-    toast('已执行「'+s.label+'」，'+s.rooms.length+' 个房间已联动调整');
-    render();
+    var s = scenes.find(function(x){ return x.key === key; });
+    var saved = hvac.run(s);
+    keepScroll(render);
+    toast(saved ? '已执行「'+s.label+'」，'+s.rooms.length+' 个房间已联动调整' : '浏览器未能保存场景设置');
   }
 
   function roomDetailHtml(key){
@@ -1981,20 +1912,19 @@
       + '<div class="rd-stat"><div class="v">'+r.humidity+'%</div><div class="l">室内湿度</div></div>'
       + '</div>'
       + '<div class="rd-card">'
-      + '<select class="rd-select" id="rdMode">'+modes.map(function(m){ return '<option value="'+m.key+'" '+(roomMode[key]===m.key?'selected':'')+'>'+m.icon+' '+m.label+'</option>'; }).join('')+'</select>'
-      + '<div class="rd-target"><div class="v">'+roomTarget[key]+'℃</div><div style="font-size:11px;color:var(--ink-faint);">设定温度</div></div>'
+      + '<select class="rd-select" id="rdMode">'+modes.map(function(m){ return '<option value="'+m.key+'" '+(r.mode===m.key?'selected':'')+'>'+m.icon+' '+m.label+'</option>'; }).join('')+'</select>'
+      + '<div class="rd-target"><div class="v">'+r.target+'℃</div><div style="font-size:11px;color:var(--ink-faint);">设定温度</div></div>'
       + '<div style="display:flex;justify-content:center;gap:14px;"><button class="roundbtn" id="rdDown">−</button><button class="roundbtn" id="rdUp">+</button></div>'
       + '<button class="rd-power" id="rdPower" data-on="'+r.on+'">'+(r.on?'● 运行中，点击关闭':'○ 已关闭，点击开启')+'</button>'
       + '</div>';
   }
   function bindRoomDetail(key){
     document.getElementById('rdBack').addEventListener('click', function(){ homeView='list'; render(); });
-    document.getElementById('rdMode').addEventListener('change', function(e){ roomMode[key]=e.target.value; rmPush(); });
-    document.getElementById('rdUp').addEventListener('click', function(){ roomTarget[key]=Math.min(30, roomTarget[key]+0.5); rmPush(); render(); });
-    document.getElementById('rdDown').addEventListener('click', function(){ roomTarget[key]=Math.max(16, roomTarget[key]-0.5); rmPush(); render(); });
-    document.getElementById('rdPower').addEventListener('click', function(){
-      var r = rooms.filter(function(x){ return x.key===key; })[0]; r.on = !r.on; rmPush(); render();
-    });
+    var room = rooms.find(function(r){ return r.key === key; });
+    document.getElementById('rdMode').addEventListener('change', function(e){ changeRoom(key, {mode:e.target.value}); });
+    document.getElementById('rdUp').addEventListener('click', function(){ changeRoom(key, {target:room.target+0.5}); });
+    document.getElementById('rdDown').addEventListener('click', function(){ changeRoom(key, {target:room.target-0.5}); });
+    document.getElementById('rdPower').addEventListener('click', function(){ changeRoom(key, {on:!room.on}); });
   }
 
   /* ============================================================ */
@@ -2002,15 +1932,16 @@
   /* ============================================================ */
   function scenesHtml(){
     var list = scenes.map(function(s){
-      // 「离家」4 个房间全是 18℃，逐个列出来太长，直接用一句自解释的文案
-      var sub = s.key === 'away' ? '全屋 18℃ 防冻待机'
-        : (s.rooms.length ? s.rooms.map(function(p){ var r=rooms.filter(function(x){return x.key===p[0];})[0]; return r.name+' '+p[1]+'℃'; }).join(' · ') : '关闭全部设备');
-      return '<div class="scene-list-item"><span class="si">'+s.icon+'</span><span class="sn">'+s.label+'<div class="ssub">'+sub+'</div></span>'
+      var sub = s.desc || s.rooms.map(function(p){
+        var room = hvac.rooms.find(function(r){ return r.key === p[0]; });
+        return room.name+' '+p[1]+'℃';
+      }).join(' · ');
+      return '<div class="scene-list-item"><span class="si">'+s.icon+'</span><span class="sn">'+esc(s.label)+'<div class="ssub">'+sub+'</div></span>'
         + '<button class="btn ghost sm" data-run="'+s.key+'" style="border:1px solid var(--border);">执行</button></div>';
     }).join('');
     var builderHtml = !builderOpen ? '' : '<div class="builder">'
       + '<input type="text" id="scName" placeholder="场景名称，例如「周末清晨」">'
-      + rooms.map(function(r){ return '<label class="builder-room"><input type="checkbox" data-broom="'+r.key+'"> '+r.icon+' '+r.name+' 设为 <input type="number" min="16" max="30" value="24" data-btemp="'+r.key+'">℃</label>'; }).join('')
+      + rooms.map(function(r){ return '<label class="builder-room"><input type="checkbox" data-broom="'+r.key+'"> '+r.icon+' '+r.name+' 设为 <input type="number" min="16" max="30" step="0.5" value="24" data-btemp="'+r.key+'">℃</label>'; }).join('')
       + '<div class="builder-actions"><button class="btn ghost sm" id="scCancel">取消</button><button class="btn primary sm" id="scSave">保存场景</button></div>'
       + '</div>';
     return '<div class="section-label">全部场景</div>' + list
@@ -2032,7 +1963,11 @@
             picked.push([key, +t]);
           }
         });
-        scenes.push({ key:'custom'+Date.now(), label:name, icon:'⚙', built:false, rooms:picked });
+        if(!picked.length){ toast('请至少选择一个房间'); return; }
+        if(picked.some(function(p){ return p[1] < 16 || p[1] > 30 || !Number.isInteger(p[1]*2); })){
+          toast('请按 0.5℃ 的步长设置 16–30℃ 范围内的温度'); return;
+        }
+        scenes.push({ key:'custom'+Date.now(), label:name, icon:'⚙', rooms:picked });
         builderOpen = false;
         toast('已添加场景「'+name+'」');
         render();
@@ -2250,11 +2185,6 @@
     if(sw) sw.addEventListener('click', function(){ var on = sw.getAttribute('aria-checked')!=='true'; sw.setAttribute('aria-checked', on); });
   }
 
-  // 先读面板写下的房间状态（如果面板开着过），再渲染；
-  // 若还没有共享基线（从没打开过面板），就先以自己的 4 间为准写一次，
-  // 这样三端从一开始就有同一个起点，而不是各跑各的默认值。
-  rmApply();
-  if(!rmLoad()) rmPush();
   render();
 })();
 </script>

@@ -27,7 +27,7 @@ function scenario(name, run) {
     await context.route('**/*', route => {
       const url = new URL(route.request().url());
       if (url.origin !== origin) return route.abort();
-      if (!/^\/(?:[\w-]+\.(?:html|js)|(?:fonts|images)\/[\w.-]+)$/.test(url.pathname))
+      if (!/^\/(?:[\w-]+\.(?:html|js|css)|(?:fonts|images)\/[\w.-]+)$/.test(url.pathname))
         return route.fulfill({ status: 404, body: '' });
       const file = path.join(root, url.pathname);
       if (!existsSync(file)) return route.fulfill({ status: 404, body: '' });

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>暖枢 · 数据链路 demo 报告</title>
+<title>暖枢 · 暖通数据链路报告</title>
 <meta name="description" content="暖枢项目的数据链路技术报告：从现场设备、控制器与网关、网络接入到云端与三端页面的完整链路拆解。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="暖枢 NUANSHU">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:title" content="暖枢 · 数据链路 demo 报告">
+<meta property="og:title" content="暖枢 · 暖通数据链路报告">
 <meta property="og:description" content="暖枢项目的数据链路技术报告：从现场设备、控制器与网关、网络接入到云端与三端页面的完整链路拆解。">
 <meta property="og:url" content="https://khalilzheng.cn/nuanshu-hvac-platform/pipeline.html">
 <meta property="og:image" content="https://khalilzheng.cn/nuanshu-hvac-platform/og-cover.png">
@@ -14,80 +14,113 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="暖枢三端物联网暖通运维平台：服务商中控台、业主端小程序、硬件中控面板">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="暖枢 · 数据链路 demo 报告">
+<meta name="twitter:title" content="暖枢 · 暖通数据链路报告">
 <meta name="twitter:description" content="暖枢项目的数据链路技术报告：从现场设备、控制器与网关、网络接入到云端与三端页面的完整链路拆解。">
 <meta name="twitter:image" content="https://khalilzheng.cn/nuanshu-hvac-platform/og-cover.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjQgNjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMxNzNmMzciLz48cGF0aCBkPSJNMTcuOSA0Ni4xQTIwIDIwIDAgMSAxIDQ2LjEgNDYuMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmM2NDU3IiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNy45IDQ2LjFBMjAgMjAgMCAxIDEgNDkuMyAyMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjRiODYwIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjQ5LjMiIGN5PSIyMiIgcj0iMy40IiBmaWxsPSIjZmZmMGNmIi8+PHBhdGggZD0iTTMyIDIxLjUgNDIgMjkuNXYxMWEyIDIgMCAwIDEtMiAySDI0YTIgMiAwIDAgMS0yLTJ2LTExWiIgZmlsbD0iI2YzZTNiNSIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzUiIHI9IjMuNCIgZmlsbD0iI2UzOWIzYyIvPjwvc3ZnPg==">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
-:root{--bg:#ffffff;--ink:#0f1512;--dim:#6b7a72;--line:rgba(15,21,18,.13);--deep:#0a1410;
---acc:#0f9d4c;--br:#1ed760;--warn:#b26a00;--bad:#c0392b;
---mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
---sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+:root{--ink:#182722;--dim:#5f6f69;--line:#dbe1dc;--mono:"IBM Plex Mono",monospace;--warn:#995225}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.72 var(--sans)}
-.wrap{width:min(980px,calc(100% - 40px));margin:0 auto}
-header{background:var(--deep);color:#fff;padding:40px 0 34px;margin-bottom:34px}
-header h1{margin:0 0 8px;font-size:24px;font-weight:600;letter-spacing:-.01em}
-header p{margin:0;color:rgba(255,255,255,.72);font-size:14px}
-header .badge{display:inline-block;font:11px/1 var(--mono);letter-spacing:.08em;
-border:1px solid rgba(30,215,96,.45);color:var(--br);padding:4px 9px;border-radius:100px;margin-bottom:16px}
-h2{font-size:15px;font-weight:600;margin:38px 0 14px;padding-bottom:9px;
-border-bottom:1px solid var(--line)}
-h2 span{color:var(--dim);font-weight:400;font-size:13px;margin-left:8px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.card{background:#f5f7f4;border-radius:10px;padding:14px 16px}
-.card .lb{font-size:12px;color:var(--dim)}
-.card .vv{font-size:24px;font-weight:600;letter-spacing:-.02em;margin-top:2px}
-.card .sb{font-size:11.5px;color:var(--dim);font-family:var(--mono)}
-.panel{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#fff}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
-th{font-size:12px;color:var(--dim);font-weight:500}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:#f6f7f4;color:var(--ink);font:15px/1.75 "IBM Plex Sans","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(1170px,88vw);margin:auto}
+header{background:linear-gradient(100deg,#112720 25%,#10251edd 64%,#0b24195c),url('images/room-study.webp') 80% 50%/cover;color:white}
+nav,nav a,.jump,.foot{display:flex;align-items:center}
+nav,.foot{justify-content:space-between}
+nav{height:74px;border-bottom:1px solid #ffffff26;font-size:14px}
+a{text-decoration:none;color:inherit}
+a:hover{color:#ffb17d}
+nav a{gap:10px}
+nav b{font-size:20px}
+nav small{font:12px var(--mono);letter-spacing:.12em}
+i{display:inline-flex}
+.badge{color:#ffad72;letter-spacing:.14em;font:12px var(--mono);margin-top:56px}
+header h1{margin:12px 0 4px;font-size:clamp(34px,4vw,56px);font-weight:600;line-height:1.4}
+header p{margin:12px 0 40px;color:#d7dfdc;max-width:39em}
+.jump{gap:36px;padding-bottom:32px;font-size:14px}
+.jump a{display:flex;align-items:center;gap:8px}
+.jump i{color:#ffb27a}
+h2{font-size:24px;font-weight:600;margin:46px 0 18px;line-height:1.45}
+h2 span{display:inline-block;color:var(--dim);font-size:13px;font-weight:400;margin-left:17px}
+.cards{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;border:1px solid var(--line);background:var(--line);overflow:hidden;border-radius:14px}
+.card{padding:22px 19px;background:white}
+.card .lb{font-size:14px;color:var(--dim)}
+.vv{font:500 clamp(27px,2.3vw,38px)/1.5 "IBM Plex Sans",sans-serif;color:#155c48;letter-spacing:-.02em}
+.sb{font-size:12px;color:var(--dim)}
+.panel{border:1px solid var(--line);border-radius:15px;padding:22px;background:white;overflow-wrap:anywhere}
+.scroll{max-width:100%;overflow-x:auto;scrollbar-color:#b6c8bf transparent}
+.scroll svg{min-width:690px;display:block}
+table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid #e8edea}
+th{font-size:13px;color:#476056;background:#edf3ef;font-weight:500}
 td.mono,th.mono{font-family:var(--mono);font-size:12.5px}
 tr:last-child td{border-bottom:0}
-ul{margin:8px 0 0;padding-left:20px;font-size:13.5px;color:var(--dim)}
-ul li{margin-bottom:5px}
-.note{background:#fdf7e8;border-left:3px solid var(--warn);padding:12px 16px;
-border-radius:0 8px 8px 0;font-size:13.5px;color:#5b4a1f;margin:12px 0}
-.note b{color:var(--warn)}
+tr:hover td{background:#f8faf8}
+ul{padding-left:18px;font-size:14px;color:var(--dim)}
+.note{background:#faf5ed;border-left:3px solid #d98b4f;padding:12px 18px;border-radius:0 8px 8px 0;font-size:14px;line-height:1.9;color:#624328;margin:18px 0 0}
 .mono{font-family:var(--mono)}
-.foot{margin:44px 0 60px;padding-top:18px;border-top:1px solid var(--line);
-font-size:12px;color:var(--dim);font-family:var(--mono)}
+.foot{margin:48px 0;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--dim);gap:20px}
+.foot a{white-space:nowrap}
+@media(max-width:1120px){
+  .cards{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}
+  #clean+.cards{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:680px){
+  .wrap{width:90%}nav{height:62px}nav small{display:none}
+  .badge{margin-top:38px;font-size:11px}
+  header p{font-size:14px;margin-bottom:26px}
+  .jump{justify-content:space-between;gap:4px;font-size:13px}
+  .jump a{gap:4px}.jump svg{width:16px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card{padding:14px 12px}.sb{font-size:11px}
+  h2{font-size:21px;margin:32px 0 12px}
+  h2 span{display:block;margin:5px 0 0}
+  .panel{padding:13px}
+  .note{padding:11px 13px;font-size:13px}
+  .foot{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <header><div class="wrap">
-<div class="badge">DEMO · 数据为模拟</div>
-<h1>暖枢 · 数据链路 demo</h1>
-<p>采集 → 清洗 → 归一化 → 聚合，四段依次跑通。下面是这一次运行的真实产出。</p>
-</div></header>
-
+<nav><a href="showcase.html"><i data-ns-icon="arrow-left"></i><b>暖枢</b><small>NUANSHU</small></a>
+<a href="console.html">服务商中控台 <i data-ns-icon="arrow-up-right" data-size="16"></i></a></nav>
+<div class="badge">DATA PIPELINE　/　模拟数据</div>
+<h1>暖通数据链路报告</h1>
+<p>从 5 台设备采集 24 小时的读数。跟踪一条供水温度记录，了解系统如何识别异常、对齐不同厂商的点位，再按时段汇总。</p>
+<div class="jump">
+<a href="#collect"><i data-ns-icon="radio"></i>采集</a>
+<a href="#clean"><i data-ns-icon="activity"></i>清洗</a>
+<a href="#normalize"><i data-ns-icon="sliders-horizontal"></i>归一化</a>
+<a href="#aggregate"><i data-ns-icon="chart-line"></i>聚合</a>
+</div></div></header>
 <div class="wrap">
-
-<h2>这一次跑了什么<span>09-28 12:03 → 09-29 12:03</span></h2>
+<h2>本次运行概览<span>09-28 12:03 → 09-29 12:03</span></h2>
 <div class="cards">
 <div class="card"><div class="lb">接入设备</div>
         <div class="vv">5</div><div class="sb">3 家厂商 · 3 种协议</div></div>
 <div class="card"><div class="lb">点位数</div>
-        <div class="vv">11</div><div class="sb">含 40001 / 40150 / 40032</div></div>
+        <div class="vv">11</div><div class="sb">跨厂商点位</div></div>
 <div class="card"><div class="lb">原始记录</div>
-        <div class="vv">94,081</div><div class="sb">采集落地</div></div>
+        <div class="vv">94,081</div><div class="sb">实际收到的读数</div></div>
 <div class="card"><div class="lb">清洗后有效</div>
-        <div class="vv">92,850</div><div class="sb">剔除率 2.30%</div></div>
+        <div class="vv">92,850</div><div class="sb">异常及缺失占比 2.30%</div></div>
 <div class="card"><div class="lb">15 分钟聚合</div>
         <div class="vv">275</div><div class="sb">条</div></div>
 <div class="card"><div class="lb">小时能耗</div>
         <div class="vv">75</div><div class="sb">条</div></div>
 </div>
 
-<h2>第一段 · 采集<span>点表：同一个物理量，三家厂商三个地址</span></h2>
+<h2 id="collect">采集设备读数<span>三家厂商的点位表</span></h2>
 <div class="panel">
-<table><tr><th>设备</th><th>厂商</th><th>协议</th><th>寻址</th>
+<div class="scroll" tabindex="0"><table><tr><th>设备</th><th>厂商</th><th>协议</th><th>寻址</th>
 <th class="mono">寄存器</th><th>含义</th><th class="mono">系数</th></tr>
 <tr><td class="mono">CH-01</td><td>A厂</td><td>Modbus TCP</td><td class="mono">192.168.1.11</td><td class="mono">40001</td><td>冷冻水供水温度</td><td class="mono">×0.1</td></tr><tr><td class="mono">CH-01</td><td>A厂</td><td>Modbus TCP</td><td class="mono">192.168.1.11</td><td class="mono">40002</td><td>冷冻水回水温度</td><td class="mono">×0.1</td></tr><tr><td class="mono">CH-01</td><td>A厂</td><td>Modbus TCP</td><td class="mono">192.168.1.11</td><td class="mono">40003</td><td>运行电流</td><td class="mono">×0.1</td></tr><tr><td class="mono">CH-02</td><td>B厂</td><td>Modbus TCP</td><td class="mono">192.168.1.12</td><td class="mono">40150</td><td>冷冻水供水温度</td><td class="mono">×0.1</td></tr><tr><td class="mono">CH-02</td><td>B厂</td><td>Modbus TCP</td><td class="mono">192.168.1.12</td><td class="mono">40151</td><td>冷冻水回水温度</td><td class="mono">×0.1</td></tr><tr><td class="mono">CH-02</td><td>B厂</td><td>Modbus TCP</td><td class="mono">192.168.1.12</td><td class="mono">40152</td><td>运行电流</td><td class="mono">×1.0</td></tr><tr><td class="mono">CH-03</td><td>C厂</td><td>Modbus RTU</td><td class="mono">从站 3</td><td class="mono">40032</td><td>冷冻水供水温度</td><td class="mono">×0.1</td></tr><tr><td class="mono">CH-03</td><td>C厂</td><td>Modbus RTU</td><td class="mono">从站 3</td><td class="mono">40033</td><td>冷冻水回水温度</td><td class="mono">×0.1</td></tr><tr><td class="mono">CHWP-01</td><td>D厂</td><td>Modbus RTU</td><td class="mono">从站 11</td><td class="mono">40100</td><td>运行频率</td><td class="mono">×0.01</td></tr><tr><td class="mono">CHWP-01</td><td>D厂</td><td>Modbus RTU</td><td class="mono">从站 11</td><td class="mono">40101</td><td>运行电流</td><td class="mono">×0.1</td></tr><tr><td class="mono">CT-01</td><td>E厂</td><td>BACnet/IP</td><td class="mono">192.168.1.31</td><td class="mono">AI:1</td><td>冷却水供水温度</td><td class="mono">×1.0</td></tr>
-</table>
-<div class="note">看「冷冻水供水温度」这一行出现的三次：<b>40001 / 40150 / 40032</b> ——
-同一个物理量、三个不同地址、三种系数。这就是「点位表」存在的理由，也是下一段要抹平的东西。</div>
+</table></div>
+<div class="note">同样测量冷冻水供水温度，三家厂商的寄存器分别为 <b>40001、40150、40032</b>。读取时按设备匹配寄存器和换算系数。</div>
 </div>
 
-<h2>第二 + 三段 · 清洗与归一化<span>剔除 2190 条</span></h2>
+<h2 id="clean">清洗与质量检查<span>2,190 个异常或缺失的采样点</span></h2>
 <div class="cards">
 <div class="card"><div class="lb">坏点 bad</div>
         <div class="vv">416</div><div class="sb">返回 -9999 / 超量程</div></div>
@@ -95,14 +128,14 @@ font-size:12px;color:var(--dim);font-family:var(--mono)}
         <div class="vv">815</div><div class="sb">变化率超限</div></div>
 <div class="card"><div class="lb">缺失 missing</div>
         <div class="vv">959</div><div class="sb">该时刻无记录</div></div>
-<div class="card"><div class="lb">剔除率</div>
-        <div class="vv">2.30%</div><div class="sb">占比很低，但足以毁掉报表</div></div>
+<div class="card"><div class="lb">异常及缺失占比</div>
+        <div class="vv">2.30%</div><div class="sb">按预期采样点统计</div></div>
 </div>
 
 <div class="panel" style="margin-top:12px">
 <div style="font-size:13.5px;color:var(--dim);margin-bottom:6px">
 CH-01 · 冷冻水供水温度 · 全部 8640 个采集点</div>
-<svg viewBox="0 0 900 230" width="100%" role="img" aria-label="同一测点：清洗后的曲线与被剔除的坏点">
+<div class="scroll" tabindex="0"><svg viewBox="0 0 900 230" width="100%" role="img" aria-label="同一测点：清洗后的曲线与被剔除的坏点">
 <line x1="52" y1="200.0" x2="884" y2="200.0" stroke="rgba(15,21,18,.13)" stroke-width="1"/>
 <text x="44" y="200.0" font-size="11" fill="#6b7a72" text-anchor="end" dominant-baseline="central">4℃</text>
 <line x1="52" y1="171.0" x2="884" y2="171.0" stroke="rgba(15,21,18,.13)" stroke-width="1"/>
@@ -303,47 +336,43 @@ CH-01 · 冷冻水供水温度 · 全部 8640 个采集点</div>
 <line x1="873.6" y1="200" x2="873.6" y2="193" stroke="#c0392b" stroke-width="1.2" opacity=".72"/>
 <line x1="879.0" y1="200" x2="879.0" y2="193" stroke="#c0392b" stroke-width="1.2" opacity=".72"/>
 <text x="52" y="14" font-size="11.5" fill="#6b7a72">绿线 = 清洗后的有效值（8470 个点）　·　图底红色刻度 = 被规则剔除的点（170 个）</text>
-</svg>
+</svg></div>
 </div>
 
-<h2>清洗规则的真实命中率<span>这里有个值得看的东西</span></h2>
+<h2>异常识别结果<span>1,941 条注入异常中识别了 1,837 条</span></h2>
 <div class="panel">
-<table><tr><th>项</th><th class="mono">条数</th></tr>
+<div class="scroll" tabindex="0"><table><tr><th>项</th><th class="mono">条数</th></tr>
 <tr><td>本次刻意注入的脏数据</td><td class="mono">1941</td></tr>
 <tr><td>清洗规则抓到</td><td class="mono">1837</td></tr>
 <tr><td><b>漏判</b></td><td class="mono"><b>104</b></td></tr>
-</table>
+</table></div>
 <ul><li>注入的 <b>jump</b> 有 66 条被判成了 <b>ok</b>（点位 <span class="mono">freq</span>）</li><li>注入的 <b>jump</b> 有 38 条被判成了 <b>ok</b>（点位 <span class="mono">current</span>）</li></ul>
-<div class="note"><b>这不是 bug，这是清洗的真实样子。</b>
-温度和电流的「合理变化率」本来就不一样：水温 10 秒最多变 0.3℃，跳 15% 必被抓；
-而电流 10 秒允许变 15A，涨 15% 恰好卡在阈值内 —— 就漏过去了。<br>
-阈值定宽了会漏，定窄了会把真实的负荷波动误杀。<b>清洗规则是要靠运行数据慢慢调的</b>，
-一次调不到完美。</div>
+<div class="note"><b>为什么会漏判？</b> 相同幅度的变化，对水温和电流的含义不同。此次模拟中有 104 条跳变仍在规则范围内，需要按点位调整阈值，同时保留正常的负荷波动。</div>
 </div>
 
-<h2>归一化之后<span>三家厂商的点位终于能放在一起比了</span></h2>
+<h2 id="normalize">统一点位与单位<span>对比三台冷机的供水温度</span></h2>
 <div class="panel">
-<table><tr><th>设备</th><th class="mono">原始地址</th><th class="mono">统一后点位名</th>
+<div class="scroll" tabindex="0"><table><tr><th>设备</th><th class="mono">原始地址</th><th class="mono">统一后点位名</th>
 <th class="mono">平均</th><th class="mono">最低</th><th class="mono">最高</th></tr>
 <tr><td class="mono">CH-01</td><td class="mono">40001</td><td class="mono">chw_supply_temp</td><td class="mono">7.00℃</td><td class="mono">6.80℃</td><td class="mono">7.20℃</td></tr><tr><td class="mono">CH-02</td><td class="mono">40150</td><td class="mono">chw_supply_temp</td><td class="mono">6.60℃</td><td class="mono">6.40℃</td><td class="mono">6.80℃</td></tr><tr><td class="mono">CH-03</td><td class="mono">40032</td><td class="mono">chw_supply_temp</td><td class="mono">7.50℃</td><td class="mono">7.30℃</td><td class="mono">7.70℃</td></tr>
-</table>
+</table></div>
 <div class="note">三台冷机来自三家厂商、三个寄存器地址，归一化之后都叫
 <span class="mono">chw_supply_temp</span> —— 这才有了「横向对比」的可能。</div>
 </div>
 
-<h2>第四段 · 聚合<span>15 分钟粒度（前 8 条）</span></h2>
+<h2 id="aggregate">按时间窗口聚合<span>15 分钟粒度（前 8 条）</span></h2>
 <div class="panel">
-<table><tr><th>时间窗</th><th>设备</th><th>点位</th><th class="mono">均值</th>
+<div class="scroll" tabindex="0"><table><tr><th>时间窗</th><th>设备</th><th>点位</th><th class="mono">均值</th>
 <th class="mono">最小</th><th class="mono">最大</th><th class="mono">完整率</th></tr>
 <tr><td class="mono">09-28 12:00</td><td class="mono">CH-01</td><td class="mono">chw_return_temp</td><td class="mono">9.98</td><td class="mono">9.70</td><td class="mono">10.20</td><td class="mono">99%</td></tr><tr><td class="mono">09-28 12:00</td><td class="mono">CH-01</td><td class="mono">chw_supply_temp</td><td class="mono">6.99</td><td class="mono">6.80</td><td class="mono">7.20</td><td class="mono">97%</td></tr><tr><td class="mono">09-28 12:00</td><td class="mono">CH-01</td><td class="mono">current</td><td class="mono">111.02</td><td class="mono">107.60</td><td class="mono">113.50</td><td class="mono">100%</td></tr><tr><td class="mono">09-28 12:00</td><td class="mono">CH-02</td><td class="mono">chw_return_temp</td><td class="mono">9.57</td><td class="mono">9.30</td><td class="mono">9.90</td><td class="mono">93%</td></tr><tr><td class="mono">09-28 12:00</td><td class="mono">CH-02</td><td class="mono">chw_supply_temp</td><td class="mono">6.60</td><td class="mono">6.40</td><td class="mono">6.80</td><td class="mono">99%</td></tr><tr><td class="mono">09-28 12:00</td><td class="mono">CH-02</td><td class="mono">current</td><td class="mono">107.14</td><td class="mono">94.00</td><td class="mono">112.00</td><td class="mono">100%</td></tr><tr><td class="mono">09-28 12:00</td><td class="mono">CH-03</td><td class="mono">chw_return_temp</td><td class="mono">10.48</td><td class="mono">10.20</td><td class="mono">10.80</td><td class="mono">97%</td></tr><tr><td class="mono">09-28 12:00</td><td class="mono">CH-03</td><td class="mono">chw_supply_temp</td><td class="mono">7.50</td><td class="mono">7.30</td><td class="mono">7.70</td><td class="mono">99%</td></tr>
-</table>
+</table></div>
 <div class="note">注意「完整率」这一列 —— 一个 15 分钟窗口里只有 60% 的点有效，
 这个均值就不可信。<b>报表必须把数据质量一起带出来</b>，否则看的人会被误导。</div>
 </div>
 
 <h2>能耗聚合<span>电流 → 功率 → 积分成电量，停机时段剔除</span></h2>
 <div class="panel">
-<svg viewBox="0 0 900 200" width="100%" role="img" aria-label="各设备小时能耗">
+<div class="scroll" tabindex="0"><svg viewBox="0 0 900 200" width="100%" role="img" aria-label="各设备小时能耗">
 <line x1="62" y1="166.0" x2="884" y2="166.0" stroke="rgba(15,21,18,.13)" stroke-width="1"/>
 <text x="54" y="166.0" font-size="11" fill="#6b7a72" text-anchor="end" dominant-baseline="central">0</text>
 <line x1="62" y1="129.0" x2="884" y2="129.0" stroke="rgba(15,21,18,.13)" stroke-width="1"/>
@@ -364,32 +393,28 @@ CH-01 · 冷冻水供水温度 · 全部 8640 个采集点</div>
 <text x="747.0" y="12.0" font-size="11" fill="#0f1512" text-anchor="middle">1736.9</text>
 <text x="747.0" y="182.0" font-size="11" fill="#6b7a72" text-anchor="middle">CHWP-01</text>
 <text x="54" y="14" font-size="11" fill="#6b7a72" text-anchor="end">kWh</text>
-</svg>
-<table style="margin-top:12px"><tr><th>时间窗</th><th>设备</th>
+</svg></div>
+<div class="scroll" tabindex="0" aria-label="各设备每小时用电量与运行时间"><table style="margin-top:12px"><tr><th>时间窗</th><th>设备</th>
 <th class="mono">电量 kWh</th><th class="mono">运行分钟</th></tr>
 <tr><td class="mono">09-28 12:00</td><td class="mono">CH-01</td><td class="mono">58.2</td><td class="mono">56</td></tr><tr><td class="mono">09-28 12:00</td><td class="mono">CH-02</td><td class="mono">55.9</td><td class="mono">56</td></tr><tr><td class="mono">09-28 12:00</td><td class="mono">CHWP-01</td><td class="mono">57.7</td><td class="mono">55</td></tr><tr><td class="mono">09-28 13:00</td><td class="mono">CH-01</td><td class="mono">60.1</td><td class="mono">58</td></tr><tr><td class="mono">09-28 13:00</td><td class="mono">CH-02</td><td class="mono">58.4</td><td class="mono">58</td></tr><tr><td class="mono">09-28 13:00</td><td class="mono">CHWP-01</td><td class="mono">61.2</td><td class="mono">59</td></tr><tr><td class="mono">09-28 14:00</td><td class="mono">CH-01</td><td class="mono">61.0</td><td class="mono">58</td></tr><tr><td class="mono">09-28 14:00</td><td class="mono">CH-02</td><td class="mono">58.8</td><td class="mono">58</td></tr><tr><td class="mono">09-28 14:00</td><td class="mono">CHWP-01</td><td class="mono">61.8</td><td class="mono">59</td></tr><tr><td class="mono">09-28 15:00</td><td class="mono">CH-01</td><td class="mono">61.1</td><td class="mono">59</td></tr><tr><td class="mono">09-28 15:00</td><td class="mono">CH-02</td><td class="mono">58.5</td><td class="mono">58</td></tr><tr><td class="mono">09-28 15:00</td><td class="mono">CHWP-01</td><td class="mono">61.1</td><td class="mono">59</td></tr>
-</table>
+</table></div>
 <div class="note">电流不能直接平均 —— 要按 P=√3·U·I·cosφ 转成功率，再对时间积分才是电量。
 而且停机时段（电流 &lt; 5A）必须剔除，否则会把运行状态平均得看不出问题。</div>
 </div>
 
-<h2>四段各跑在哪、挂了会怎样</h2>
+<h2>处理阶段与故障影响</h2>
 <div class="panel">
-<table><tr><th>段</th><th>文件</th><th>产出</th><th>挂了会怎样</th></tr>
+<div class="scroll" tabindex="0"><table><tr><th>段</th><th>文件</th><th>产出</th><th>中断影响</th></tr>
 <tr><td>采集</td><td class="mono">collector.py</td><td class="mono">t_raw</td><td>立刻没数据</td></tr>
 <tr><td>清洗</td><td class="mono">cleaner.py</td><td class="mono">t_clean</td><td>数据开始脏</td></tr>
 <tr><td>归一化</td><td class="mono">cleaner.py</td><td class="mono">t_clean</td><td>不同设备对不上</td></tr>
 <tr><td>聚合</td><td class="mono">aggregator.py</td><td class="mono">t_agg_*</td><td>报表空一块，原始数据还在</td></tr>
 <tr><td>应用</td><td class="mono">report.py</td><td class="mono">report.html</td><td>只是看不到，不影响数据</td></tr>
-</table>
-<div class="note">真实项目里这四段是<b>四个独立服务</b>（MyEMS 就是
-<span class="mono">myems-cleaning</span> / <span class="mono">myems-normalization</span> /
-<span class="mono">myems-aggregation</span> 三个独立进程）。
-拆开的意义就在最后一列 —— <b>坏的时候只坏一块，其余能继续跑</b>。
-这个 demo 用单进程串起来，是为了让你一次看明白顺序。</div>
+</table></div>
+<div class="note">本报告按单进程模拟生成。表格列出各环节的输入输出关系，便于根据数据缺口定位受影响的环节。</div>
 </div>
 
 <div class="foot">
-数据为模拟生成（random.seed 固定，可复现）· 无外部依赖 · 全部代码在 nuanshu-pipeline/ 目录
+<span>暖枢 NUANSHU · 静态模拟数据报告</span><a href="showcase.html">返回产品页 ↑</a>
 </div>
-</div></body></html>
+</div><script src="ns-icons.js"></script></body></html>

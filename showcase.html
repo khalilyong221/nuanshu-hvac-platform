@@ -1,3 +1,6 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>暖枢 NUANSHU · 三端物联网暖通运维平台</title>
@@ -18,466 +21,187 @@
 <meta name="twitter:image" content="https://khalilzheng.cn/nuanshu-hvac-platform/og-cover.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjQgNjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMxNzNmMzciLz48cGF0aCBkPSJNMTcuOSA0Ni4xQTIwIDIwIDAgMSAxIDQ2LjEgNDYuMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmM2NDU3IiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNy45IDQ2LjFBMjAgMjAgMCAxIDEgNDkuMyAyMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjRiODYwIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjQ5LjMiIGN5PSIyMiIgcj0iMy40IiBmaWxsPSIjZmZmMGNmIi8+PHBhdGggZD0iTTMyIDIxLjUgNDIgMjkuNXYxMWEyIDIgMCAwIDEtMiAySDI0YTIgMiAwIDAgMS0yLTJ2LTExWiIgZmlsbD0iI2YzZTNiNSIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzUiIHI9IjMuNCIgZmlsbD0iI2UzOWIzYyIvPjwvc3ZnPg==">
 <link rel="stylesheet" href="fonts/fonts.css">
-<style>
-  :root{
-    --surface: #eef1ec; --surface-raised: #ffffff; --surface-sunken: #e2e7dd; --surface-inset: #d8ded1;
-    --ink: #16211c; --ink-muted: #52625a; --ink-faint: #8b988e;
-    --border: #d1d8c9; --border-strong: #b7c1af;
-    --brass: #93641f; --brass-ink: #6e4a17; --brass-soft: #ecdcb8; --brass-soft-ink: #6e4a17;
-    --frost: #2c748a; --frost-soft: #d1e7ea;
-    --good: #2c7a4b; --good-soft: #d7ead9;
-    --end-c: #1f5fb8; --end-c-soft: #dde8f7;
-    --shadow-soft: 0 1px 2px rgba(20,30,22,0.06), 0 6px 18px -8px rgba(20,30,22,0.18);
-    --shadow-raised: 0 4px 10px rgba(20,30,22,0.10), 0 20px 48px -14px rgba(20,30,22,0.28);
-    --font-display: 'Oswald', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-    --font-body: 'IBM Plex Sans', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-    --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
-    --radius-s: 10px; --radius-m: 16px; --radius-l: 26px;
-  }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --surface: #0f1c17; --surface-raised: #16261f; --surface-sunken: #0a1511; --surface-inset: #0a1511;
-      --ink: #eef2ec; --ink-muted: #a3b3a8; --ink-faint: #6c7d72;
-      --border: #253630; --border-strong: #34473f;
-      --brass: #d6a95f; --brass-ink: #f0d9ab; --brass-soft: #3a2e17; --brass-soft-ink: #e8c98a;
-      --frost: #7fc2d6; --frost-soft: #163137;
-      --good: #5cc48c; --good-soft: #163728; --end-c: #8db8f2; --end-c-soft: #172a45;
-      --shadow-soft: 0 1px 2px rgba(0,0,0,0.3), 0 6px 18px -8px rgba(0,0,0,0.5);
-      --shadow-raised: 0 4px 10px rgba(0,0,0,0.35), 0 24px 56px -16px rgba(0,0,0,0.6);
-    }
-  }
-  :root[data-theme="dark"]{
-    --surface: #0f1c17; --surface-raised: #16261f; --surface-sunken: #0a1511; --surface-inset: #0a1511;
-    --ink: #eef2ec; --ink-muted: #a3b3a8; --ink-faint: #6c7d72;
-    --border: #253630; --border-strong: #34473f;
-    --brass: #d6a95f; --brass-ink: #f0d9ab; --brass-soft: #3a2e17; --brass-soft-ink: #e8c98a;
-    --frost: #7fc2d6; --frost-soft: #163137;
-    --good: #5cc48c; --good-soft: #163728; --end-c: #8db8f2; --end-c-soft: #172a45;
-    --shadow-soft: 0 1px 2px rgba(0,0,0,0.3), 0 6px 18px -8px rgba(0,0,0,0.5);
-    --shadow-raised: 0 4px 10px rgba(0,0,0,0.35), 0 24px 56px -16px rgba(0,0,0,0.6);
-  }
-
-  *{ box-sizing: border-box; }
-  body{ margin:0; background: var(--surface); color: var(--ink); font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
-  h1,h2,h3{ font-family: var(--font-display); text-wrap: balance; margin:0; }
-  p{ margin:0; }
-  .mono{ font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-  a{ color: inherit; text-decoration: none; }
-  img{ max-width:100%; display:block; }
-  ::selection{ background: var(--brass-soft); color: var(--brass-ink); }
-  :focus-visible{ outline: 2px solid var(--frost); outline-offset: 3px; }
-  @media (prefers-reduced-motion: reduce){ *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; } }
-
-  .wrap{ max-width: 1120px; margin: 0 auto; padding: 0 20px; }
-
-  /* ---------------- top bar ---------------- */
-  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:16px; padding: 20px 0; }
-  .brandmark{ display:flex; align-items:center; gap:12px; }
-  .brand-badge{
-    width:38px; height:38px; border-radius:11px; flex:none;
-    background: conic-gradient(from 220deg, var(--frost), var(--brass), var(--frost));
-    display:flex; align-items:center; justify-content:center;
-    box-shadow: inset 0 0 0 3px var(--surface-raised), var(--shadow-soft);
-  }
-  .brand-badge svg{ width:100%; height:100%; display:block; }
-  .brand-badge{ background:none; box-shadow: var(--shadow-soft); overflow:hidden; } /* 图标「温控环」自带底色 */
-
-  .brand-word{ font-size:16px; font-weight:600; letter-spacing:0.3px; }
-  .theme-toggle{ display:flex; align-items:center; gap:4px; background: var(--surface-raised); border:1px solid var(--border); border-radius:999px; padding:4px; box-shadow: var(--shadow-soft); }
-  .theme-toggle button{ border:none; background:transparent; color:var(--ink-muted); width:28px; height:28px; border-radius:999px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:13px; font-family:inherit; }
-  .theme-toggle button.active{ background: var(--brass-soft); color: var(--brass-ink); }
-
-  /* ---------------- hero ---------------- */
-  .hero{ padding: 40px 0 34px; border-bottom:1px solid var(--border); }
-  .hero-eyebrow{ display:inline-flex; align-items:center; gap:7px; font-size:11.5px; letter-spacing:0.6px; color: var(--brass-ink); background: var(--brass-soft); border-radius:999px; padding:5px 12px 5px 10px; font-weight:600; }
-  .hero-eyebrow .dt{ width:6px; height:6px; border-radius:50%; background: var(--good); }
-  .hero h1{ font-size: clamp(34px, 6vw, 56px); font-weight:700; letter-spacing:0.5px; margin: 18px 0 6px; line-height:1.05;
-    opacity:0; transform: translateY(10px); animation: rise 0.6s 0.05s ease forwards; }
-  .hero .tagline{ font-size: clamp(15px, 2.4vw, 19px); color: var(--ink-muted); margin-bottom:22px;
-    opacity:0; transform: translateY(10px); animation: rise 0.6s 0.15s ease forwards; }
-  .hero .lede{ max-width: 66ch; font-size:14.5px; line-height:1.85; color: var(--ink); }
-  .hero .lede + .lede{ margin-top:12px; }
-  .hero-meta{ display:flex; flex-wrap:wrap; gap:10px 26px; margin-top:24px; }
-  .hero-meta .hm{ display:flex; flex-direction:column; gap:3px; }
-  .hero-meta .hl{ font-size:10.5px; color:var(--ink-faint); letter-spacing:0.4px; }
-  .hero-meta .hv{ font-size:13px; font-weight:600; }
-
-  @keyframes rise{ to{ opacity:1; transform:translateY(0); } }
-
-  /* ---------------- architecture strip ---------------- */
-  .arch-section{ padding: 40px 0 8px; }
-  .section-kicker{ display:flex; align-items:baseline; gap:10px; margin-bottom:16px; }
-  .section-kicker .num{ font-family: var(--font-mono); font-size:11px; color: var(--ink-faint); }
-  .section-kicker h2{ font-size:19px; font-weight:600; }
-  .arch-strip{ display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; background: var(--surface-inset); border:1px solid var(--border); border-radius: var(--radius-l); padding:10px; box-shadow: inset 0 1px 4px rgba(0,0,0,0.06); }
-  .arch-card{ flex:1 1 220px; min-width:210px; background: var(--surface-raised); border:1px solid var(--border); border-radius: var(--radius-m); padding:18px 18px 16px; display:flex; flex-direction:column; gap:10px; box-shadow: var(--shadow-soft); transition: transform 0.15s ease, box-shadow 0.15s ease; }
-  .arch-card:hover{ transform: translateY(-2px); box-shadow: var(--shadow-raised); }
-  .arch-card .idx{ width:30px; height:30px; border-radius:50%; background: var(--brass); color: var(--surface-raised); font-family: var(--font-mono); font-size:12px; display:flex; align-items:center; justify-content:center; font-weight:600; }
-  .arch-card h3{ font-size:16px; font-weight:600; }
-  .arch-card .desc{ font-size:12px; color: var(--ink-muted); line-height:1.55; flex:1; }
-  .arch-card .go{ font-size:12px; font-weight:600; color: var(--frost); display:flex; align-items:center; gap:4px; }
-  .arch-flow{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding: 6px 6px; flex: 0 0 auto; color: var(--ink-faint); min-width:72px; }
-  .arch-flow .arrow{ font-size:16px; }
-  .arch-flow small{ font-size:9.5px; text-align:center; line-height:1.3; }
-  @media (max-width:760px){ .arch-flow{ flex-direction:row; min-width:0; width:100%; justify-content:flex-start; padding-left:14px; } }
-
-  /* ---------------- showcase ---------------- */
-  .showcase{ padding: 56px 0; border-top:1px solid var(--border); display:grid; grid-template-columns: 1.05fr 0.95fr; gap:46px; align-items:center; }
-  .showcase.rev{ grid-template-columns: 0.95fr 1.05fr; }
-  .showcase.rev .sc-media{ order:2; }
-  .showcase.rev .sc-text{ order:1; }
-  @media (max-width:860px){ .showcase, .showcase.rev{ grid-template-columns: 1fr; gap:26px; }
-    .showcase.rev .sc-media{ order:1; } .showcase.rev .sc-text{ order:2; } }
-  .sc-tag{ font-size:11px; font-weight:600; letter-spacing:0.5px; color: var(--brass-ink); text-transform:uppercase; }
-  .sc-text h3{ font-size: clamp(22px,3vw,28px); font-weight:700; margin: 8px 0 12px; }
-  .sc-text .sc-desc{ font-size:13.5px; line-height:1.8; color: var(--ink-muted); max-width:52ch; }
-  .sc-feats{ margin: 18px 0 0; display:flex; flex-direction:column; gap:10px; }
-  .sc-feat{ display:flex; gap:10px; align-items:flex-start; font-size:13px; line-height:1.6; }
-  .sc-feat .fi{ width:20px; height:20px; border-radius:6px; background: var(--frost-soft); color: var(--frost); flex:none; display:flex; align-items:center; justify-content:center; font-size:11px; margin-top:1px; }
-  .sc-cta{ display:inline-flex; align-items:center; gap:8px; margin-top:24px; background: var(--brass); color: var(--surface-raised); font-weight:600; font-size:13.5px; padding:12px 20px; border-radius:999px; box-shadow: var(--shadow-soft); }
-  .sc-cta:hover{ background: var(--brass-ink); }
-  .sc-cta .arr{ transition: transform 0.15s ease; }
-  .sc-cta:hover .arr{ transform: translate(2px,-2px); }
-  .sc-media{ background: linear-gradient(155deg, var(--surface-sunken), var(--surface-inset)); border:1px solid var(--border); border-radius: var(--radius-l); padding: 20px; box-shadow: var(--shadow-raised); display:flex; align-items:center; justify-content:center; }
-  .sc-media img{ border-radius: var(--radius-s); width:100%; height:auto; box-shadow: 0 8px 24px -10px rgba(20,30,22,0.35); }
-  .sc-media.tall{ padding: 26px 40px; }
-  .sc-media.tall img{ width:auto; max-width:100%; max-height:640px; }
-  .sc-media.wide img{ box-shadow: 0 10px 30px -12px rgba(20,30,22,0.4); }
-
-  /* ---------------- design system ---------------- */
-  .dsys{ padding: 48px 0; border-top:1px solid var(--border); }
-  .dsys-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top:20px; }
-  @media (max-width:760px){ .dsys-grid{ grid-template-columns:1fr; } }
-  .swatch-row{ display:flex; gap:10px; flex-wrap:wrap; }
-  .swatch{ display:flex; flex-direction:column; gap:6px; }
-  .sw-chip{ width:56px; height:56px; border-radius:12px; box-shadow: var(--shadow-soft); border:1px solid rgba(0,0,0,0.06); }
-  .sw-name{ font-size:10px; color:var(--ink-muted); font-family: var(--font-mono); }
-  .type-sample{ display:flex; flex-direction:column; gap:14px; }
-  .type-row{ display:flex; align-items:baseline; gap:14px; border-bottom:1px solid var(--border); padding-bottom:12px; }
-  .type-row .tl{ font-size:10px; color:var(--ink-faint); width:76px; flex:none; font-family: var(--font-mono); }
-  .type-row .tv{ font-size:20px; }
-  .type-row.disp .tv{ font-family: var(--font-display); font-weight:600; font-size:24px; }
-  .type-row.mono .tv{ font-family: var(--font-mono); font-size:15px; }
-
-  /* ---------------- stack + footer ---------------- */
-  .stackbar{ padding: 30px 0; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; gap:8px; }
-  .chip{ font-size:11.5px; color: var(--ink-muted); background: var(--surface-raised); border:1px solid var(--border); padding:6px 12px; border-radius:999px; }
-
-  .foot{ padding: 26px 0 46px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; }
-  .foot .fl{ font-size:12px; color: var(--ink-faint); line-height:1.7; }
-  .foot .fl a{ color: var(--frost); font-weight:600; }
-  .foot .byline{ font-size:12px; color: var(--ink-muted); text-align:right; }
-
-  /* ---------------- try-it route ---------------- */
-  .tryit{ margin-top:18px; background: var(--surface-raised); border:1px solid var(--border); border-radius: var(--radius-l); padding: 20px 22px 22px; box-shadow: var(--shadow-soft); }
-  .tryit-head{ display:flex; align-items:baseline; justify-content:space-between; gap:6px 16px; flex-wrap:wrap; margin-bottom:14px; }
-  .tryit-head h3{ font-size:17px; font-weight:600; }
-  .tryit-head span{ font-size:12px; color: var(--ink-faint); }
-  .tryit ol{ margin:0; padding:0; list-style:none; display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap:10px; counter-reset: step; }
-  .tryit li{ counter-increment: step; position:relative; background: var(--surface); border:1px solid var(--border); border-radius: var(--radius-m); padding: 12px 14px 12px 44px; font-size:12.5px; line-height:1.65; }
-  .tryit li::before{ content: counter(step); position:absolute; left:13px; top:12px; width:22px; height:22px; border-radius:50%; background: var(--brass-soft); color: var(--brass-ink); font-family: var(--font-mono); font-size:11px; font-weight:600; display:flex; align-items:center; justify-content:center; }
-  .tryit li b{ font-weight:600; }
-
-  /* ---------------- flows ---------------- */
-  .block{ padding: 52px 0; border-top:1px solid var(--border); }
-  .block-lede{ font-size:13.5px; line-height:1.8; color: var(--ink-muted); max-width:70ch; margin: -4px 0 22px; }
-  .dsys .block-lede{ margin-bottom:0; }
-  .flows{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:16px; }
-  @media (max-width:760px){ .flows{ grid-template-columns:1fr; } }
-  .flow{ background: var(--surface-raised); border:1px solid var(--border); border-radius: var(--radius-l); padding: 20px 20px 14px; box-shadow: var(--shadow-soft); }
-  .flow-head{ display:flex; align-items:center; justify-content:space-between; gap:6px 12px; flex-wrap:wrap; margin-bottom:12px; }
-  .flow-head h3{ font-size:17px; font-weight:600; }
-  .flow-ref{ font-size:10.5px; color: var(--ink-muted); border:1px solid var(--border); border-radius:999px; padding:3px 10px; }
-  .flow-steps{ margin:0; padding:0; list-style:none; }
-  .flow-steps li{ display:grid; grid-template-columns: 52px minmax(0,1fr); gap:12px; align-items:start; font-size:12.5px; line-height:1.65; padding: 9px 0; border-top:1px dashed var(--border); }
-  .flow-steps li:first-child{ border-top:none; padding-top:2px; }
-  .end{ display:flex; justify-content:center; font-size:10.5px; font-weight:600; border-radius:6px; padding:2px 0; margin-top:1px; white-space:nowrap; }
-  .end.c{ background: var(--end-c-soft); color: var(--end-c); }
-  .end.a{ background: var(--brass-soft); color: var(--brass-soft-ink); }
-  .end.p{ background: var(--good-soft); color: var(--good); }
-  .end.all{ background: var(--surface-sunken); color: var(--ink-muted); border:1px solid var(--border); }
-
-  /* ---------------- gallery ---------------- */
-  .gallery-phones{ display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:16px; }
-  @media (max-width:860px){ .gallery-phones{ grid-template-columns: repeat(2, minmax(0,1fr)); } }
-  .gallery-wide{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:16px; margin-top:16px; }
-  @media (max-width:760px){ .gallery-wide{ grid-template-columns: 1fr; } }
-  .shot{ margin:0; display:flex; flex-direction:column; gap:10px; }
-  .shot-frame{ flex:1; background: linear-gradient(155deg, var(--surface-sunken), var(--surface-inset)); border:1px solid var(--border); border-radius: var(--radius-m); padding:16px; display:flex; align-items:center; justify-content:center; }
-  .shot img{ width:100%; height:auto; }
-  .gallery-phones .shot-frame{ padding:16px 12px; }
-  .gallery-phones .shot img{ max-width:230px; }
-  .shot figcaption{ font-size:12px; line-height:1.55; color: var(--ink-muted); padding: 0 2px; }
-  .shot figcaption b{ display:block; color: var(--ink); font-size:13px; font-weight:600; margin-bottom:2px; }
-
-  /* ---------------- design system extras ---------------- */
-  .sw-label{ font-size:11px; color: var(--ink-faint); letter-spacing:0.4px; margin-bottom:8px; }
-  .swatch-row + .sw-label{ margin-top:18px; }
-  .brand-row{ align-items:center; border-bottom:none; }
-  .brand-row .bi{ width:52px; height:52px; border-radius:14px; overflow:hidden; box-shadow: var(--shadow-soft); flex:none; }
-  .brand-row .bi svg{ width:100%; height:100%; display:block; }
-  .brand-row .bi-desc{ font-size:12.5px; line-height:1.6; color: var(--ink-muted); }
-
-  /* ---------------- print / PDF ---------------- */
-  .print-only{ display:none; }
-  @media print{
-    @page{ size: A4; margin: 12mm 10mm; }
-    :root:root:root{
-      --surface: #eef1ec; --surface-raised: #ffffff; --surface-sunken: #e2e7dd; --surface-inset: #d8ded1;
-      --ink: #16211c; --ink-muted: #52625a; --ink-faint: #8b988e;
-      --border: #d1d8c9; --border-strong: #b7c1af;
-      --brass: #93641f; --brass-ink: #6e4a17; --brass-soft: #ecdcb8; --brass-soft-ink: #6e4a17;
-      --frost: #2c748a; --frost-soft: #d1e7ea;
-      --good: #2c7a4b; --good-soft: #d7ead9;
-      --end-c: #1f5fb8; --end-c-soft: #dde8f7;
-    }
-    body{ background:#fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .theme-toggle{ display:none; }
-    .hero h1, .hero .tagline{ animation:none; opacity:1; transform:none; }
-    .print-only{ display:flex; }
-    .hero{ padding-top: 24px; }
-    .arch-card, .tryit, .showcase, .flow, .shot, .dsys, .stackbar, .foot, .print-qr{ break-inside: avoid; }
-    .showcase{ padding: 40px 0; }
-    .block{ padding: 40px 0; }
-    .section-kicker{ break-after: avoid; }
-    .block-lede{ break-after: avoid; }
-  }
-  .print-qr{ align-items:center; gap:14px; margin-top:22px; padding:12px 16px 12px 12px; border:1px solid var(--border); border-radius: var(--radius-m); background: var(--surface-raised); width:fit-content; max-width:100%; }
-  .print-qr img{ width:84px; height:84px; flex:none; }
-  .print-qr b{ display:block; font-size:13px; margin-bottom:3px; }
-  .print-qr span{ font-size:12px; color: var(--ink-muted); line-height:1.5; }
-</style>
-
-<div class="wrap">
-  <div class="topbar">
-    <div class="brandmark">
-      <div class="brand-badge"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="15" fill="#173f37"/><path d="M17.9 46.1A20 20 0 1 1 46.1 46.1" fill="none" stroke="#2c6457" stroke-width="4" stroke-linecap="round"/><path d="M17.9 46.1A20 20 0 1 1 49.3 22" fill="none" stroke="#f4b860" stroke-width="4" stroke-linecap="round"/><circle cx="49.3" cy="22" r="3.4" fill="#fff0cf"/><path d="M32 21.5 42 29.5v11a2 2 0 0 1-2 2H24a2 2 0 0 1-2-2v-11Z" fill="#f3e3b5"/><circle cx="32" cy="35" r="3.4" fill="#e39b3c"/></svg></div>
-      <span class="brand-word">暖枢 <span class="mono" style="font-weight:400;color:var(--ink-faint);font-size:12px;">NUANSHU</span></span>
-    </div>
-    <div class="theme-toggle" role="group" aria-label="主题切换">
-      <button type="button" data-theme-btn="light" aria-label="浅色主题">☀</button>
-      <button type="button" data-theme-btn="dark" aria-label="深色主题">☾</button>
-      <button type="button" data-theme-btn="system" aria-label="跟随系统" class="active">◐</button>
-    </div>
-  </div>
-
-  <div class="hero">
-    <span class="hero-eyebrow"><span class="dt"></span>作品集 · 借助 AI 工具独立完成</span>
-    <h1>三端物联网暖通运维平台</h1>
-    <div class="tagline">服务商中控台 · 业主端小程序 · 硬件中控面板</div>
-    <p class="lede">暖枢是一套面向暖通（HVAC）行业的物联网运维产品：服务商用中控台管理全国项目、处理告警与工单；业主用小程序控制家里的暖通设备、智能家居与安防；墙面硬件面板让家人在家中就地操作。三端围绕同一户住宅的设备状态协同工作——在任意一端调节窗帘、处理报警或提交预约，另外两端会同步更新。</p>
-    <p class="lede">从业务流程、信息架构、视觉与交互设计到前端实现均借助 AI 工具独立完成。设计中参考了 Trane、Daikin、Resideo、Sensi 等暖通品牌的服务模式（业主授权远程诊断、月度系统健康报告、服务商品牌露出），并结合国内经销商上门服务的场景重新设计。</p>
-    <div class="hero-meta">
-      <div class="hm"><span class="hl">角色</span><span class="hv">产品设计 &amp; 前端开发（借助 AI 工具独立完成）</span></div>
-      <div class="hm"><span class="hl">形式</span><span class="hv">3 个可交互 Demo · 同一浏览器内实时联动</span></div>
-      <div class="hm"><span class="hl">技术</span><span class="hv">HTML · CSS · JavaScript（零依赖）</span></div>
-    </div>
-    <div class="print-only print-qr"><img src="images/qr-showcase.png" width="84" height="84" alt="作品集在线页面二维码"><div><b>扫码在线体验三端 Demo</b><span>khalilzheng.cn/nuanshu-hvac-platform/showcase.html</span></div></div>
-  </div>
-
-  <div class="arch-section">
-    <div class="section-kicker"><span class="num">00</span><h2>架构总览</h2></div>
-    <div class="arch-strip">
-      <a class="arch-card" href="console.html" target="_blank" rel="noopener">
-        <span class="idx">01</span><h3>服务商中控台</h3>
-        <span class="desc">经销商级运营驾驶舱：全国项目地图、运行监测、故障与安防预警、服务工单，以及家庭绑定、业主授权与预约处理。</span>
-        <span class="go">查看演示 ↗</span>
-      </a>
-      <div class="arch-flow"><span class="arrow">⇄</span><small>绑定 · 授权<br>预约 · 派单</small></div>
-      <a class="arch-card" href="app.html" target="_blank" rel="noopener">
-        <span class="idx">02</span><h3>业主端小程序</h3>
-        <span class="desc">业主的家庭控制中心：多家庭切换、暖通温控、智能家居与安防、月度健康报告、授权服务商与一键预约。</span>
-        <span class="go">查看演示 ↗</span>
-      </a>
-      <div class="arch-flow"><span class="arrow">⇄</span><small>设备状态<br>实时同步</small></div>
-      <a class="arch-card" href="panel.html" target="_blank" rel="noopener">
-        <span class="idx">03</span><h3>硬件中控面板</h3>
-        <span class="desc">墙面触控终端：就地温控与场景、安防与家居控制、服务商信息，闲置时进入带天气提醒的锁屏。</span>
-        <span class="go">查看演示 ↗</span>
-      </a>
-    </div>
-
-    <div class="tryit">
-      <div class="tryit-head"><h3>3 分钟体验路线</h3><span>演示数据只保存在你自己的浏览器里；联动效果建议用电脑体验</span></div>
-      <ol>
-        <li>打开<b>业主端小程序</b>，点登录页底部的「演示项目」进入演示账号</li>
-        <li>在<b>同一个浏览器</b>里再开两个标签页，分别打开<b>硬件中控面板</b>和<b>服务商中控台</b></li>
-        <li>在小程序首页「安防与家居 → 查看全部设备」拖动窗帘或灯光滑动条，看面板和中控台同步变化</li>
-        <li>在小程序「服务」页一键预约上门，再到中控台「待处理项目」里确认并派技师</li>
-        <li>在面板「我的 → 面板设置」点「立即锁屏」，看锁屏的天气与生活提醒</li>
-      </ol>
-    </div>
-  </div>
-
-  <div class="showcase">
-    <div class="sc-text">
-      <span class="sc-tag">01 · 服务商中控台</span>
-      <h3>为经销商规模设计的运营驾驶舱</h3>
-      <p class="sc-desc">面向大型经销商而非单一门店：6 大区运营中心、60 余个项目、2,169 台设备。首页是一屏式驾驶舱，地图、网点与项目列表相互联动；监测、预警、工单形成闭环，业主家庭的绑定、授权与预约也在这里统一处理。</p>
-      <div class="sc-feats">
-        <div class="sc-feat"><span class="fi">◆</span>全国项目运营大屏：完整省界地图 + 南海诸岛小图，按运行状态着色；超宽屏自动等比放大</div>
-        <div class="sc-feat"><span class="fi">◆</span>运行监测：设备台账、能耗趋势与多指标遥测曲线，可远程下发指令、生成运维工单</div>
-        <div class="sc-feat"><span class="fi">◆</span>故障与安防预警一键派单，已派单的报警不会重复建单，工单状态实时跟踪</div>
-        <div class="sc-feat"><span class="fi">◆</span>家庭管理：新建家庭并绑定业主手机号、处理增删家庭申请；在业主授权下发起 2 小时远程调节</div>
-      </div>
-      <a class="sc-cta" href="console.html" target="_blank" rel="noopener">查看实时演示<span class="arr">↗</span></a>
-    </div>
-    <div class="sc-media wide"><img src="images/console.webp" width="3200" height="2000" alt="服务商中控台首页驾驶舱：基础信息、全国项目运营大屏、经销商网络与项目列表" loading="lazy"></div>
-  </div>
-
-  <div class="showcase rev">
-    <div class="sc-text">
-      <span class="sc-tag">02 · 业主端小程序</span>
-      <h3>业主的家庭控制中心</h3>
-      <p class="sc-desc">业主用手机号登录后，看到服务商为自己绑定的家庭，可以在多个家庭间切换、修改家庭名称与地址。首页用可折叠分区收纳温控、场景、安防与能耗；数据给不给服务商看、能不能远程调节，由业主自己决定。</p>
-      <div class="sc-feats">
-        <div class="sc-feat"><span class="fi">◆</span>手机号验证码 / 微信登录，演示账号一键进入；增删家庭需提交申请，由服务商处理</div>
-        <div class="sc-feat"><span class="fi">◆</span>智能窗帘与灯光用滑动条无级调节：滑到最左自动关闭，开关一键恢复上次的位置</div>
-        <div class="sc-feat"><span class="fi">◆</span>服务商访问权限三档，远程调节每次临时授权 2 小时，到期自动关闭</div>
-        <div class="sc-feat"><span class="fi">◆</span>月度系统健康报告：评分随设备真实状态变化，问题可直接授权远程处理或预约上门</div>
-        <div class="sc-feat"><span class="fi">◆</span>电表与燃气表分析：分时电价、峰谷用电与居民阶梯气价</div>
-      </div>
-      <a class="sc-cta" href="app.html" target="_blank" rel="noopener">查看实时演示<span class="arr">↗</span></a>
-    </div>
-    <div class="sc-media tall"><img src="images/app.webp" width="780" height="1600" alt="业主端小程序首页：家庭栏、室外气象、客厅温控与月度健康报告" loading="lazy"></div>
-  </div>
-
-  <div class="showcase">
-    <div class="sc-text">
-      <span class="sc-tag">03 · 硬件中控面板</span>
-      <h3>墙面触控终端的物理设备语言</h3>
-      <p class="sc-desc">5:4 横屏触控面板，与小程序共享同一户住宅的数据。屏幕固定为深色，模拟真实显示屏不随页面主题切换的物理特性；闲置一段时间后进入锁屏，只显示此刻最需要知道的信息。</p>
-      <div class="sc-feats">
-        <div class="sc-feat"><span class="fi">◆</span>首页、安防、场景、数据、服务、我的六个模块，屏幕尺寸固定</div>
-        <div class="sc-feat"><span class="fi">◆</span>快捷设备、入户门锁、分区灯光与房间温控就地操作，与小程序、中控台实时同步</div>
-        <div class="sc-feat"><span class="fi">◆</span>锁屏：「窗边暖光」插画背景，显示天气与生活提醒（带伞、防晒、口罩、添衣），轻触唤醒；发生安防报警自动亮屏</div>
-        <div class="sc-feat"><span class="fi">◆</span>显示负责该家庭的服务商信息，常见问题自助排查与上门预约</div>
-      </div>
-      <a class="sc-cta" href="panel.html" target="_blank" rel="noopener">查看实时演示<span class="arr">↗</span></a>
-    </div>
-    <div class="sc-media wide"><img src="images/panel.webp" width="1960" height="1580" alt="硬件中控面板首页：时间天气、室内空气质量、快捷设备、安防与家居、房间温控" loading="lazy"></div>
-  </div>
-
-  <div class="block">
-    <div class="section-kicker"><span class="num">04</span><h2>跨端业务闭环</h2></div>
-    <p class="block-lede">每个功能都不只停留在一端：数据由谁产生、谁来处理、结果回到哪里，是设计三端时最先考虑的问题。</p>
-    <div class="flows">
-      <div class="flow">
-        <div class="flow-head"><h3>家庭绑定与申请</h3></div>
-        <ol class="flow-steps">
-          <li><span class="end c">中控台</span><span>服务商新建家庭、录入设备，并绑定业主手机号</span></li>
-          <li><span class="end a">小程序</span><span>业主登录后在「我的家庭」查看并切换；可以改名称和地址，增删家庭需提交申请</span></li>
-          <li><span class="end c">中控台</span><span>服务商在「待处理项目」里处理申请，结果回传小程序</span></li>
-          <li><span class="end all">三端</span><span>业主修改的家庭名称、地址同步显示在中控台和硬件面板</span></li>
-        </ol>
-      </div>
-      <div class="flow">
-        <div class="flow-head"><h3>业主授权远程服务</h3><span class="flow-ref">参考 Trane · Daikin</span></div>
-        <ol class="flow-steps">
-          <li><span class="end a">小程序</span><span>业主为每个家庭选择授权级别：持续监测 + 远程调节 / 仅监测（默认）/ 不共享数据</span></li>
-          <li><span class="end c">中控台</span><span>发现地暖供水温度超上限，服务商在家庭详情里申请 2 小时远程调节</span></li>
-          <li><span class="end a">小程序</span><span>业主在首页收到提示，选择允许或拒绝；授权到期自动关闭</span></li>
-          <li><span class="end c">中控台</span><span>远程下调供水温度设定并复位告警，工单无需上门即完成，小程序里的健康评分随之提升</span></li>
-        </ol>
-      </div>
-      <div class="flow">
-        <div class="flow-head"><h3>一键预约上门</h3><span class="flow-ref">参考 Resideo Pro-IQ</span></div>
-        <ol class="flow-steps">
-          <li><span class="end a">小程序</span><span>首页和服务页展示负责该家庭的运营中心、负责人与服务时间</span></li>
-          <li><span class="end a">小程序</span><span>选择年度保养 / 故障维修 / 滤网更换，选好日期和时间段后提交</span></li>
-          <li><span class="end c">中控台</span><span>预约实时出现在待处理项目与服务工单中，服务商确认并指派技师</span></li>
-          <li><span class="end a">小程序</span><span>处理结果回传业主端，业主也可以取消预约</span></li>
-        </ol>
-      </div>
-      <div class="flow">
-        <div class="flow-head"><h3>智能家居与安防联动</h3></div>
-        <ol class="flow-steps">
-          <li><span class="end all">三端</span><span>业主在小程序或面板拖动窗帘开合、灯光亮度，三端状态实时同步</span></li>
-          <li><span class="end p">面板</span><span>烟雾或燃气探测器报警时，锁屏自动亮屏回到首页</span></li>
-          <li><span class="end c">中控台</span><span>安防报警排在预警列表最前，可一键派单，已派单的不会重复建单</span></li>
-          <li><span class="end a">小程序</span><span>业主选择「不共享数据」后，中控台看不到智能家居状态与安防报警</span></li>
-        </ol>
-      </div>
-    </div>
-  </div>
-
-  <div class="block">
-    <div class="section-kicker"><span class="num">05</span><h2>界面一览</h2></div>
-    <div class="gallery-phones">
-      <figure class="shot"><div class="shot-frame"><img src="images/app-login.webp" width="780" height="1600" alt="业主端小程序登录页" loading="lazy"></div><figcaption><b>登录</b>手机号验证码 / 微信登录，演示账号一键进入</figcaption></figure>
-      <figure class="shot"><div class="shot-frame"><img src="images/app-report.webp" width="780" height="1600" alt="月度系统健康报告页面" loading="lazy"></div><figcaption><b>月度系统健康报告</b>评分、需要处理的事项与检查明细</figcaption></figure>
-      <figure class="shot"><div class="shot-frame"><img src="images/app-smart.webp" width="780" height="1600" alt="智能窗帘与分区灯光的滑动调节" loading="lazy"></div><figcaption><b>智能窗帘与灯光</b>滑动条无级调节，三端实时同步</figcaption></figure>
-      <figure class="shot"><div class="shot-frame"><img src="images/app-access.webp" width="780" height="1600" alt="服务商访问权限设置页面" loading="lazy"></div><figcaption><b>服务商访问权限</b>三档授权，写明服务商能看到和看不到什么</figcaption></figure>
-    </div>
-    <div class="gallery-wide">
-      <figure class="shot"><div class="shot-frame"><img src="images/panel-lock.webp" width="1960" height="1580" alt="硬件中控面板锁屏：窗边暖光插画、时间、天气与生活提醒" loading="lazy"></div><figcaption><b>硬件面板锁屏</b>「窗边暖光」插画背景，天气与生活提醒，轻触唤醒</figcaption></figure>
-      <figure class="shot"><div class="shot-frame"><img src="images/console-monitor.webp" width="3200" height="2000" alt="服务商中控台运行监测：设备台账、能耗趋势与设备遥测曲线" loading="lazy"></div><figcaption><b>中控台运行监测</b>设备台账、能耗趋势与多指标遥测曲线</figcaption></figure>
-    </div>
-  </div>
-
-  <div class="dsys">
-    <div class="section-kicker"><span class="num">06</span><h2>设计系统</h2></div>
-    <p class="block-lede">业主端与硬件面板共享同一套设计令牌：深松石绿与黄铜色构成的温暖工业质感，搭配 Oswald 数字与 IBM Plex 字族；服务商中控台作为运营大屏，单独采用深海军蓝数据大屏配色。深浅色主题均为独立定义的完整令牌集，而非简单反色。</p>
-    <div class="dsys-grid">
-      <div>
-        <div class="sw-label">业主端小程序 / 硬件面板</div>
-        <div class="swatch-row">
-          <div class="swatch"><div class="sw-chip" style="background:#16211c"></div><span class="sw-name">ink</span></div>
-          <div class="swatch"><div class="sw-chip" style="background:#93641f"></div><span class="sw-name">brass</span></div>
-          <div class="swatch"><div class="sw-chip" style="background:#2c748a"></div><span class="sw-name">frost</span></div>
-          <div class="swatch"><div class="sw-chip" style="background:#2c7a4b"></div><span class="sw-name">good</span></div>
-          <div class="swatch"><div class="sw-chip" style="background:#a4720a"></div><span class="sw-name">warn</span></div>
-          <div class="swatch"><div class="sw-chip" style="background:#a63a24"></div><span class="sw-name">critical</span></div>
-          <div class="swatch"><div class="sw-chip" style="background:#eef1ec"></div><span class="sw-name">surface</span></div>
-        </div>
-        <div class="sw-label">服务商中控台</div>
-        <div class="swatch-row">
-          <div class="swatch"><div class="sw-chip" style="background:#050f26"></div><span class="sw-name">surface</span></div>
-          <div class="swatch"><div class="sw-chip" style="background:#3d8bff"></div><span class="sw-name">accent</span></div>
-          <div class="swatch"><div class="sw-chip" style="background:#4cd3ff"></div><span class="sw-name">frost</span></div>
-          <div class="swatch"><div class="sw-chip" style="background:#39d98f"></div><span class="sw-name">good</span></div>
-          <div class="swatch"><div class="sw-chip" style="background:#ffc247"></div><span class="sw-name">warn</span></div>
-          <div class="swatch"><div class="sw-chip" style="background:#ff6a5a"></div><span class="sw-name">critical</span></div>
-          <div class="swatch"><div class="sw-chip" style="background:#e3eeff"></div><span class="sw-name">ink</span></div>
-        </div>
-      </div>
-      <div class="type-sample">
-        <div class="type-row disp"><span class="tl">display</span><span class="tv">Oswald 暖枢</span></div>
-        <div class="type-row"><span class="tl">body</span><span class="tv" style="font-size:15px;">IBM Plex Sans 正文文本</span></div>
-        <div class="type-row mono"><span class="tl">mono</span><span class="tv">12,456.8 kWh</span></div>
-        <div class="type-row brand-row"><span class="tl">icon</span><span class="bi"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="15" fill="#173f37"/><path d="M17.9 46.1A20 20 0 1 1 46.1 46.1" fill="none" stroke="#2c6457" stroke-width="4" stroke-linecap="round"/><path d="M17.9 46.1A20 20 0 1 1 49.3 22" fill="none" stroke="#f4b860" stroke-width="4" stroke-linecap="round"/><circle cx="49.3" cy="22" r="3.4" fill="#fff0cf"/><path d="M32 21.5 42 29.5v11a2 2 0 0 1-2 2H24a2 2 0 0 1-2-2v-11Z" fill="#f3e3b5"/><circle cx="32" cy="35" r="3.4" fill="#e39b3c"/></svg></span><span class="bi-desc">品牌图标「温控环」：温控旋钮环绕一座亮着暖光的房子，寓意「温暖中枢，一核控全屋」</span></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="stackbar">
-    <span class="chip">纯 HTML / CSS / JS</span>
-    <span class="chip">零第三方框架</span>
-    <span class="chip">localStorage 跨标签页实时同步</span>
-    <span class="chip">响应式 + 大屏自适应</span>
-    <span class="chip">深浅色双主题</span>
-    <span class="chip">SVG 地图与数据可视化</span>
-    <span class="chip">字体自托管</span>
-  </div>
-
-  <div class="foot">
-    <div class="fl">三个 Demo 均为可交互原型，建议在桌面浏览器打开体验完整交互；演示中用浏览器本地存储模拟云端同步，数据不会上传。<br>早期合一版原型（单页三标签）：<a href="legacy.html" target="_blank" rel="noopener">查看 →</a></div>
-    <div class="byline">暖枢 NUANSHU · 借助 AI 工具独立完成<br>作品集案例页面</div>
-  </div>
-</div>
-
+<link rel="preload" as="image" href="images/room-living.webp" fetchpriority="high">
+<link rel="stylesheet" href="showcase.css">
 <script>
-(function(){
-  "use strict";
-  var root = document.documentElement;
-  var themeBtns = document.querySelectorAll('[data-theme-btn]');
-  function setTheme(mode){
-    if(mode === 'system'){ root.removeAttribute('data-theme'); }
-    else{ root.setAttribute('data-theme', mode); }
-    themeBtns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-theme-btn') === mode); });
-    try{ localStorage.setItem('nuanshu-theme', mode); }catch(e){}
-  }
-  themeBtns.forEach(function(b){ b.addEventListener('click', function(){ setTheme(b.getAttribute('data-theme-btn')); }); });
-  try{ var saved = localStorage.getItem('nuanshu-theme'); if(saved) setTheme(saved); }catch(e){}
-})();
+  try { document.documentElement.dataset.theme = localStorage.getItem('nuanshu-theme') || 'system'; } catch(e) {}
 </script>
+</head>
+<body>
+<main>
+  <section class="hero" id="overview" aria-labelledby="headline">
+    <div class="interiors" aria-hidden="true">
+      <img data-view="living" class="current" src="images/room-living.webp" width="1903" height="826" fetchpriority="high" alt="">
+      <img data-view="master" src="images/room-master.webp" alt="" fetchpriority="low">
+      <img data-view="study" src="images/room-study.webp" alt="" fetchpriority="low">
+    </div>
+    <header class="bar bound">
+      <a class="identity" href="#overview" aria-label="暖枢首页">
+        <svg viewBox="7 7 50 45" fill="none" width="42" height="38" aria-hidden="true">
+          <path d="M17.9 46.1A20 20 0 1 1 46.1 46.1" stroke="white" opacity=".34" stroke-width="4" stroke-linecap="round"/>
+          <path d="M17.9 46.1A20 20 0 1 1 49.3 22" stroke="#ffac6d" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="49.3" cy="22" r="3.1" fill="#fff4eb"/>
+          <path d="M32 21.5 42 29.5v11a2 2 0 0 1-2 2H24a2 2 0 0 1-2-2v-11Z" fill="currentColor"/>
+          <circle cx="32" cy="35" r="3.4" fill="#da772d"/>
+        </svg>
+        <span>暖枢</span><b>NUANSHU</b>
+      </a>
+      <nav id="nav" aria-label="站点导航">
+        <a href="#overview" aria-current="page">产品概览</a>
+        <a href="#products">三端体验</a>
+        <a href="#scenarios">联动场景</a>
+        <a href="pipeline.html">数据链路 <i data-ns-icon="arrow-up-right" data-size="15"></i></a>
+      </nav>
+      <div class="bar-tools">
+        <div class="theme"><button class="round" aria-label="切换主题" aria-expanded="false" aria-controls="themes" id="appearance"><i data-ns-icon="sun" data-size="20"></i></button>
+          <div id="themes" hidden><button data-theme-btn="light"><i data-ns-icon="sun"></i>浅色</button><button data-theme-btn="dark"><i data-ns-icon="moon"></i>深色</button><button data-theme-btn="system"><i data-ns-icon="monitor"></i>跟随系统</button></div>
+        </div>
+        <a class="console-link" href="console.html" target="_blank" rel="noopener">打开中控台<i data-ns-icon="arrow-up-right" data-size="17"></i></a>
+        <button class="round" id="menu" aria-controls="nav" aria-expanded="false" aria-label="打开导航"><i data-ns-icon="menu" data-size="23"></i></button>
+      </div>
+    </header>
+    <div class="hero-main bound">
+      <div class="hero-copy">
+        <div class="kicker">SMART CLIMATE SYSTEM</div>
+        <h1 id="headline">全屋暖通，<br>一处掌控。</h1>
+        <p>从家里的每一度，到远程运维的每一步。<br>暖枢连接业主、墙面面板与服务商。</p>
+        <div class="actions">
+          <a class="primary" href="#products">体验产品 <i data-ns-icon="arrow-down" data-size="19"></i></a>
+          <a class="secondary" href="#scenarios"><i data-ns-icon="workflow" data-size="19"></i>了解三端联动</a>
+        </div>
+      </div>
+      <div class="climate" role="group" aria-label="房间温控演示">
+        <div class="climate-head">
+          <div class="space"><i id="roomIcon" data-ns-icon="sofa"></i><strong id="roomLabel">客厅</strong></div>
+          <button class="round" id="power" aria-pressed="true" aria-label="客厅温控开关"><i data-ns-icon="power" data-size="17"></i></button>
+        </div>
+        <div class="control">
+          <svg class="dial" width="230" height="151" viewBox="0 0 230 151" fill="none" aria-hidden="true">
+            <path id="dialTrack" d="M 16.84 121.08 A 100 100 0 1 1 213.16 121.08" pathLength="100" stroke="white" stroke-opacity=".24" stroke-width="3.5" stroke-linecap="round"/>
+            <path class="meter" d="M 16.84 121.08 A 100 100 0 1 1 213.16 121.08" pathLength="100" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="68 100"/>
+            <g id="ticks"></g>
+            <circle id="knob" cx="115" cy="2" r="5" fill="#fff"/>
+          </svg>
+          <div class="setpoint">
+            <span class="caption" id="mode"><i data-ns-icon="sun" data-size="16"></i>制热</span>
+            <output id="target" aria-live="polite">25.5<sup>°</sup></output>
+            <small>设定温度 °C</small>
+          </div>
+          <button id="decrease" class="round step" aria-label="调低设定温度"><i data-ns-icon="minus"></i></button>
+          <button id="increase" class="round step" aria-label="调高设定温度"><i data-ns-icon="plus"></i></button>
+        </div>
+        <div class="telemetry"><span><i data-ns-icon="thermometer" data-size="16"></i>室温 <b id="temp">24.8°</b></span><span><i data-ns-icon="droplet" data-size="16"></i>湿度 <b id="humidity">62%</b></span></div>
+        <div id="warning" role="status" hidden>未能保存，请检查浏览器存储设置</div>
+      </div>
+    </div>
+    <div class="hero-bottom bound">
+      <div class="rooms" role="group" aria-label="切换房间">
+        <button data-room="living" aria-pressed="true"><span>01</span>客厅</button>
+        <button data-room="master" aria-pressed="false"><span>02</span>主卧</button>
+        <button data-room="study" aria-pressed="false"><span>03</span>书房</button>
+      </div>
+      <div class="live"><span></span>本地联动演示</div>
+    </div>
+  </section>
+  <section id="products" class="bound block">
+    <div class="section-head">
+      <div><div class="kicker">PRODUCTS</div><h2>三端体验</h2></div>
+      <p>用同一浏览器打开多个终端，试着在一端调温，看另一端同步。<br>首次打开小程序，选择「进入演示项目」即可体验。</p>
+    </div>
+    <div class="products">
+      <a href="app.html" target="_blank" rel="noopener" class="product">
+        <div class="visual mobile"><img src="images/app.webp" alt="业主端温控主界面" loading="lazy"></div>
+        <div class="product-name"><h3>暖枢管家</h3><i data-ns-icon="arrow-up-right" data-size="23"></i></div>
+        <p>业主小程序 · 调节房间温度，查看能耗与健康报告，预约上门服务。</p>
+      </a>
+      <a href="panel.html" target="_blank" rel="noopener" class="product">
+        <div class="visual wall"><img src="images/panel.webp" alt="墙面触控面板" loading="lazy"></div>
+        <div class="product-name"><h3>暖枢面板</h3><i data-ns-icon="arrow-up-right" data-size="23"></i></div>
+        <p>墙面控制端 · 全屋场景、房间温控、灯光与窗帘，都在一块屏上。</p>
+      </a>
+      <a href="console.html" target="_blank" rel="noopener" class="product">
+        <div class="visual desk"><img src="images/console.webp" alt="服务商中控台的项目地图" loading="lazy"></div>
+        <div class="product-name"><h3>暖枢云控</h3><i data-ns-icon="arrow-up-right" data-size="23"></i></div>
+        <p>服务商中控台 · 掌握项目运行状况，响应告警，跟进每一张工单。</p>
+      </a>
+    </div>
+  </section>
+
+  <section id="scenarios" class="scenarios">
+    <div class="bound block flow">
+      <div>
+        <div class="kicker">CONNECTED CARE</div>
+        <h2>三端如何协作</h2>
+        <div class="steps">
+          <details open data-gallery="access">
+            <summary><span>01</span>授权远程处理</summary>
+            <p>在中控台打开「星海国际公寓」，申请远程调节。业主在小程序授权两小时后，服务商就能下调地暖供水设定、复位告警。回到小程序，查看更新后的健康报告。</p>
+            <a href="console.html" target="_blank" rel="noopener">打开服务商中控台 <i data-ns-icon="arrow-up-right" data-size="16"></i></a>
+          </details>
+          <details data-gallery="service">
+            <summary><span>02</span>预约技师上门</summary>
+            <p>从墙面面板的「服务」里提交求助，或在小程序预约保养。在中控台的「服务工单」确认并派单，业主可随时查看技师和上门进度。</p>
+            <a href="app.html" target="_blank" rel="noopener">打开业主小程序 <i data-ns-icon="arrow-up-right" data-size="16"></i></a>
+          </details>
+          <details data-gallery="home">
+            <summary><span>03</span>全屋场景与安防</summary>
+            <p>在面板切换到「离家」，八个房间的制热设定同步至 18℃。在小程序模拟烟雾报警，查看面板提醒和服务商收到的预警。关闭数据共享后，服务商将看不到该户的实时报警。</p>
+            <a href="panel.html" target="_blank" rel="noopener">打开墙面面板 <i data-ns-icon="arrow-up-right" data-size="16"></i></a>
+          </details>
+        </div>
+      </div>
+      <div class="previews">
+        <div class="frame" id="screens">
+          <button class="screenshot"><img src="images/app-access.webp" alt="服务商访问权限" loading="lazy"></button>
+          <button class="screenshot"><img src="images/app-report.webp" alt="月度健康报告" loading="lazy"></button>
+        </div>
+        <button class="zoom" id="zoom"><i data-ns-icon="expand" data-size="16"></i>放大界面</button>
+      </div>
+    </div>
+  </section>
+  <section id="inside" class="bound block inside">
+    <div class="kicker">BEHIND THE SYSTEM</div>
+    <h2>从传感器到能耗曲线</h2>
+    <p>不同品牌的设备，如何用同一把尺子衡量？沿着一组模拟数据，查看原始读数如何转化成可比较的运行指标。</p>
+    <a class="dark-button" href="pipeline.html">查看数据链路 <i data-ns-icon="arrow-up-right" data-size="18"></i></a>
+    <ol class="process">
+      <li><i data-ns-icon="radio"></i><span>采集</span><small>读取设备测点</small></li>
+      <li><i data-ns-icon="activity"></i><span>清洗</span><small>识别异常数据</small></li>
+      <li><i data-ns-icon="sliders-horizontal"></i><span>归一化</span><small>统一量纲与单位</small></li>
+      <li><i data-ns-icon="chart-line"></i><span>聚合</span><small>统计分时用电量</small></li>
+    </ol>
+  </section>
+</main>
+<footer>
+  <div class="bound">
+    <div class="footer-main">
+      <div><strong>暖枢 <span>NUANSHU</span></strong>
+        <p>智能暖通运维平台 · 产品设计与前端开发<br>使用 HTML、CSS 与 JavaScript，借助 AI 工具独立完成。</p>
+      </div>
+      <div class="footer-links">
+        <a href="legacy.html">早期原型 <i data-ns-icon="arrow-up-right" data-size="15"></i></a>
+        <button id="info">设计与技术</button>
+        <a href="#overview">回到顶部 <i data-ns-icon="arrow-up" data-size="15"></i></a>
+      </div>
+      <img class="qr" src="images/qr-showcase.png" width="92" alt="扫码打开暖枢展示页">
+    </div>
+    <div class="note">交互原型 · 演示数据保存在当前浏览器中，操作不会控制真实设备或派出技师。</div>
+  </div>
+</footer>
+<dialog id="gallery" aria-label="界面预览">
+  <button class="round close" aria-label="关闭预览"><i data-ns-icon="x"></i></button>
+  <img alt="" id="large">
+  <div class="viewer-nav"><button class="round" id="prev" aria-label="上一张"><i data-ns-icon="chevron-left"></i></button><span id="description" aria-live="polite"></span><button class="round" id="next" aria-label="下一张"><i data-ns-icon="chevron-right"></i></button></div>
+</dialog>
+<dialog id="about" aria-label="设计与技术">
+  <button class="round close" aria-label="关闭"><i data-ns-icon="x"></i></button>
+  <div class="kicker">NUANSHU</div><h2>设计与技术</h2>
+  <p>同一套暖通系统，服务于三种使用情境。业主小程序侧重单手调温和预约，墙面面板让家人抬手就能控制设备，服务商中控台则把多个项目和待处理任务放在同一屏。</p>
+  <h3>视觉系统</h3><p>以自然光、木色与石墨灰表现住宅环境。暖橙标注温控操作，松绿与青绿色标示设备状态。英文与数据使用本地字体 IBM Plex，图标使用 Lucide。</p>
+  <h3>状态同步</h3><p>三个终端在同一浏览器内通过 localStorage 共享房间、告警、预约和工单数据。可交互原型使用模拟数据，技术报告展示一次独立的数据处理过程。</p>
+</dialog>
+<script src="ns-icons.js"></script>
+<script src="ns-rooms.js"></script>
+<script src="showcase.js"></script>
+</body>
+</html>

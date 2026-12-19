@@ -1,6 +1,8 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>暖枢管家</title>
+<title>暖枢管家 · NUANSHU</title>
 <meta name="description" content="业主端小程序演示：多家庭切换、暖通温控、智能家居与安防、月度系统健康报告、授权服务商与一键预约上门。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="暖枢 NUANSHU">
@@ -19,163 +21,119 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjQgNjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMxNzNmMzciLz48cGF0aCBkPSJNMTcuOSA0Ni4xQTIwIDIwIDAgMSAxIDQ2LjEgNDYuMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmM2NDU3IiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNy45IDQ2LjFBMjAgMjAgMCAxIDEgNDkuMyAyMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjRiODYwIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjQ5LjMiIGN5PSIyMiIgcj0iMy40IiBmaWxsPSIjZmZmMGNmIi8+PHBhdGggZD0iTTMyIDIxLjUgNDIgMjkuNXYxMWEyIDIgMCAwIDEtMiAySDI0YTIgMiAwIDAgMS0yLTJ2LTExWiIgZmlsbD0iI2YzZTNiNSIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzUiIHI9IjMuNCIgZmlsbD0iI2UzOWIzYyIvPjwvc3ZnPg==">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-  /* ============ design tokens ============
-     三端（console / app / panel）共用同一套变量**命名**，但取值各自成一套主题：
-       --surface / --surface-raised / --surface-sunken   底色层级
-       --ink / --ink-muted / --ink-faint                 文字层级
-       --border / --border-strong                        描边
-       --brass     强调色（本端为黄铜色；中控台是品牌蓝）
-       --frost     次强调；--good / --warn / --critical  语义状态色
-       --font-display / --font-body / --font-mono        字体栈
-       --radius-s / --radius-m / --radius-l              圆角
-       --shadow-soft / --shadow-raised                   阴影
-     ⚠️ 同名 ≠ 同值：29 个同名变量里有 22 个在三端取值不同（中控台是深蓝数据大屏，
-        业主端与面板是暖米色底）。所以**不能**抽成一份共享 CSS —— 抽了就得靠层层
-        覆盖还原三套主题，反而更难改。要改某端的观感，就改这一端的 :root。
-     本端：暖米色为默认，prefers-color-scheme: dark 与 [data-theme="dark"] 覆盖深色。 */
   :root{
-    --surface: #f3eee1; --surface-raised: #ffffff; --surface-sunken: #e2e7dd; --surface-inset: #d8ded1;
-    --ink: #16211c; --ink-muted: #52625a; --ink-faint: #8b988e;
-    --border: #d1d8c9; --border-strong: #b7c1af;
-    --brass: #93641f; --brass-ink: #6e4a17; --brass-soft: #ecdcb8; --brass-soft-ink: #6e4a17;
-    --frost: #2c748a; --frost-soft: #d1e7ea;
-    --good: #2c7a4b; --good-soft: #d7ead9; --warn: #a4720a; --warn-soft: #f2e0b3;
-    --critical: #a63a24; --critical-soft: #f4d9cd;
-    --cat1: #93641f; --cat2: #2c748a; --cat3: #7a4778;
-    --shadow-soft: 0 1px 2px rgba(20,30,22,0.06), 0 6px 18px -8px rgba(20,30,22,0.18);
-    --shadow-raised: 0 4px 10px rgba(20,30,22,0.10), 0 16px 40px -12px rgba(20,30,22,0.28);
-    --font-display: 'Oswald', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-    --font-body: 'IBM Plex Sans', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-    --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
-    --radius-s: 8px; --radius-m: 14px; --radius-l: 22px;
+    color-scheme: light;
+    --surface:#f5f4f0; --surface-raised:#fff; --surface-sunken:#efeee9; --surface-inset:#e4e4de;
+    --ink:#212925; --ink-muted:#525d56; --ink-faint:#69736d;
+    --border:#e4e5df; --border-strong:#caced0;
+    --brass:#17493f; --brass-ink:#204d41; --brass-soft:#dfece6; --brass-soft-ink:#154639;
+    --frost:#226b6d; --frost-soft:#e1eeee;
+    --good:#197356; --good-soft:#dff1e7; --warn:#945318; --warn-soft:#fcecd9;
+    --critical:#aa422e; --critical-soft:#fbe4d9;
+    --cat1:#b76428; --cat2:#236b6a; --cat3:#785788;
+    --shadow-soft:0 3px 9px #1d271607;
+    --shadow-raised:0 12px 32px -12px #1c231d33;
+    --font-display:'IBM Plex Sans', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    --font-body:var(--font-display); --font-mono:'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+    --radius-s:10px; --radius-m:15px; --radius-l:23px;
+    --gutter:clamp(18px,4vw,48px);
   }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --surface: #0f1c17; --surface-raised: #16261f; --surface-sunken: #0a1511; --surface-inset: #0a1511;
-      --ink: #eef2ec; --ink-muted: #a3b3a8; --ink-faint: #6c7d72;
-      --border: #253630; --border-strong: #34473f;
-      --brass: #d6a95f; --brass-ink: #f0d9ab; --brass-soft: #3a2e17; --brass-soft-ink: #e8c98a;
-      --frost: #7fc2d6; --frost-soft: #163137;
-      --good: #5cc48c; --good-soft: #163728; --warn: #e3b544; --warn-soft: #3a2e10;
-      --critical: #e57a5c; --critical-soft: #3a1f16;
-      --cat1: #d6a95f; --cat2: #7fc2d6; --cat3: #c58fc2;
-      --shadow-soft: 0 1px 2px rgba(0,0,0,0.3), 0 6px 18px -8px rgba(0,0,0,0.5);
-      --shadow-raised: 0 4px 10px rgba(0,0,0,0.35), 0 20px 48px -14px rgba(0,0,0,0.6);
-    }
+  :root[data-theme="dark"], :root.system-dark:not([data-theme="light"]){
+    color-scheme:dark;
+    --surface:#141a18; --surface-raised:#202825; --surface-sunken:#1a201e; --surface-inset:#35413c;
+    --ink:#f5f4ef; --ink-muted:#c5ccc4; --ink-faint:#a1aba5; --border:#313a35; --border-strong:#49564f;
+    --brass:#a9d7c3; --brass-ink:#b8e3d0; --brass-soft:#2b443b; --brass-soft-ink:#d3efdf;
+    --frost:#94cfc9; --frost-soft:#223c3b;
+    --good:#7dd2aa; --good-soft:#224035; --warn:#ffbc79; --warn-soft:#483423;
+    --critical:#ff9a77; --critical-soft:#4d2a21; --cat1:#ffad71; --cat2:#82ccc5; --cat3:#cda3dc;
   }
-  :root[data-theme="dark"]{
-    --surface: #0f1c17; --surface-raised: #16261f; --surface-sunken: #0a1511; --surface-inset: #0a1511;
-    --ink: #eef2ec; --ink-muted: #a3b3a8; --ink-faint: #6c7d72;
-    --border: #253630; --border-strong: #34473f;
-    --brass: #d6a95f; --brass-ink: #f0d9ab; --brass-soft: #3a2e17; --brass-soft-ink: #e8c98a;
-    --frost: #7fc2d6; --frost-soft: #163137;
-    --good: #5cc48c; --good-soft: #163728; --warn: #e3b544; --warn-soft: #3a2e10;
-    --critical: #e57a5c; --critical-soft: #3a1f16;
-    --cat1: #d6a95f; --cat2: #7fc2d6; --cat3: #c58fc2;
-    --shadow-soft: 0 1px 2px rgba(0,0,0,0.3), 0 6px 18px -8px rgba(0,0,0,0.5);
-    --shadow-raised: 0 4px 10px rgba(0,0,0,0.35), 0 20px 48px -14px rgba(0,0,0,0.6);
-  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--surface); color:var(--ink); font-family:var(--font-body); -webkit-font-smoothing:antialiased; }
+  h1,h2,h3{ text-wrap:balance; }
+  .mono{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+  button,select{ font-family:inherit; -webkit-tap-highlight-color:transparent; }
+  button,a{ touch-action:manipulation; }
+  button{ transition:background-color .18s, border-color .18s, color .18s, opacity .18s; }
+  button:active{ opacity:.76; }
+  svg{ vertical-align:middle; flex-shrink:0; }
+  ::selection{ background:var(--brass-soft); color:var(--brass-ink); }
+  a{ color:var(--frost); }
+  :focus-visible{ outline:2px solid var(--frost); outline-offset:2px; }
+  [hidden]{ display:none!important; }
+  @media(prefers-reduced-motion:reduce){ *{ animation-duration:.001ms!important; transition-duration:.001ms!important; }}
+  .shell{ display:grid; grid-template-columns:minmax(0,1fr) clamp(490px,42vw,670px); height:100vh; height:100dvh; }
+  .interior{ position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:space-between; background:#2d2925 url('images/room-living.webp') 70% center/cover no-repeat; color:#fff; padding:clamp(25px,3.3vw,58px) clamp(30px,4.2vw,82px); }
+  .interior[data-room="master"]{ background-image:url('images/room-master.webp'); }
+  .interior[data-room="study"]{ background-image:url('images/room-study.webp'); }
+  .interior::before{ content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg,#15140f66,transparent 28%,transparent 45%,#13120eee),linear-gradient(100deg,#0c0c0a40,transparent 70%); }
+  .interior-head,.interior-links,.brandmark,.ambient,.ambient span{ display:flex; align-items:center; }
+  .interior-head{ gap:18px; justify-content:space-between; }
+  .interior a{ color:#fff; text-decoration:none; }
+  .brandmark{ gap:11px; }
+  .brandmark svg{ width:39px; height:39px; }
+  .brandmark b{ font-size:22px; letter-spacing:.04em; font-weight:600; }
+  .brandmark span{ font-size:12px; letter-spacing:.16em; }
+  .interior-links{ gap:26px; font-size:13px; }
+  .interior-links a{ display:flex; align-items:center; gap:6px; }
+  .interior a:hover{ color:#ffb276; }
+  .ambient{ color:#fffc; gap:18px; font-size:14px; }
+  .ambient span{ gap:7px; }
+  .interior-copy{ padding:0 0 clamp(10px,4vh,56px); }
+  .interior h1{ margin:18px 0 14px; font-size:clamp(38px,4vw,72px); font-weight:500; letter-spacing:-.035em; line-height:1.25; overflow-wrap:anywhere; }
+  .interior p{ font-size:15px; color:#fffd; margin:0; letter-spacing:.035em; line-height:1.75; }
+  .interior-details{ display:flex; gap:12px; padding-top:26px; flex-wrap:wrap; }
+  .interior-details:empty{ display:none; }
+  .interior-details button{ display:inline-flex; gap:9px; align-items:center; color:#fff; font-size:13px; background:#ffffff15; border:1px solid #ffffff45; border-radius:2em; padding:10px 15px; backdrop-filter:blur(14px); cursor:pointer; }
+  .interior-details button[aria-pressed="true"],.interior-details button:hover{ color:#272624; background:#f9f6ee; }
+  .phone-stage,.phone{ min-width:0; min-height:0; }
+  .phone{ height:100%; display:flex; flex-direction:column; }
+  .phone-status{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 var(--gutter); padding:20px 0 16px; border-bottom:1px solid var(--border); }
+  .back-home{ display:flex; align-items:center; text-decoration:none; gap:8px; color:var(--ink); font-size:15px; font-weight:600; }
+  .back-home span{ font-family:var(--font-mono); font-size:10px; color:var(--ink-faint); font-weight:500; letter-spacing:.1em; }
+  .theme-toggle{ display:flex; align-items:center; gap:2px; padding:3px; border-radius:24px; background:var(--surface-inset); }
+  .theme-toggle button{ border:0; background:none; color:var(--ink-muted); width:34px; height:30px; border-radius:24px; cursor:pointer; display:grid; place-content:center; }
+  .theme-toggle button.active{ background:var(--surface-raised); color:var(--ink); box-shadow:var(--shadow-soft); }
+  .toast{ position:fixed; left:50%; bottom:82px; transform:translateX(-50%) translateY(10px); opacity:0; visibility:hidden; background:var(--ink); color:var(--surface); padding:12px 18px; border-radius:16px; font-size:13px; box-shadow:var(--shadow-raised); transition:.24s ease; text-align:center; width:max-content; max-width:min(390px,90%); z-index:100; pointer-events:none; }
+  .toast.show{ transform:translateX(-50%) translateY(0); opacity:1; visibility:visible; }
+  .phone-screen{ flex:1; min-height:0; display:flex; flex-direction:column; overflow:hidden; position:relative; }
+  .screen-body{ flex:1; min-height:0; padding:18px var(--gutter) 28px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--border-strong) transparent; }
+  .weather-card{ margin:0 2px 15px; display:flex; align-items:center; gap:6px; color:var(--ink-muted); font-size:12px; }
+  .weather-card .tag{ margin-left:auto; }
 
-  *{ box-sizing: border-box; }
-  body{ background: var(--surface); color: var(--ink); font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
-  h1,h2,h3{ font-family: var(--font-display); text-wrap: balance; }
-  .mono{ font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-  button{ font-family: inherit; }
-  select{ font-family: inherit; }
-  ::selection{ background: var(--brass-soft); color: var(--brass-ink); }
-  a{ color: var(--frost); }
-  :focus-visible{ outline: 2px solid var(--frost); outline-offset: 2px; }
-  [hidden]{ display:none !important; }
-  @media (prefers-reduced-motion: reduce){ *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; } }
-
-  .shell{ max-width: 1180px; margin: 0 auto; padding: 20px 16px 64px; }
-
-  .nameplate{
-    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap: wrap;
-    background: linear-gradient(155deg, var(--surface-raised), var(--surface-sunken));
-    border: 1px solid var(--border); border-radius: var(--radius-l); padding: 18px 24px;
-    box-shadow: var(--shadow-soft); position: relative; overflow: hidden;
-  }
-  .nameplate::before{
-    content:""; position:absolute; inset:0;
-    background: repeating-linear-gradient(115deg, rgba(147,100,31,0.05) 0 2px, transparent 2px 26px);
-    pointer-events:none;
-  }
-  .brandmark{ display:flex; align-items:center; gap:14px; position:relative; }
-  .brand-badge{
-    width:46px; height:46px; border-radius:12px;
-    background: conic-gradient(from 220deg, var(--frost), var(--brass), var(--frost));
-    display:flex; align-items:center; justify-content:center;
-    box-shadow: inset 0 0 0 3px var(--surface-raised), var(--shadow-soft); flex: none;
-  }
-  .brand-badge svg{ width:100%; height:100%; display:block; }
-  .brand-badge{ background:none; box-shadow: var(--shadow-soft); overflow:hidden; } /* 图标「温控环」自带底色 */
-
-  .brand-text .name{ font-size: 22px; font-weight:600; letter-spacing:0.5px; line-height:1.1; }
-  .brand-text .sub{ font-size:12.5px; color: var(--ink-muted); letter-spacing:0.4px; margin-top:3px; }
-  .nameplate-right{ display:flex; align-items:center; gap:10px; position:relative; flex-wrap:wrap; }
-  .status-chip{ display:flex; align-items:center; gap:7px; background: var(--surface-raised); border:1px solid var(--border); padding: 7px 12px; border-radius: 999px; font-size:12.5px; color:var(--ink-muted); box-shadow: var(--shadow-soft); }
-  .dot{ width:7px; height:7px; border-radius:50%; background:var(--good); flex:none; }
-  .dot.pulse{ animation: pulse 2.2s ease-in-out infinite; }
-  @keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:0.35; } }
-  .theme-toggle{ display:flex; align-items:center; gap:6px; background: var(--surface-raised); border:1px solid var(--border); border-radius:999px; padding:5px; box-shadow: var(--shadow-soft); }
-  .theme-toggle button{ border:none; background:transparent; color:var(--ink-muted); width:30px; height:30px; border-radius:999px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px; }
-  .theme-toggle button.active{ background: var(--brass-soft); color: var(--brass-ink); }
-
-  .arch-nav{ margin: 18px 0 26px; display:flex; align-items:stretch; gap:10px; flex-wrap: wrap; background: var(--surface-inset); border:1px solid var(--border); border-radius: var(--radius-l); padding:10px; box-shadow: inset 0 1px 4px rgba(0,0,0,0.08); }
-  .arch-node{ flex:1 1 190px; min-width:170px; border:1px solid transparent; border-radius: var(--radius-m); padding:12px 14px; display:flex; align-items:center; gap:11px; text-decoration:none; color: var(--ink-muted); }
-  .arch-node .idx{ font-family: var(--font-mono); font-size:11px; color: var(--ink-faint); width:24px; height:24px; border-radius:50%; border:1px solid var(--border-strong); display:flex; align-items:center; justify-content:center; flex:none; }
-  .arch-node .txt{ display:flex; flex-direction:column; gap:2px; }
-  .arch-node .t1{ font-weight:600; font-size:13.5px; color:var(--ink); }
-  .arch-node .t2{ font-size:11px; color:var(--ink-faint); }
-  .arch-node.current{ background: var(--surface-raised); box-shadow: var(--shadow-raised); }
-  .arch-node.current .idx{ background: var(--brass); border-color: var(--brass); color: var(--surface-raised); }
-  .arch-node.link{ cursor:pointer; }
-  .arch-node.link:hover{ background: var(--surface-raised); }
-  .arch-node.link:hover .t1{ color: var(--frost); }
-  .arch-flow{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding: 4px 4px; flex: 0 0 auto; color: var(--ink-faint); min-width:64px; }
-  .arch-flow .arrow{ font-size:15px; }
-  .arch-flow small{ font-size:9.5px; text-align:center; line-height:1.25; }
-
-  .toast{ position: fixed; left:50%; bottom: 22px; transform: translateX(-50%) translateY(calc(100% + 40px)); visibility:hidden; background: var(--ink); color: var(--surface); padding:11px 18px; border-radius:999px; font-size:13px; box-shadow: var(--shadow-raised); transition: transform 0.25s ease; z-index:80; max-width: 90vw; text-align:center; }
-  .toast.show{ transform: translateX(-50%) translateY(0); visibility:visible; }
-
-  .phone-stage{ display:flex; justify-content:center; padding: 10px 0 30px; }
-  .phone{ width: 100%; max-width: 390px; background: var(--surface-raised); border-radius: 42px; border:1px solid var(--border); box-shadow: var(--shadow-raised); padding: 14px 14px 14px; position:relative; }
-  .phone-notch{ width:110px; height:22px; background: var(--surface-inset); border-radius:0 0 16px 16px; margin: 0 auto 6px; }
-  .phone-status{ display:flex; justify-content:space-between; font-size:11px; color:var(--ink-faint); padding:0 8px 8px; font-family: var(--font-mono); }
-  /* 固定为真实手机屏幕比例（约 390×844 去掉状态栏），各页面尺寸一致，内容在屏幕内滚动 */
-  .phone-screen{ background: var(--surface-sunken); border-radius: 26px; height: min(720px, calc(100svh - 150px)); min-height: 520px; display:flex; flex-direction:column; overflow:hidden; }
-  .screen-body{ flex:1; min-height:0; padding: 14px 14px 10px; overflow-y:auto; overscroll-behavior: contain; scrollbar-width: thin; }
-
-
-  .weather-card{ background: var(--surface-raised); border:1px solid var(--border); border-radius: var(--radius-m); padding:12px 14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:11.5px; }
-  .weather-card .wloc{ color:var(--ink-faint); display:flex; align-items:center; gap:4px; margin-bottom:3px; }
-  .weather-card .wvals{ display:flex; gap:10px; align-items:baseline; }
-  .weather-card .wvals b{ font-family:var(--font-display); font-size:16px; font-weight:600; }
   .tag{ font-size:10px; padding:2px 6px; border-radius:999px; font-weight:500; }
   .tag.good{ background:var(--good-soft); color:var(--good); }
   .tag.warn{ background:var(--warn-soft); color:var(--warn); }
 
-  .home-hero{ background: radial-gradient(120% 140% at 20% 0%, var(--brass-soft), transparent 60%), var(--surface-raised); border-radius: var(--radius-l); padding: 18px; border:1px solid var(--border); margin-bottom:14px; }
-  .home-hero .roomnow{ font-size:14px; font-weight:600; }
-  .gauge-wrap{ display:flex; align-items:center; gap:16px; margin-top:12px; }
-  .gauge-num{ font-family: var(--font-display); font-size:46px; font-weight:600; line-height:1; }
-  .gauge-num small{ font-size:16px; font-weight:400; color: var(--ink-faint); }
-  .gauge-controls{ display:flex; flex-direction:column; gap:8px; }
-  .roundbtn{ width:34px; height:34px; border-radius:50%; border:1px solid var(--border-strong); background: var(--surface-raised); font-size:16px; cursor:pointer; color: var(--ink); display:flex; align-items:center; justify-content:center; }
-  .roundbtn:hover{ border-color: var(--brass); }
-  .mode-row{ display:flex; gap:7px; margin-top:14px; flex-wrap:wrap; }
-  .mode-chip{ flex:1 1 auto; border:1px solid var(--border); background: var(--surface-sunken); color: var(--ink-muted); padding:8px 6px; border-radius: var(--radius-s); font-size:12px; text-align:center; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; }
-  .mode-chip[aria-pressed="true"]{ background: var(--frost); border-color: var(--frost); color: var(--surface-raised); }
-  .mode-chip .mi{ font-size:15px; }
-
+  .home-hero{ position:relative; isolation:isolate; border-radius:var(--radius-l); padding:18px; color:#fff; margin:0 0 12px; background:#163d36; --accent:#ffab6d; }
+  .home-hero[data-mode="cool"]{ --accent:#9ce1ff; }
+  .home-hero[data-mode="dry"],.home-hero[data-mode="fan"]{ --accent:#a9ecd7; }
+  .home-hero::before{ content:''; position:absolute; z-index:-1; inset:0; background:radial-gradient(ellipse at 90% 10%,#427a68,transparent 80%),linear-gradient(115deg,#17362f,#102822); border-radius:inherit; }
+  .home-hero .roomnow,.roomnow b,.roomnow span{ display:flex; align-items:center; }
+  .home-hero .roomnow{ gap:10px; font-size:12px; color:#fffd; }
+  .roomnow b{ margin-right:auto; font-size:15px; color:white; gap:7px; }
+  .roomnow span{ gap:4px; }
+  .gauge-wrap{ display:flex; align-items:center; justify-content:space-evenly; gap:7px; margin:6px 0; }
+  .dial{ width:min(63%,198px); position:relative; text-align:center; line-height:1; }
+  .dial svg{ width:100%; height:auto; }
+  .dial-copy{ position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:7px; padding-top:10%; font-size:11.5px; color:#fffd; }
+  .dial-copy .state{ font-size:12px; color:var(--accent); }
+  .gauge-num{ font-size:clamp(38px,11.5vw,48px); font-weight:500; line-height:1; letter-spacing:-.05em; color:#fff; }
+  .gauge-num small{ font-size:16px; font-weight:400; margin-left:3px; vertical-align:top; position:relative; top:6px; }
+  .roundbtn{ flex-shrink:0; width:42px; height:42px; border-radius:50%; border:1px solid var(--border-strong); background:var(--surface-raised); font-size:20px; cursor:pointer; color:var(--ink); display:grid; place-items:center; }
+  .gauge-wrap .roundbtn{ background:#ffffff18; border-color:#ffffff45; color:#fff; }
+  .gauge-wrap .roundbtn:hover{ background:#ffffff33; }
+  .mode-row{ display:flex; padding:4px; background:#11171559; border-radius:14px; gap:1px; }
+  .mode-chip{ flex:1; border:none; background:none; color:#fffe; padding:10px 0; border-radius:11px; font-size:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; }
+  .mode-chip[aria-pressed="true"]{ background:var(--accent); color:#1a231e; font-weight:600; }
+  .mode-chip .mi{ display:flex; }
   .section-label{ font-size:12px; font-weight:600; color: var(--ink-muted); margin: 16px 4px 8px; display:flex; justify-content:space-between; align-items:center; }
-  .scene-grid{ display:grid; grid-template-columns: repeat(3,1fr); gap:9px; }
-  .scene-btn{ background: var(--surface-raised); border:1px solid var(--border); border-radius: var(--radius-m); padding:12px 6px; text-align:center; cursor:pointer; font-size:11.5px; color: var(--ink-muted); }
-  .scene-btn .si{ font-size:19px; display:block; margin-bottom:5px; }
-  .scene-btn[aria-pressed="true"]{ background: var(--brass-soft); border-color: var(--brass); color: var(--brass-ink); }
-
+  .scene-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+  .scene-btn{ background:var(--surface-raised); border:1px solid transparent; border-radius:14px; padding:15px 4px; text-align:center; cursor:pointer; font-size:13px; font-weight:500; color:var(--ink); line-height:1.35; overflow-wrap:anywhere; box-shadow:var(--shadow-soft); display:flex; align-items:center; justify-content:center; gap:8px; }
+  .scene-btn .si,.scene-list-item .si{ display:grid; place-items:center; color:var(--brass-ink); }
+  .scene-btn:hover{ border-color:var(--border-strong); }
+  .scene-btn[data-scene="home"] .si,.scene-btn[data-scene="cook"] .si{ color:var(--warn); }
+  .scene-btn[aria-pressed="true"]{ background:var(--brass); color:var(--surface-raised); }
+  .scene-btn[aria-pressed="true"] .si{ color:inherit; }
   .room-list{ display:flex; flex-direction:column; gap:8px; }
   .room-card{ background: var(--surface-raised); border:1px solid var(--border); border-radius: var(--radius-m); padding: 10px 12px; display:flex; align-items:center; gap:12px; cursor:pointer; }
   .room-card .ri{ font-size:18px; width:30px; text-align:center; flex:none; }
@@ -203,11 +161,11 @@
   .energy-mini .bar{ flex:1; background: linear-gradient(180deg, var(--brass), var(--brass-soft)); border-radius: 3px 3px 0 0; min-height:4px; }
 
   /* bottom nav */
-  .bottom-nav{ display:flex; border-top:1px solid var(--border); background: var(--surface-raised); }
-  .nav-btn{ flex:1; border:none; background:transparent; color:var(--ink-faint); padding:9px 4px 10px; font-size:10px; display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; }
-  .nav-btn .ni{ font-size:17px; }
-  .nav-btn[aria-selected="true"]{ color: var(--brass-ink); }
-
+  .bottom-nav{ display:flex; flex:none; border-top:1px solid var(--border); padding:4px 3% calc(5px + env(safe-area-inset-bottom)); background:var(--surface-raised); }
+  .nav-btn{ flex:1; border:none; background:transparent; color:var(--ink-faint); padding:8px 0; font-size:11px; display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; }
+  .nav-btn .ni{ display:flex; }
+  .nav-btn[aria-selected="true"]{ color:var(--brass-ink); font-weight:600; }
+  .nav-btn[aria-selected="true"] svg{ fill:var(--brass-soft); stroke-width:2; }
   /* room detail */
   .rd-head{ display:flex; align-items:center; gap:10px; margin-bottom:12px; }
   .backbtn{ border:1px solid var(--border-strong); background:var(--surface-raised); width:30px; height:30px; border-radius:50%; cursor:pointer; font-size:14px; color:var(--ink); display:flex; align-items:center; justify-content:center; flex:none; }
@@ -246,35 +204,37 @@
   /* ---------- 登录 · 家庭切换 · 家庭信息 · 增删家庭申请 ---------- */
   .lg-wrap .np-field{ border-bottom:none; padding:2px 0; }
   .phone-screen.logged-out .bottom-nav, .phone-screen.logged-out .help-fab{ display:none; }
-  .lg-wrap{ display:flex; flex-direction:column; gap:10px; padding:18px 6px 10px; }
-  .lg-brand{ display:flex; flex-direction:column; align-items:center; gap:6px; margin:12px 0 10px; text-align:center; }
-  .lg-logo{ width:56px; height:56px; border-radius:16px; display:flex; align-items:center; justify-content:center; background: linear-gradient(135deg, var(--frost), var(--brass)); box-shadow: var(--shadow-raised); }
-  .lg-logo svg{ width:100%; height:100%; display:block; } .lg-logo{ background:none; overflow:hidden; }
-  .lg-title{ font-family: var(--font-display); font-size:22px; font-weight:600; letter-spacing:1px; }
-  .lg-sub{ font-size:12px; color: var(--ink-muted); }
-  .lg-code{ display:flex; gap:8px; }
-  .lg-code input{ flex:1; min-width:0; }
-  /* 只读的演示验证码：视觉上明确「这不是你能输的」，而不是伪装成一个真输入框 */
-  .lg-code input[readonly]{ background: var(--surface-sunken); color: var(--ink-faint); cursor:default; }
-  .lg-fixed{ font-size:10.5px; font-weight:400; color: var(--brass-ink); opacity:.85; margin-left:4px; }
-  .lg-code button{ flex:none; border:1px solid var(--brass); background:transparent; color: var(--brass-ink); border-radius: var(--radius-s); padding:0 12px; font-size:12px; font-family:inherit; cursor:pointer; white-space:nowrap; }
-  .lg-code button:disabled{ border-color: var(--border-strong); color: var(--ink-faint); cursor:default; }
-  .lg-agree{ display:flex; align-items:flex-start; gap:7px; font-size:11px; color: var(--ink-muted); line-height:1.5; cursor:pointer; }
-  .lg-agree input{ margin:2px 0 0; accent-color: var(--brass); }
-  .lg-agree a{ color: var(--frost); text-decoration:none; }
-  .lg-btn{ width:100%; padding:12px; font-size:14px; }
-  .lg-or{ display:flex; align-items:center; gap:10px; font-size:10.5px; color: var(--ink-faint); margin-top:8px; }
-  .lg-or::before, .lg-or::after{ content:""; flex:1; height:1px; background: var(--border); }
-  .lg-wechat{ width:100%; display:flex; align-items:center; justify-content:center; gap:8px; border:1px solid #2aae67; background: transparent; color:#2aae67; border-radius:999px; padding:10px; font-size:13px; font-weight:600; font-family:inherit; cursor:pointer; }
-  .lg-wechat svg{ width:18px; height:18px; }
-  .lg-demo{ width:100%; display:flex; flex-direction:column; align-items:center; gap:2px; background: var(--surface-raised); border:1px solid var(--border-strong); border-radius:999px; color: var(--ink); font-size:13px; font-weight:600; font-family:inherit; padding:9px 10px; cursor:pointer; }
-  .lg-demo:hover{ border-color: var(--brass); }
-  .hm-bar{ width:100%; display:flex; align-items:center; gap:10px; background: var(--surface-raised); border:1px solid var(--border); border-radius: var(--radius-m); padding:9px 12px; margin-bottom:10px; font-family:inherit; color: var(--ink); cursor:pointer; text-align:left; }
-  .hm-bar .hm-ic{ font-size:18px; flex:none; }
-  .hm-bar .hm-t{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
-  .hm-bar .hm-t b{ font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .hm-bar .hm-t small{ font-size:10.5px; color: var(--ink-faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .hm-bar .hm-count{ flex:none; font-size:11px; color: var(--brass-soft-ink); background: var(--brass-soft); border-radius:999px; padding:3px 9px; font-weight:600; }
+  .logged-out .screen-body{ display:flex; flex-direction:column; background:var(--surface-raised); }
+  .phone:has(.logged-out){ background:var(--surface-raised); }
+  .lg-wrap{ display:flex; flex-direction:column; margin:auto; width:min(100%,400px); padding-block:15px; gap:13px; }
+  .lg-brand{ display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding-bottom:10px; }
+  .lg-logo svg{ width:45px; height:45px; }
+  .lg-title{ font-size:29px; font-weight:600; letter-spacing:-.03em; }
+  .lg-sub{ font-size:14px; color:var(--ink-muted); }
+  .lg-wrap .np-field{ gap:8px; }
+  .lg-wrap .np-field label{ font-size:13px; }
+  .lg-wrap .np-field input:is([type="text"],[type="tel"]){ min-width:0; font-size:16px; border-radius:12px; padding:13px 15px; line-height:20px; border-width:1px; background:var(--surface); }
+  .lg-code{ position:relative; }
+  .lg-code input[readonly]{ color:var(--ink-muted); letter-spacing:.2em; cursor:default; }
+  .lg-code button{ position:absolute; color:var(--ink-muted); top:0; bottom:0; right:10px; border:0; background:none; font-size:12px; }
+  .lg-agree{ display:flex; align-items:flex-start; gap:8px; font-size:12px; color:var(--ink-muted); line-height:1.6; cursor:pointer; }
+  .lg-agree input{ width:16px; height:16px; margin:1px 0 0; accent-color:var(--brass); flex:none; }
+  .lg-agree a{ text-decoration:none; color:var(--brass-ink); }
+  .lg-wrap .lg-btn,.lg-wechat,.lg-demo{ width:100%; display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; border-radius:14px; font-weight:600; cursor:pointer; padding:9px 8px; font-size:14px; }
+  .lg-demo{ border:none; background:var(--brass); color:var(--surface-raised); }
+  .lg-demo:hover{ filter:brightness(1.1); }
+  .lg-demo svg{ margin-left:5px; }
+  .lg-wrap .lg-btn{ background:transparent; border:1px solid var(--border-strong); color:var(--ink); }
+  .lg-or{ display:flex; align-items:center; gap:12px; font-size:11.5px; color:var(--ink-faint); }
+  .lg-or::before,.lg-or::after{ content:''; flex:1; height:1px; background:var(--border); }
+  .lg-wechat{ border:0; background:transparent; color:var(--ink-muted); font-weight:500; min-height:34px; }
+  .lg-wechat svg{ width:19px; height:19px; color:#20ab68; }
+  .hm-bar{ display:flex; align-items:center; justify-content:space-between; gap:15px; width:100%; border:none; background:none; color:var(--ink); text-align:left; padding:0 1px; margin:0 0 12px; cursor:pointer; }
+  .hm-bar .hm-t{ display:flex; flex-direction:column; gap:4px; min-width:0; flex:1; }
+  .hm-bar .hm-t b{ font-size:23px; letter-spacing:-.03em; font-weight:600; }
+  .hm-bar .hm-t b,.hm-bar .hm-t small{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .hm-bar .hm-t small{ font-size:12px; color:var(--ink-faint); }
+  .hm-bar .hm-count{ color:var(--ink-muted); font-size:12px; display:flex; align-items:center; gap:4px; }
   .hm-list{ display:flex; flex-direction:column; gap:8px; }
   .hm-item{ display:flex; align-items:center; gap:10px; background: var(--surface-raised); border:1px solid var(--border); border-radius: var(--radius-m); padding:11px 12px; }
   .hm-item.current{ border-color: var(--brass); background: color-mix(in srgb, var(--brass-soft) 45%, var(--surface-raised)); }
@@ -484,7 +444,8 @@
   .sh-camgrid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .sh-cam{ background: var(--surface-raised); border:1px solid var(--border); border-radius: var(--radius-m); overflow:hidden; }
   .sh-camview{ position:relative; aspect-ratio: 16/10; background: radial-gradient(ellipse at 30% 70%, #3b4a44, #1a2420 70%); color:#e8efe9; }
-  .sh-camview::before{ content:""; position:absolute; left:12%; right:12%; bottom:18%; height:28%; border-radius:4px 4px 0 0; background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03)); }
+  .sh-cam:not(.off) .sh-camview::before{ content:""; position:absolute; width:25%; height:37%; left:37.5%; top:31.5%; border:1px solid #ffffff36; border-radius:9px; }
+  .sh-cam:nth-child(2):not(.off) .sh-camview{ background:linear-gradient(#1119,transparent,#111a),url('images/room-living.webp') 66% center/cover; }
   .sh-cam.off .sh-camview{ background:#1c1f1e; }
   .sh-cam.off .sh-camview::before{ display:none; }
   .sh-camview .rec{ position:absolute; top:6px; left:7px; font-size:9px; color:#ff6a5a; font-weight:700; }
@@ -510,57 +471,141 @@
   .sh-evt.crit .eb{ color: var(--critical); }
   .sh-evt.warn .eb b{ color: var(--warn); }
   .sh-note{ font-size:10.5px; color: var(--ink-faint); margin:10px 4px 4px; line-height:1.5; }
+  .section-label,.rd-title{ font-weight:600; color:var(--ink); font-size:16px; }
+  .fold{ margin-top:12px; }
+  .fold-head{ border:0; background:none; border-radius:0; padding:10px 1px; font-size:15px; }
+  .fold-head .fold-meta{ font-family:var(--font-body); font-size:12px; }
+  .fold-body{ padding:2px 0 10px; }
+  .fold+.fold{ margin-top:3px; border-top:1px solid var(--border); }
+  .fold+.fold .fold-head{ padding-block:15px; }
+  .rp-card{ border:0; box-shadow:var(--shadow-soft); gap:13px; padding:14px 16px; }
+  .rp-score{ border:0; background:var(--surface-sunken); }
+  .rp-score.crit{ background:var(--critical-soft); color:var(--critical); }
+  .rp-t b,.room-card .rn,.scene-list-item .sn,.settings-row,.dl-info b{ font-size:14px; }
+  .rp-t span,.room-card .rv,.scene-list-item .ssub,.np-hint,.settings-row .rl{ font-size:12px; }
+  .room-card,.scene-list-item,.settings-row,.np-card,.sh-card,.rd-card,.rd-stat,.dl-card{ border-color:transparent; box-shadow:var(--shadow-soft); }
+  .room-card .ri,.sh-ic{ color:var(--brass-ink); }
+  .switch[aria-checked=true]{ background:var(--brass); border-color:var(--brass); }
+  .scene-list-item .si{ width:37px; height:37px; flex:none; border-radius:12px; background:var(--brass-soft); }
+  .scene-list-item .sn{ overflow-wrap:anywhere; min-width:0; }
+  .profile-card{ background:linear-gradient(100deg,#11221ee6,#111d1a73),url('images/room-master.webp') 65% center/cover; color:#fff; padding:24px 18px; }
+  .profile-card .profile-sub{ color:#fffc; }
+  .profile-card .profile-avatar{ background:#ffffff26; display:grid; place-items:center; }
+  .rd-head{ margin-bottom:20px; }
+  .rd-head .backbtn{ border:none; font-size:23px; width:36px; height:36px; }
+  .chev,.fold-chev{ font-size:20px; }
+  .page-title{ font-size:23px; margin:0 0 16px; font-weight:600; letter-spacing:-.03em; }
+  .rd-stats{ gap:0; background:linear-gradient(110deg,#18221eeb,#26312bad),url('images/room-living.webp') center 70%/cover; border-radius:20px; padding:20px 0; }
+  .rd-stats[data-room="master"]{ background-image:linear-gradient(105deg,#110f0daf,#191b19ad),url('images/room-master.webp'); }
+  .rd-stats[data-room="study"]{ background-image:linear-gradient(105deg,#110f0daf,#191b19ad),url('images/room-study.webp'); }
+  .rd-stat{ border:none; border-radius:0; box-shadow:none; color:white; background:none; }
+  .rd-stat+.rd-stat{ border-left:1px solid #fff3; }
+  .rd-stat .l{ font-size:12px; color:#fffd; }
+  .rd-stat .v{ font-size:31px; font-weight:500; }
+  .rd-card{ padding:20px; }
+  .rd-card .rd-select{ margin:0; padding:11px 13px; }
+  .rd-card .rd-target{ margin:20px auto; }
+  .rd-card .rd-power{ margin-top:23px; min-height:44px; border:none; }
+  .rd-card .rd-power[data-on=true]{ background:var(--brass); color:var(--surface-raised); }
+  .metric-tab,.svc-tab{ min-height:35px; }
+  .metric-tabs{ display:grid; grid-template-columns:repeat(2,1fr) 1.7fr repeat(2,1fr); gap:5px; }
+  .metric-tabs .metric-tab{ padding:8px 3px; font-size:12px; }
+  .hist-card,.tip-card{ padding:16px; border:0; box-shadow:var(--shadow-soft); }
+  .tip-card .t1,.sh-rn,.rp-rt b,.ac-opt b{ font-size:13px; }
+  .tip-card .t2{ color:var(--ink-muted); line-height:1.8; }
+  .tip-card .t1 span+span{ color:var(--ink-faint); font-size:11px; font-weight:400; }
+  .hist-selects select{ padding:10px; font-size:13px; }
+  .hist-stats{ display:flex; justify-content:space-between; gap:6px; margin:0 0 16px; padding-bottom:15px; border-bottom:1px solid var(--border); }
+  .hist-stats span{ font-size:11px; color:var(--ink-muted); }
+  .hist-stats b{ display:block; font-size:clamp(18px,5.5vw,24px); font-weight:500; color:var(--ink); }
+  .sh-mini{ min-height:31px; font-size:11.5px; }
+  .sh-card .sh-row{ padding:12px 0; }
+  .dl-actions .btn,.sh-actions .sh-btn{ min-height:38px; }
+  .rp-rt span,.ac-opt span span,.dl-info span{ font-size:12px; }
+  .ac-opt,.rp-row{ padding-block:14px; }
+  .sh-evt{ grid-template-columns:38px 1fr auto; }
+  .lg-wrap .np-field.invalid input{ border-color:var(--critical); }
+  .screen-body:has(.svc-tabs){ padding-bottom:80px; }
+  @media(max-width:970px){ .interior-links{ flex-direction:column; align-items:flex-end; gap:8px; } }
+  @media(max-width:845px){
+    .shell{ display:block; --gutter:clamp(15px,4.7vw,32px); }
+    .interior{ display:none; }
+    .phone-stage{ height:100%; max-width:610px; margin:auto; }
+    .phone-status{ padding:calc(12px + env(safe-area-inset-top)) 0 12px; }
+    .theme-toggle button{ width:30px; height:27px; }
+    .logged-out .screen-body{ padding:0; display:block; }
+    .lg-wrap{ width:100%; padding:0 var(--gutter) 22px; gap:12px; }
+    .lg-brand{ margin:0 calc(-1 * var(--gutter)) 9px; padding:22px var(--gutter); color:#fff; min-height:clamp(172px,27svh,248px); justify-content:end; background:linear-gradient(5deg,#0a0908de,transparent 72%),url('images/room-living.webp') 73% 51%/cover; }
+    .lg-title{ font-size:26px; }
+    .lg-sub{ color:#fffd; }
+    .lg-logo svg{ width:38px; height:38px; }
+    .phone:has(.logged-out) .phone-status{ border:none; }
+    .home-hero::before{ background:linear-gradient(105deg,#13120cd4,#151d19a3),url('images/room-living.webp') 72% 67%/cover; }
+    .screen-body{ scrollbar-width:none; }
+    .mode-chip{ min-height:40px; }
+  }
+  @media(max-width:375px){
+    .home-hero{ padding:14px; }
+    .home-hero .roomnow{ gap:6px; }
+    .gauge-num{ font-size:35px; }
+    .dial-copy{ gap:4px; }
+    .gauge-wrap .roundbtn{ width:37px; height:37px; }
+    .mode-chip{ gap:4px; }
+    .scene-btn{ gap:6px; }
+    .back-home span{ display:none; }
+    .weather-card{ font-size:11px; gap:5px; }
+    .lg-agree{ font-size:11px; }
+  }
 </style>
 
+<body>
 <div class="shell">
-
-  <div class="nameplate">
-    <div class="brandmark">
-      <div class="brand-badge">
-        <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="15" fill="#173f37"/><path d="M17.9 46.1A20 20 0 1 1 46.1 46.1" fill="none" stroke="#2c6457" stroke-width="4" stroke-linecap="round"/><path d="M17.9 46.1A20 20 0 1 1 49.3 22" fill="none" stroke="#f4b860" stroke-width="4" stroke-linecap="round"/><circle cx="49.3" cy="22" r="3.4" fill="#fff0cf"/><path d="M32 21.5 42 29.5v11a2 2 0 0 1-2 2H24a2 2 0 0 1-2-2v-11Z" fill="#f3e3b5"/><circle cx="32" cy="35" r="3.4" fill="#e39b3c"/></svg>
-      </div>
-      <div class="brand-text">
-        <div class="name">暖枢管家 <span class="mono" style="font-size:13px;color:var(--ink-faint);font-weight:400;">NUANSHU APP</span></div>
-        <div class="sub">业主端小程序 · C 端家庭控制</div>
-      </div>
+  <aside class="interior" aria-label="暖枢住宅">
+    <div class="interior-head">
+      <a href="showcase.html" class="brandmark"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="15" fill="#173f37"/><path d="M17.9 46.1A20 20 0 1 1 46.1 46.1" fill="none" stroke="#2c6457" stroke-width="4" stroke-linecap="round"/><path d="M17.9 46.1A20 20 0 1 1 49.3 22" fill="none" stroke="#f4b860" stroke-width="4" stroke-linecap="round"/><circle cx="49.3" cy="22" r="3.4" fill="#fff0cf"/><path d="M32 21.5 42 29.5v11a2 2 0 0 1-2 2H24a2 2 0 0 1-2-2v-11Z" fill="#f3e3b5"/><circle cx="32" cy="35" r="3.4" fill="#e39b3c"/></svg><b>暖枢</b><span>NUANSHU</span></a>
+      <nav class="interior-links">
+        <a href="panel.html" target="_blank" rel="noopener">中控面板<i data-ns-icon="arrow-up-right" data-size="16"></i></a>
+        <a href="console.html" target="_blank" rel="noopener">服务商中控台<i data-ns-icon="arrow-up-right" data-size="16"></i></a>
+      </nav>
     </div>
-    <div class="nameplate-right">
-      <div class="status-chip"><span class="dot pulse"></span> Wi-Fi 已连接</div>
-      <div class="theme-toggle" role="group" aria-label="主题切换">
-        <button type="button" data-theme-btn="light" aria-label="浅色主题">☀</button>
-        <button type="button" data-theme-btn="dark" aria-label="深色主题">☾</button>
-        <button type="button" data-theme-btn="system" aria-label="跟随系统" class="active">◐</button>
+    <div class="interior-copy">
+      <div class="ambient">
+        <span id="clockTxt"></span>
+        <span><i data-ns-icon="wifi" data-size="17"></i> 已连接</span>
       </div>
+      <h1 id="welcomeTitle">欢迎回家。</h1>
+      <p id="welcomeSub">在暖枢管家，调节室温、管理设备、预约上门服务。</p>
+      <div class="interior-details" id="roomLinks"></div>
     </div>
-  </div>
-
-
+  </aside>
   <div class="phone-stage">
-    <div class="phone">
-      <div class="phone-notch"></div>
-      <div class="phone-status"><span id="clockTxt">09:41</span><span>暖枢管家 · Wi-Fi 已连接</span></div>
-      <div class="phone-screen" style="position:relative;">
-
+    <main class="phone">
+      <header class="phone-status">
+        <a class="back-home" href="showcase.html" aria-label="返回暖枢首页"><i data-ns-icon="arrow-left" data-size="18"></i>暖枢管家 <span>NUANSHU</span></a>
+        <div class="theme-toggle" role="group" aria-label="主题切换">
+          <button type="button" data-theme-btn="light" aria-label="浅色主题"><i data-ns-icon="sun" data-size="16"></i></button>
+          <button type="button" data-theme-btn="dark" aria-label="深色主题"><i data-ns-icon="moon" data-size="16"></i></button>
+          <button type="button" data-theme-btn="system" aria-label="跟随系统" class="active"><i data-ns-icon="monitor" data-size="16"></i></button>
+        </div>
+      </header>
+      <div class="phone-screen">
         <div class="screen-body" id="screenBody"></div>
 
-        <button class="help-fab" id="helpFab">🆘 一键求助</button>
+        <button class="help-fab" id="helpFab"><i data-ns-icon="headset" data-size="17"></i> 一键求助</button>
 
         <nav class="bottom-nav" role="tablist" aria-label="底部导航">
-          <button class="nav-btn" role="tab" data-tab="home" aria-selected="true"><span class="ni">🏠</span>首页</button>
-          <button class="nav-btn" role="tab" data-tab="scenes" aria-selected="false"><span class="ni">▦</span>场景</button>
-          <button class="nav-btn" role="tab" data-tab="history" aria-selected="false"><span class="ni">📈</span>历史数据</button>
-          <button class="nav-btn" role="tab" data-tab="service" aria-selected="false"><span class="ni">♡</span>服务</button>
-          <button class="nav-btn" role="tab" data-tab="me" aria-selected="false"><span class="ni">☺</span>我的</button>
+          <button class="nav-btn" role="tab" data-tab="home" aria-selected="true"><span class="ni"><i data-ns-icon="house" data-size="21"></i></span>首页</button>
+          <button class="nav-btn" role="tab" data-tab="scenes" aria-selected="false"><span class="ni"><i data-ns-icon="layout-grid" data-size="21"></i></span>场景</button>
+          <button class="nav-btn" role="tab" data-tab="history" aria-selected="false"><span class="ni"><i data-ns-icon="chart-no-axes-combined" data-size="21"></i></span>历史数据</button>
+          <button class="nav-btn" role="tab" data-tab="service" aria-selected="false"><span class="ni"><i data-ns-icon="headset" data-size="21"></i></span>服务</button>
+          <button class="nav-btn" role="tab" data-tab="me" aria-selected="false"><span class="ni"><i data-ns-icon="user-round" data-size="21"></i></span>我的</button>
         </nav>
       </div>
-    </div>
+    </main>
   </div>
-
-  <div class="footer-note">暖枢管家 NUANSHU APP — 三端中的业主小程序端，与「服务商中控台」「硬件中控面板」在同一浏览器内本地联动（浏览器本地存储共享，无服务端）</div>
 </div>
-
-<div class="toast" id="toast"></div>
-
+<div class="toast" role="status" id="toast"></div>
+<script src="ns-icons.js"></script>
 <script src="ns-rooms.js"></script>
 <script src="ns-operations.js"></script>
 <script src="ns-bookings.js"></script>
@@ -570,6 +615,10 @@
 
   /* ---------- theme ---------- */
   var root = document.documentElement;
+  var darkPreference = window.matchMedia('(prefers-color-scheme: dark)');
+  function syncTheme(){ root.classList.toggle('system-dark', darkPreference.matches); }
+  syncTheme();
+  darkPreference.addEventListener('change',syncTheme);
   var themeBtns = document.querySelectorAll('[data-theme-btn]');
   function setTheme(mode){
     if(mode === 'system'){ root.removeAttribute('data-theme'); }
@@ -621,6 +670,10 @@
   ];
 
   var scenes = NSRooms.scenes.slice();
+  var modeIcons = {cool:'snowflake', heat:'sun-medium', fan:'wind', dry:'droplets'};
+  var sceneIcons = {home:'house', away:'door-open', sleep:'moon-star', eco:'leaf', movie:'clapperboard', cook:'cooking-pot'};
+  var roomIcons = {living:'sofa', master:'bed-double', kids:'baby', study:'book-open'};
+  function sceneIcon(key){ return NSIcon(sceneIcons[key] || 'sliders-horizontal', 20); }
 
   var messages = [
     { who:'服务商', text:'亲爱的客户，我们的工作人员王师傅已经完成地暖检修服务，请您对他的服务进行评价。', time:'昨天 15:05' },
@@ -878,14 +931,14 @@
   function shAlarmBanner(){
     var al = shAlarms();
     if(!al.length) return '';
-    return '<button class="sh-alarm" id="shAlarmBanner" type="button"><span class="sa-i">⚠</span><span><b>'+al.map(function(a){ return a.name; }).join('、')+'</b> 正在报警<br><span class="sa-s">'+shAlarmStatusText()+'</span></span><span class="chev">›</span></button>';
+    return '<button class="sh-alarm" id="shAlarmBanner" type="button"><span class="sa-i">'+NSIcon('triangle-alert',18)+'</span><span><b>'+al.map(function(a){ return a.name; }).join('、')+'</b> 正在报警<br><span class="sa-s">'+shAlarmStatusText()+'</span></span><span class="chev">›</span></button>';
   }
   function shHomeCard(){
     var s = shSummary();
     var meta = (s.alarms ? '<span class="crit">✕ '+s.alarms+' 处报警</span>' : '✓ 安防正常') + ' · ' + (SH.lock.locked ? '已上锁' : '未上锁');
     return foldSection('smart', '安防与家居', meta,
       '<button type="button" class="sh-summary" id="shSummaryCard">'
-      + '<span class="ss-cell"><span class="ss-v">'+(SH.lock.locked ? '🔒 已上锁' : '🔓 未上锁')+'</span><span class="ss-l">'+(SH.lock.doorClosed ? '入户门已关' : '入户门未关')+'</span></span>'
+      + '<span class="ss-cell"><span class="ss-v">'+(SH.lock.locked ? '已上锁' : '未上锁')+'</span><span class="ss-l">'+(SH.lock.doorClosed ? '入户门已关' : '入户门未关')+'</span></span>'
       + '<span class="ss-cell"><span class="ss-v'+(s.alarms ? ' crit' : ' ok')+'">'+(s.alarms ? '✕ '+s.alarms+' 处报警' : '✓ 安防正常')+'</span><span class="ss-l">烟雾 / 燃气探测</span></span>'
       + '<span class="ss-cell"><span class="ss-v">'+s.lightsOn+' / '+SH.lights.length+'</span><span class="ss-l">灯光已开</span></span>'
       + '<span class="ss-cell"><span class="ss-v">'+s.curtainsOpen+' / '+SH.curtains.length+'</span><span class="ss-l">窗帘已开</span></span>'
@@ -906,7 +959,7 @@
     var detectors = SH.smoke.map(function(d){ return { d:d, kind:'smoke', label:'烟雾报警器' }; })
       .concat(SH.gas.map(function(d){ return { d:d, kind:'gas', label:'燃气探测器' }; }));
     var detRows = detectors.map(function(x){
-      return '<div class="sh-row"><span class="sh-ic">'+(x.kind==='smoke' ? '💨' : '🔥')+'</span>'
+      return '<div class="sh-row"><span class="sh-ic">'+NSIcon(x.kind==='smoke' ? 'wind' : 'flame',19)+'</span>'
         + '<span class="sh-rt"><span class="sh-rn">'+x.d.zone+' · '+x.label+'</span><span class="sh-pill '+(x.d.alarm ? 'crit' : 'ok')+'">'+(x.d.alarm ? '✕ 报警中' : '✓ 未报警')+'</span></span>'
         + '<button type="button" class="sh-mini'+(x.d.alarm ? ' solid' : '')+'" data-sh-alarm="'+x.kind+':'+x.d.id+'">'+(x.d.alarm ? '解除报警' : '模拟报警')+'</button></div>';
     }).join('');
@@ -917,14 +970,14 @@
         + '<div class="sh-camfoot"><span>'+c.zone+'摄像头</span>'+shSwitch('data-sh-cam', c.id, c.on, c.zone+'摄像头')+'</div></div>';
     }).join('');
     var curtains = SH.curtains.map(function(c){
-      return '<div class="sh-row sh-curtain"><span class="sh-ic">🪟</span>'
+      return '<div class="sh-row sh-curtain"><span class="sh-ic">'+NSIcon("blinds",19)+'</span>'
         + '<span class="sh-rt"><span class="sh-rn">'+c.zone+'窗帘</span><span class="sh-sub" id="ctSub-'+c.id+'">'+curtainText(c.pct)+'</span></span>'
         + shSwitch('data-sh-ct', c.id, c.open, c.zone+'窗帘')
         + '<div class="sh-slider"><span class="ct-end" aria-hidden="true">关</span><input type="range" min="0" max="100" step="1" value="'+c.pct+'" data-sh-pct="'+c.id+'" aria-label="'+c.zone+'窗帘开合" aria-valuetext="'+curtainText(c.pct)+'" style="--v:'+c.pct+'%"><span class="ct-end" aria-hidden="true">开</span></div>'
         + '</div>';
     }).join('');
     var lights = SH.lights.map(function(l){
-      return '<div class="sh-row sh-lightrow"><span class="sh-ic">'+(l.kind==='灯带' ? '〰' : '◉')+'</span>'
+      return '<div class="sh-row sh-lightrow"><span class="sh-ic">'+NSIcon('lightbulb',19)+'</span>'
         + '<span class="sh-rt"><span class="sh-rn">'+l.zone+l.kind+'</span><span class="sh-sub" id="ltSub-'+l.id+'">'+lightText(l.bright)+'</span></span>'
         + shSwitch('data-sh-lt', l.id, l.on, l.zone+l.kind)
         + '<div class="sh-slider lt"><span class="ct-end" aria-hidden="true">关</span><input type="range" min="0" max="100" step="1" value="'+l.bright+'" data-sh-bright="'+l.id+'" aria-label="'+l.zone+l.kind+'亮度" aria-valuetext="'+lightText(l.bright)+'" style="--v:'+l.bright+'%"><span class="ct-end" aria-hidden="true">亮</span></div>'
@@ -935,7 +988,7 @@
     }).join('');
     return '<div class="rd-head"><button class="backbtn" id="shBack">‹</button><div class="rd-title">安防与家居</div></div>'
       + shAlarmBanner()
-      + '<div class="sh-card sh-lock"><div class="sh-lockmain"><span class="sh-lockic">'+(lk.locked ? '🔒' : '🔓')+'</span>'
+      + '<div class="sh-card sh-lock"><div class="sh-lockmain"><span class="sh-lockic">'+NSIcon(lk.locked ? 'lock-keyhole' : 'lock-keyhole-open',25)+'</span>'
       + '<span><span class="sh-rn">'+lk.name+'</span><span class="sh-sub">'+(lk.locked ? '已上锁' : '未上锁')+' · '+(lk.doorClosed ? '门已关闭' : '门未关闭')+' · 电量 '+lk.battery+'%</span></span></div>'
       + '<div class="sh-actions"><button type="button" class="sh-btn primary" id="shLockBtn">'+(lk.locked ? '远程开锁' : '远程上锁')+'</button>'
       + '<button type="button" class="sh-btn" id="shDoorBtn">'+(lk.doorClosed ? '模拟开门动作' : '模拟关门动作')+'</button></div></div>'
@@ -1112,7 +1165,7 @@
   var provincesList = serviceCities.map(function(c){ return c[0]; }).filter(function(p, i, a){ return a.indexOf(p) === i; });
   function findCity(province, city){ return serviceCities.filter(function(c){ return c[0] === province && c[1] === city; })[0] || null; }
   function cityText(h){ return h.province === h.city ? h.city : h.province + ' ' + h.city; }
-  var deviceIcons = { '空调主机':'❄', '风机盘管':'≋', '地暖主机':'♨', '新风机组':'🌬', '生活热水机':'🚿', '除湿机':'💧', '智能门锁':'🔒', '烟雾报警器':'💨', '燃气探测器':'🔥' };
+  var deviceIcons = { '空调主机':'snowflake', '风机盘管':'wind', '地暖主机':'sun', '新风机组':'wind', '生活热水机':'shower-head', '除湿机':'droplet', '智能门锁':'lock-keyhole', '烟雾报警器':'wind', '燃气探测器':'flame' };
 
   function keepScroll(fn){ var b = document.getElementById('screenBody'), y = b.scrollTop; fn(); b.scrollTop = y; }
   function selectTab(tab){
@@ -1149,15 +1202,15 @@
     var e = lg.errs;
     return '<div class="lg-wrap">'
       + '<div class="lg-brand"><div class="lg-logo"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="15" fill="#173f37"/><path d="M17.9 46.1A20 20 0 1 1 46.1 46.1" fill="none" stroke="#2c6457" stroke-width="4" stroke-linecap="round"/><path d="M17.9 46.1A20 20 0 1 1 49.3 22" fill="none" stroke="#f4b860" stroke-width="4" stroke-linecap="round"/><circle cx="49.3" cy="22" r="3.4" fill="#fff0cf"/><path d="M32 21.5 42 29.5v11a2 2 0 0 1-2 2H24a2 2 0 0 1-2-2v-11Z" fill="#f3e3b5"/><circle cx="32" cy="35" r="3.4" fill="#e39b3c"/></svg></div>'
-      + '<div class="lg-title">暖枢管家</div><div class="lg-sub">登录后查看和控制您名下的家庭</div></div>'
+      + '<div class="lg-title">登录暖枢管家</div><div class="lg-sub">选择演示家庭，或使用已绑定的手机号登录。</div></div>'
+      + '<button type="button" class="lg-demo" id="lgDemo">进入演示项目'+NSIcon('arrow-right',18)+'</button>'
+      + '<div class="lg-or">手机号登录</div>'
       + '<div class="' + fieldCls(e, 'phone') + '"><label for="lgPhone">手机号</label><input type="tel" id="lgPhone" maxlength="11" inputmode="numeric" autocomplete="tel" placeholder="请输入 11 位手机号" value="' + esc(lg.phone) + '">' + fieldErr(e, 'phone') + '</div>'
-      + '<div class="' + fieldCls(e, 'code') + '"><label for="lgCode">验证码<span class="lg-fixed">演示环境 · 固定 123456</span></label><div class="lg-code"><input type="text" id="lgCode" maxlength="6" readonly value="' + DEMO_CODE + '">'
-      + '<button type="button" id="lgSend" disabled>演示环境</button></div>' + fieldErr(e, 'code') + '</div>'
+      + '<div class="' + fieldCls(e, 'code') + '"><label for="lgCode">验证码</label><div class="lg-code"><input type="text" id="lgCode" maxlength="6" readonly value="' + DEMO_CODE + '">'
+      + '<button type="button" id="lgSend" disabled>固定演示码</button></div>' + fieldErr(e, 'code') + '</div>'
       + '<label class="lg-agree"><input type="checkbox" id="lgAgree"' + (lg.agree ? ' checked' : '') + '><span>我已阅读并同意<a href="#" onclick="return false">《用户协议》</a>和<a href="#" onclick="return false">《隐私政策》</a></span></label>' + fieldErr(e, 'agree')
       + '<button type="button" class="btn primary lg-btn" id="lgSubmit">登录</button>'
-      + '<div class="lg-or">其他登录方式</div>'
       + '<button type="button" class="lg-wechat" id="lgWechat"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4C4.9 4 1.5 6.8 1.5 10.3c0 2 1.1 3.8 2.9 5l-.7 2.2 2.6-1.3c.9.3 1.8.4 2.7.4h.4a5.6 5.6 0 0 1-.2-1.5c0-3.4 3.2-6.1 7.2-6.1h.4C16.1 6 12.9 4 9 4Zm-2.6 3.3a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm5.2 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm4.8 2.9c-3.4 0-6 2.2-6 5s2.6 5 6 5c.7 0 1.4-.1 2-.3l2.1 1.1-.6-1.8c1.4-.9 2.5-2.4 2.5-4 0-2.8-2.7-5-6-5Zm-2 2.6a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Zm4 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Z"/></svg>微信一键登录</button>'
-      + '<button type="button" class="lg-demo" id="lgDemo">演示项目</button>'
       + '</div>';
   }
   function bindLogin(){
@@ -1203,9 +1256,9 @@
 
   /* ---------- 首页顶部家庭栏 · 我的家庭 ---------- */
   function homeBarHtml(h){
-    return '<button type="button" class="hm-bar" id="hmBar" aria-label="切换家庭"><span class="hm-ic">🏠</span>'
+    return '<button type="button" class="hm-bar" id="hmBar" aria-label="切换家庭">'
       + '<span class="hm-t"><b>' + esc(h.name) + '</b><small>' + cityText(h) + ' · ' + esc(h.address) + '</small></span>'
-      + '<span class="hm-count">我的家庭 ' + myHomes().length + ' ▾</span></button>';
+      + '<span class="hm-count">切换家庭 ' + NSIcon('chevron-down',15) + '</span></button>';
   }
   /* 状态文案按实体分表（与中控台 console.html 的 REQUEST_STATUS / BOOKING_STATUS 同词）：
        'pending' 在业主端同时出现在「家庭申请」和「上门预约」上，含义不同，不能共用文案。
@@ -1235,7 +1288,7 @@
             + '<button type="button" class="hm-pick" data-hm-pick="' + h.id + '"><span class="hm-radio"></span><span class="hm-info"><b>' + esc(h.name) + '</b><span>' + cityText(h) + ' · ' + esc(h.address) + '<br>' + n + '</span></span></button>'
             + '<button type="button" class="hm-edit" data-hm-access="' + h.id + '">权限</button>'
             + '<button type="button" class="hm-edit" data-hm-edit="' + h.id + '">编辑</button></div>';
-        }).join('') + '</div>' : '<div class="hm-empty"><div class="ei">🏠</div><b>暂未绑定家庭</b><p>家庭需由服务商上门安装后为您绑定</p></div>')
+        }).join('') + '</div>' : '<div class="hm-empty"><div class="ei">'+NSIcon('house',18)+'</div><b>暂未绑定家庭</b><p>家庭需由服务商上门安装后为您绑定</p></div>')
       + '<div class="hm-actions"><button type="button" id="hmReqAdd">＋ 申请添加家庭</button><button type="button" id="hmReqRemove"' + (list.length ? '' : ' disabled') + '>申请移除家庭</button></div>'
       + requestsHtml();
   }
@@ -1253,7 +1306,7 @@
     var rm = document.getElementById('hmReqRemove'); if(rm) rm.addEventListener('click', openReqRemove);
   }
   function noHomeHtml(){
-    return '<div class="hm-empty"><div class="ei">🏠</div><b>该账号暂未绑定家庭</b>'
+    return '<div class="hm-empty"><div class="ei">'+NSIcon('house',18)+'</div><b>该账号暂未绑定家庭</b>'
       + '<p>账号 ' + maskPhone(session.phone) + ' 名下还没有家庭。家庭由暖枢服务商上门安装设备后为您绑定，您也可以先提交申请。</p>'
       + '<button type="button" class="btn primary" id="hmReqAdd">＋ 申请添加家庭</button></div>'
       + requestsHtml();
@@ -1394,7 +1447,7 @@
       + '<div class="section-label">已接入设备 <span class="mono" style="font-weight:400;color:var(--ink-faint);">' + h.devices.length + ' 台</span></div>'
       + (h.devices.length ? '<div class="room-list">' + h.devices.map(function(d){
           var on = devOn[d.id] !== false;
-          return '<div class="room-card' + (on ? '' : ' off') + '"><span class="ri">' + (deviceIcons[d.type] || '•') + '</span>'
+          return '<div class="room-card' + (on ? '' : ' off') + '"><span class="ri">' + NSIcon(deviceIcons[d.type] || 'settings',18) + '</span>'
             + '<span class="rt"><span class="rn">' + d.type + '</span><div class="rv">' + esc(d.room) + ' · ' + (on ? '运行中' : '已关闭') + '</div></span>'
             + '<span class="switch" role="switch" tabindex="0" aria-label="' + d.type + '开关" aria-checked="' + on + '" data-dev="' + d.id + '"></span></div>';
         }).join('') + '</div>' : '<div class="hm-empty"><p>服务商尚未为该家庭录入设备</p></div>')
@@ -1409,7 +1462,7 @@
   }
   function notFlagshipNote(tabName){
     var h = currentHome();
-    return '<div class="hm-empty"><div class="ei">📋</div><b>「' + esc(h.name) + '」暂无' + tabName + '</b>'
+    return '<div class="hm-empty"><div class="ei">'+NSIcon('clipboard-list',18)+'</div><b>「' + esc(h.name) + '」暂无' + tabName + '</b>'
       + '<p>演示中只有「星海国际公寓 3栋 2703」接入了完整的' + tabName + '数据，可在首页顶部切换家庭查看。</p></div>';
   }
 
@@ -1425,8 +1478,8 @@
   function openAccess(id){ accessHomeId = id; goHomeView('access'); }
   function accessBannerHtml(h){
     var st = accessState(h), dn = dealerNames[h.dealer];
-    if(st === 'pending') return '<button type="button" class="ac-banner" data-ac-open="' + h.id + '"><span class="ai">🔑</span><span><b>' + dn + ' 申请远程调节</b><br><span class="as">' + esc(h.access.request.reason) + '</span></span><span class="chev">去处理 ›</span></button>';
-    if(st === 'window') return '<button type="button" class="ac-banner live" data-ac-open="' + h.id + '"><span class="ai">🔧</span><span><b>服务商远程调节中</b><br><span class="as">剩余 <span data-until="' + h.access.until + '">' + accessRemain(h.access.until) + '</span>，可随时结束</span></span><span class="chev">›</span></button>';
+    if(st === 'pending') return '<button type="button" class="ac-banner" data-ac-open="' + h.id + '"><span class="ai">'+NSIcon('key-round',18)+'</span><span><b>' + dn + ' 申请远程调节</b><br><span class="as">' + esc(h.access.request.reason) + '</span></span><span class="chev">去处理 ›</span></button>';
+    if(st === 'window') return '<button type="button" class="ac-banner live" data-ac-open="' + h.id + '"><span class="ai">'+NSIcon('wrench',18)+'</span><span><b>服务商远程调节中</b><br><span class="as">剩余 <span data-until="' + h.access.until + '">' + accessRemain(h.access.until) + '</span>，可随时结束</span></span><span class="chev">›</span></button>';
     return '';
   }
   function bindAccessBanner(){
@@ -1440,11 +1493,11 @@
     var a = h.access, st = accessState(h), dn = dealerNames[h.dealer];
     var status = '';
     if(st === 'pending'){
-      status = '<div class="ac-req"><div class="ac-rt">🔑 <b>' + dn + '</b> 申请远程调节 2 小时</div>'
+      status = '<div class="ac-req"><div class="ac-rt">'+NSIcon('key-round',18)+' <b>' + dn + '</b> 申请远程调节 2 小时</div>'
         + '<div class="ac-rd">' + esc(a.request.reason) + '<br><span class="mono">' + a.request.requestedAt + '</span></div>'
         + '<div class="np-actions" style="margin:10px 0 0;"><button type="button" class="btn ghost" id="acDeny">拒绝</button><button type="button" class="btn primary" id="acApprove">允许 2 小时</button></div></div>';
     } else if(st === 'window'){
-      status = '<div class="ac-req live"><div class="ac-rt">🔧 远程调节已开放</div><div class="ac-rd">' + dn + ' 可在剩余 <b data-until="' + a.until + '">' + accessRemain(a.until) + '</b> 内远程调参、复位故障，到期自动关闭。</div>'
+      status = '<div class="ac-req live"><div class="ac-rt">'+NSIcon('wrench',18)+' 远程调节已开放</div><div class="ac-rd">' + dn + ' 可在剩余 <b data-until="' + a.until + '">' + accessRemain(a.until) + '</b> 内远程调参、复位故障，到期自动关闭。</div>'
         + '<div class="np-actions" style="margin:10px 0 0;"><button type="button" class="btn ghost" id="acEnd">立即结束授权</button></div></div>';
     }
     return '<div class="rd-head"><button class="backbtn" id="acBack" aria-label="返回">‹</button><div class="rd-title">服务商访问权限</div></div>'
@@ -1710,6 +1763,24 @@
     document.querySelectorAll('[data-rp-book]').forEach(function(b){ b.addEventListener('click', function(){ openBooking(currentHome().id, b.getAttribute('data-rp-book')); }); });
   }
 
+  function updateInterior(){
+    var home = session && currentHome();
+    var main = isFlagship(home);
+    var activeRoom = main && rooms.find(function(r){ return r.key === homeView; });
+    var title = document.getElementById('welcomeTitle');
+    var sub = document.getElementById('welcomeSub');
+    document.querySelector('.interior').dataset.room = activeRoom ? activeRoom.key : 'living';
+    title.textContent = activeRoom ? activeRoom.name : home ? home.name : '欢迎回家。';
+    sub.textContent = home ? (activeRoom ? '室温 '+activeRoom.temp.toFixed(1)+'℃　湿度 '+activeRoom.humidity+'%' : cityText(home)+'  ·  '+home.address) : '调节室温、管理设备、预约上门服务。';
+    var links = document.getElementById('roomLinks');
+    links.innerHTML = main ? rooms.map(function(r){
+      return '<button type="button" data-room-link="'+r.key+'" aria-pressed="'+(r === activeRoom)+'">'+NSIcon(roomIcons[r.key],17)+r.name+'</button>';
+    }).join('') : '';
+  }
+  document.getElementById('roomLinks').addEventListener('click', function(e){
+    var b = e.target.closest('[data-room-link]');
+    if(b) goHomeView(homeView === b.dataset.roomLink ? 'list' : b.dataset.roomLink);
+  });
   var lastViewKey = '';
   function render(){
     var body = document.getElementById('screenBody');
@@ -1717,6 +1788,7 @@
     var screen = document.querySelector('.phone-screen');
     // 未登录时只显示登录页，隐藏底部导航
     screen.classList.toggle('logged-out', !session);
+    updateInterior();
     var viewKey = session ? currentTab + '|' + homeView + '|' + currentHomeId : 'login';
     if(viewKey !== lastViewKey){ body.scrollTop = 0; lastViewKey = viewKey; }
     if(!session){ body.innerHTML = loginHtml(); bindLogin(); return; }
@@ -1744,6 +1816,8 @@
     else if(currentTab==='history'){ if(home && !isFlagship(home)){ body.innerHTML = notFlagshipNote('历史数据'); } else { body.innerHTML = historyHtml(); bindHistory(); } }
     else if(currentTab==='service'){ body.innerHTML = serviceHtml(); bindService(); }
     else if(currentTab==='me'){ body.innerHTML = meHtml(); bindMe(); }
+    var title = {scenes:'场景',history:'历史数据',service:'服务',me:'我的'}[currentTab];
+    if(title) body.insertAdjacentHTML('afterbegin','<h2 class="page-title">'+title+'</h2>');
   }
 
   /* ============================================================ */
@@ -1759,18 +1833,18 @@
     var room = rooms[0];
     var selectedScene = scenes.find(function(s){ return s.key === hvac.active(); });
     return homeBarHtml(home) + accessBannerHtml(home) + shAlarmBanner()
-      + '<div class="weather-card"><div><div class="wloc">室外气象 · '+loc+'</div>'
-      + '<div class="wvals"><span><b>12</b>℃</span><span>湿度 79%</span><span class="tag warn">PM2.5 142 中度污染</span></div></div></div>'
-      + '<div class="home-hero">'
-      + '<div class="roomnow" id="roomNowTxt">客厅 · 当前 '+room.temp.toFixed(1)+'℃ · 湿度 '+room.humidity+'%</div>'
+      + '<div class="weather-card">'+NSIcon('cloud-sun',16)+'<span>'+loc+'室外 12℃</span> · <span>湿度 79%</span><span class="tag warn">PM2.5 142 · 中度污染</span></div>'
+      + '<div class="home-hero" data-mode="'+room.mode+'">'
+      + '<div class="roomnow" id="roomNowTxt"><b>'+NSIcon('sofa',19)+' 客厅</b><span>'+NSIcon('thermometer',16)+' 实测 '+room.temp.toFixed(1)+'℃</span><span>'+NSIcon('droplet',15)+' '+room.humidity+'%</span></div>'
       + '<div class="gauge-wrap">'
-      + '<svg width="88" height="88" viewBox="0 0 88 88" style="flex:none;">'
-      + '<circle cx="44" cy="44" r="38" fill="none" stroke="var(--surface-sunken)" stroke-width="8"/>'
-      + '<circle id="gaugeArc" cx="44" cy="44" r="38" fill="none" stroke="var(--frost)" stroke-width="8" stroke-linecap="round" transform="rotate(-90 44 44)"/>'
-      + '</svg>'
-      + '<div class="gauge-num" id="targetTempNum">'+room.target+'<small>℃</small></div>'
-      + '<div class="gauge-controls"><button class="roundbtn" id="tempUp">+</button><button class="roundbtn" id="tempDown">−</button></div>'
-      + '</div>'
+      + '<button class="roundbtn" id="tempDown" aria-label="降低设定温度">'+NSIcon('minus',21)+'</button>'
+      + '<div class="dial"><svg viewBox="0 0 200 168" fill="none" aria-hidden="true">'
+      + '<g transform="rotate(140 100 100)"><circle cx="100" cy="100" r="89" stroke="#ffffff40" stroke-width="5" pathLength="360" stroke-dasharray="260 360" stroke-linecap="round"/>'
+      + '<circle id="gaugeArc" cx="100" cy="100" r="89" stroke="var(--accent)" stroke-width="5" pathLength="360" stroke-linecap="round"/><circle cx="100" cy="100" r="78" stroke="#ffffff99" stroke-width="4" pathLength="360" stroke-dasharray="0.8 4.2 0.8 4.2" style="clip-path:polygon(50% 50%,100% 50%,100% 100%,0 100%,0 0,41.2% 0)"/></g>'
+      + '<circle id="gaugeThumb" cx="189" cy="100" r="6" fill="white" stroke="var(--accent)" stroke-width="3"/></svg>'
+      + '<div class="dial-copy"><span>设定温度</span><div class="gauge-num" id="targetTempNum" aria-live="polite">'+room.target+'<small>℃</small></div>'
+      + '<span class="state">'+(room.on ? modes.find(function(m){ return m.key === room.mode; }).label+'中' : '已关闭')+'</span></div></div>'
+      + '<button class="roundbtn" id="tempUp" aria-label="提高设定温度">'+NSIcon('plus',21)+'</button></div>'
       + '<div class="mode-row" id="modeRow"></div>'
       + '</div>'
       + reportCardHtml(home)
@@ -1817,7 +1891,7 @@
     var modeRowEl = document.getElementById('modeRow');
     if(modeRowEl){
       modeRowEl.innerHTML = modes.map(function(m){
-        return '<button type="button" class="mode-chip" data-mode="'+m.key+'" aria-pressed="'+(m.key===rooms[0].mode)+'"><span class="mi">'+m.icon+'</span>'+m.label+'</button>';
+        return '<button type="button" class="mode-chip" data-mode="'+m.key+'" aria-pressed="'+(m.key===rooms[0].mode)+'"><span class="mi">'+NSIcon(modeIcons[m.key],17)+'</span>'+m.label+'</button>';
       }).join('');
       modeRowEl.querySelectorAll('.mode-chip').forEach(function(btn){
         btn.addEventListener('click', function(){
@@ -1833,7 +1907,7 @@
     var sg = document.getElementById('sceneGridHome');
     if(sg){
       sg.innerHTML = scenes.map(function(s){
-        return '<button type="button" class="scene-btn" data-scene="'+s.key+'" aria-pressed="'+(s.key===hvac.active())+'"><span class="si">'+s.icon+'</span>'+esc(s.label)+'</button>';
+        return '<button type="button" class="scene-btn" data-scene="'+s.key+'" aria-pressed="'+(s.key===hvac.active())+'"><span class="si">'+sceneIcon(s.key)+'</span>'+esc(s.label)+'</button>';
       }).join('');
       sg.querySelectorAll('.scene-btn').forEach(function(btn){ btn.addEventListener('click', function(){ runScene(btn.getAttribute('data-scene')); }); });
     }
@@ -1842,7 +1916,7 @@
     if(rl){
       rl.innerHTML = rooms.map(function(r){
         return '<div class="room-card'+(r.on?'':' off')+'" data-room="'+r.key+'">'
-          + '<span class="ri">'+r.icon+'</span>'
+          + '<span class="ri">'+NSIcon(roomIcons[r.key],20)+'</span>'
           + '<span class="rt"><span class="rn">'+r.name+'</span><div class="rv">'+(r.on ? r.temp.toFixed(1)+'℃ · 运行中' : '已关闭')+'</div></span>'
           + '<span class="switch" role="switch" aria-label="'+r.name+'开关" aria-checked="'+r.on+'" data-swkey="'+r.key+'" tabindex="0"></span>'
           + '<span class="chev">›</span></div>';
@@ -1892,9 +1966,9 @@
   function updateGauge(){
     var numEl = document.getElementById('targetTempNum'); if(!numEl) return;
     numEl.innerHTML = rooms[0].target + '<small>℃</small>';
-    var circumference = 2*Math.PI*38;
-    var pct = Math.max(0, Math.min(1, (rooms[0].target-16)/(30-16)));
-    document.getElementById('gaugeArc').style.strokeDasharray = (pct*circumference)+' '+circumference;
+    var angle = Math.max(0, Math.min(1, (rooms[0].target-16)/(30-16)))*260;
+    document.getElementById('gaugeArc').setAttribute('stroke-dasharray',angle+' 360');
+    document.getElementById('gaugeThumb').setAttribute('transform','rotate('+(140+angle)+' 100 100)');
   }
 
   function runScene(key){
@@ -1907,12 +1981,12 @@
   function roomDetailHtml(key){
     var r = rooms.filter(function(x){ return x.key===key; })[0];
     return '<div class="rd-head"><button class="backbtn" id="rdBack">‹</button><div class="rd-title">'+r.name+'</div></div>'
-      + '<div class="rd-stats">'
+      + '<div class="rd-stats" data-room="'+r.key+'">'
       + '<div class="rd-stat"><div class="v">'+r.temp.toFixed(1)+'℃</div><div class="l">室内温度</div></div>'
       + '<div class="rd-stat"><div class="v">'+r.humidity+'%</div><div class="l">室内湿度</div></div>'
       + '</div>'
       + '<div class="rd-card">'
-      + '<select class="rd-select" id="rdMode">'+modes.map(function(m){ return '<option value="'+m.key+'" '+(r.mode===m.key?'selected':'')+'>'+m.icon+' '+m.label+'</option>'; }).join('')+'</select>'
+      + '<select class="rd-select" id="rdMode">'+modes.map(function(m){ return '<option value="'+m.key+'" '+(r.mode===m.key?'selected':'')+'>'+m.label+'</option>'; }).join('')+'</select>'
       + '<div class="rd-target"><div class="v">'+r.target+'℃</div><div style="font-size:11px;color:var(--ink-faint);">设定温度</div></div>'
       + '<div style="display:flex;justify-content:center;gap:14px;"><button class="roundbtn" id="rdDown">−</button><button class="roundbtn" id="rdUp">+</button></div>'
       + '<button class="rd-power" id="rdPower" data-on="'+r.on+'">'+(r.on?'● 运行中，点击关闭':'○ 已关闭，点击开启')+'</button>'
@@ -1936,15 +2010,15 @@
         var room = hvac.rooms.find(function(r){ return r.key === p[0]; });
         return room.name+' '+p[1]+'℃';
       }).join(' · ');
-      return '<div class="scene-list-item"><span class="si">'+s.icon+'</span><span class="sn">'+esc(s.label)+'<div class="ssub">'+sub+'</div></span>'
+      return '<div class="scene-list-item"><span class="si">'+sceneIcon(s.key)+'</span><span class="sn">'+esc(s.label)+'<div class="ssub">'+sub+'</div></span>'
         + '<button class="btn ghost sm" data-run="'+s.key+'" style="border:1px solid var(--border);">执行</button></div>';
     }).join('');
     var builderHtml = !builderOpen ? '' : '<div class="builder">'
       + '<input type="text" id="scName" placeholder="场景名称，例如「周末清晨」">'
-      + rooms.map(function(r){ return '<label class="builder-room"><input type="checkbox" data-broom="'+r.key+'"> '+r.icon+' '+r.name+' 设为 <input type="number" min="16" max="30" step="0.5" value="24" data-btemp="'+r.key+'">℃</label>'; }).join('')
+      + rooms.map(function(r){ return '<label class="builder-room"><input type="checkbox" data-broom="'+r.key+'"> '+NSIcon(roomIcons[r.key],20)+' '+r.name+' 设为 <input type="number" min="16" max="30" step="0.5" value="24" data-btemp="'+r.key+'">℃</label>'; }).join('')
       + '<div class="builder-actions"><button class="btn ghost sm" id="scCancel">取消</button><button class="btn primary sm" id="scSave">保存场景</button></div>'
       + '</div>';
-    return '<div class="section-label">全部场景</div>' + list
+    return list
       + '<button class="addscene-btn" id="addSceneBtn">'+(builderOpen?'− 收起':'＋ 添加场景')+'</button>'
       + builderHtml;
   }
@@ -2061,7 +2135,7 @@
         + '<div class="tariff-note">谷时段运行地暖 / 热泵机组可显著降低用电成本，暖枢管家将在场景中自动参考分时电价优化运行策略。</div></div>';
       body = '<div class="erange-btns">'+rangeBtns+'</div>' + meterCard + chartCard + tariffCard;
     }
-    return '<div class="section-label" style="margin-top:2px;">历史数据</div><div class="metric-tabs">'+tabsHtml+'</div>' + body;
+    return '<div class="metric-tabs">'+tabsHtml+'</div>' + body;
   }
 
   function bindHistory(){
@@ -2140,7 +2214,14 @@
     for(var g=0; g<=2; g++){ var gy=padT+(g/2)*innerH; var gv=Math.round(max-(g/2)*(max-min));
       gridLines += '<line x1="'+padL+'" y1="'+gy+'" x2="'+(padL+innerW)+'" y2="'+gy+'" stroke="var(--border)" stroke-width="1"/><text x="'+(padL-4)+'" y="'+(gy+3)+'" font-size="7.5" fill="var(--ink-faint)" text-anchor="end" font-family="var(--font-mono)">'+gv+'</text>'; }
     function line(arr, color){ var pts=arr.map(function(v,i){ return (padL+i*stepX).toFixed(1)+','+yOf(v).toFixed(1); }).join(' '); return '<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'; }
-    svg.innerHTML = gridLines + line(a,'var(--cat1)') + line(b,'var(--cat2)');
+    var target = histMetric === 'temp' ? line(histSeries.temp.target,'var(--cat3)') : '';
+    svg.innerHTML = gridLines + target + line(a,'var(--cat1)') + line(b,'var(--cat2)');
+    if(target) svg.querySelector('polyline').setAttribute('stroke-dasharray','4 5');
+    var unit = histMetric === 'temp' ? '℃' : histMetric === 'humidity' ? '%' : {pm25:' μg/m³',co2:' ppm',tvoc:' mg/m³'}[histAqi];
+    var data = [['室内均值',a.reduce(function(x,y){return x+y;},0)/a.length],['最高',Math.max.apply(null,a)],['最低',Math.min.apply(null,a)]];
+    svg.parentNode.insertAdjacentHTML('afterbegin','<div class="hist-stats">'+data.map(function(item){
+      return '<span>'+item[0]+'<b>'+Number(item[1].toFixed(histMetric === 'aqi' && histAqi === 'tvoc' ? 2 : 1))+'<small>'+unit+'</small></b></span>';
+    }).join('')+'</div>');
   }
 
   /* ============================================================ */
@@ -2155,7 +2236,7 @@
       body = messages.map(function(m){ return '<div class="msg-card"><span class="avatar">'+(m.who==='系统'?'⚙':'王')+'</span><span><div class="m1">'+(m.who==='服务商'?'服务商发来的消息：':'')+m.text+'</div><div class="m2">'+m.time+'</div></span></div>'; }).join('');
     }
     var home = currentHome();
-    return (home ? dealerCardHtml(home) : '') + '<div class="section-label">服务</div>' + tabsHtml + body;
+    return (home ? dealerCardHtml(home) : '') + '<div class="section-label">服务动态</div>' + tabsHtml + body;
   }
   function bindService(){
     bindDealerCard();
@@ -2168,7 +2249,7 @@
   function meHtml(){
     var home = currentHome(), pending = myRequests().filter(function(r){ return r.status === 'pending'; }).length;
     var rowBtn = ' style="width:100%;font-family:inherit;color:inherit;cursor:pointer;"';
-    return '<div class="profile-card"><div class="profile-avatar"></div><div><div class="profile-name">业主 · ' + maskPhone(session.phone) + '</div>'
+    return '<div class="profile-card"><div class="profile-avatar">'+NSIcon('user-round',25)+'</div><div><div class="profile-name">业主 · ' + maskPhone(session.phone) + '</div>'
       + '<div class="profile-sub">' + ({ wechat:'微信登录', demo:'演示项目', sms:'手机号登录' }[session.via] || '手机号登录') + (home ? ' · 当前家庭：' + esc(home.name) : ' · 暂未绑定家庭') + '</div></div></div>'
       + '<button type="button" class="settings-row" id="meHomes"' + rowBtn + '><span>我的家庭</span><span class="rl">' + myHomes().length + ' 个' + (pending ? ' · ' + pending + ' 个申请处理中' : '') + ' ›</span></button>'
       + (home ? '<button type="button" class="settings-row" id="meAccess"' + rowBtn + '><span>服务商访问权限</span><span class="rl">' + accessLabel(home.access.level) + ' ›</span></button>' : '')
@@ -2188,3 +2269,6 @@
   render();
 })();
 </script>
+
+</body>
+</html>

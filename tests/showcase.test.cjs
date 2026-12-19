@@ -35,10 +35,13 @@ scenario('手机导航、主题、终端入口及全套预览图都可用', asyn
     ['app.html','panel.html','console.html']);
   await home.click('details[data-gallery="service"] summary');
   await home.click('#zoom');
-  for (let i = 0; i < 11; i++) {
+  const gallery = new Set();
+  for (let i = 0; i < 14; i++) {
     await home.locator('#large').evaluate(img => img.decode());
+    gallery.add(await home.getAttribute('#large', 'src'));
     await home.keyboard.press('ArrowRight');
   }
+  assert.equal(gallery.size, 14);
   await home.keyboard.press('Escape');
   assert.equal(await home.locator('#gallery').isVisible(), false);
   for (const page of [home, await open('pipeline')]) {

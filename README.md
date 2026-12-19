@@ -6,7 +6,7 @@
 
 | 页面 | 说明 | 链接 |
 |---|---|---|
-| 作品集展示页 | 切换房间、调节温度、打开三端体验授权和预约流程，或放大查看 11 张界面截图 | https://khalilzheng.cn/nuanshu-hvac-platform/showcase.html |
+| 作品集展示页 | 切换房间、调节温度、打开三端体验授权和预约流程，或放大查看 14 张界面截图 | https://khalilzheng.cn/nuanshu-hvac-platform/showcase.html |
 | 服务商中控台（console.html） | 面向暖通服务商的大屏 SaaS 管理后台：项目分布地图、多站点监控、工单、能耗、告警联动 | https://khalilzheng.cn/nuanshu-hvac-platform/console.html |
 | 业主端小程序（app.html） | 面向终端业主的移动端小程序风格界面：设备控制、历史数据、用电量分析 | https://khalilzheng.cn/nuanshu-hvac-platform/app.html |
 | 硬件中控面板（panel.html） | 模拟墙面硬件面板的深色触屏界面：本地控制、传感器数据、用电量分析 | https://khalilzheng.cn/nuanshu-hvac-platform/panel.html |
@@ -38,10 +38,10 @@
 ├── og-cover.png    # 社交分享卡 1200×630（供各页 og:image / twitter:image 引用）
 ├── fonts/          # 自托管字体（Oswald / IBM Plex，SIL OFL 开源许可）
 └── images/         # showcase.html 使用的界面截图（WebP，由无头 Chrome 按真实页面截取）与素材
-    ├── room-living.webp / room-master.webp / room-study.webp
+    ├── room-*.webp / scene-*.webp / cam-*.webp  # 房间、场景与摄像头示意图
     ├── console.webp / console-monitor.webp / console-order.webp
-    ├── app.webp / app-login.webp / app-report.webp / app-smart.webp / app-access.webp
-    ├── panel.webp / panel-lock.webp / panel-service.webp
+    ├── app.webp / app-login.webp / app-report.webp / app-smart.webp / app-access.webp / app-kids.webp
+    ├── panel.webp / panel-lock.webp / panel-service.webp / panel-scenes.webp / panel-smart.webp
     └── qr-showcase.png          # 作品集页的二维码，指向线上 showcase.html
 ```
 
@@ -51,9 +51,12 @@
 - **墙面面板**采用 16∶10 深色触控屏，页面外围可以切换明暗主题。常用操作集中在房间画面和温控区。
 - **服务商中控台**用松绿和石墨色区分区域，集中展示项目分布、运行状态和待处理任务。省界与南海诸岛数据来自阿里云 DataV.GeoAtlas，地图仅作示意。
 - **数据链路报告**展示一组独立的模拟数据。小屏下可在表格或曲线图内左右滑动查看全部内容。
-- 英文和数字使用随项目提供的 IBM Plex 等字体，中文使用系统字体。线性图标选自 Lucide，许可声明见 `ns-icons.js`。客厅、主卧和书房为 AI 生成的室内示意图，三端界面截图取自实际演示页面。
+- 英文和数字使用随项目提供的 IBM Plex 等字体，中文使用系统字体。线性图标选自 Lucide，许可声明见 `ns-icons.js`。房间、场景和摄像头画面均为 AI 生成的静态示意图，三端界面截图取自实际演示页面。
 
 ## 核心功能
+
+- **快捷开关**位于管家首页温控卡右上角，只控制客厅。关闭后保留温度和模式，再次开机即可沿用。
+- **场景与安防**在面板上分别提供六张场景卡和四路摄像头预览。花园摄像头初始处于隐私模式，点按可开启。关闭任意一路后，管家与面板都隐藏该路画面。
 
 - **跨端联动叙事**：三端围绕同一套虚拟住宅的设备状态展开（同一地址、同一天气、同一批传感器读数），模拟真实场景下服务商后台、业主小程序、硬件面板三者数据同步的效果。
 - **用电量分析**：新增电表模块，支持"今日 / 近7天 / 近30天"三种周期的用电曲线，叠加峰 / 平 / 谷分时电价信息，并根据当前时间高亮所处电价时段（业主端小程序与硬件面板均实现，数据结构一致）。

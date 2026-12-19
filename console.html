@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>暖枢云控</title>
@@ -31,8 +31,6 @@
     --good:#65d8ab; --good-soft:#203c33; --warn:#f4b360; --warn-soft:#423422; --critical:#ff816d; --critical-soft:#412b27;
     --cat1:var(--brass); --cat2:#89bdd6; --cat3:#bfa8e8; --cat4:#d9db8e; --cat5:#f4b360;
     --shadow-soft:none; --shadow-raised:0 12px 32px #02080744;
-    --map-land:#233331; --map-land-covered:#30564c; --map-land-hover:#477d6a; --map-active:#447b66;
-    --map-edge:#162d26; --map-dot:#73968425; --map-label:#d0e3d8;
     --font-body:'IBM Plex Sans','PingFang SC','Microsoft YaHei',sans-serif;
     --font-display:var(--font-body); --font-mono:'IBM Plex Mono','Microsoft YaHei',monospace;
     --radius-s:6px; --radius-m:9px; --radius-l:12px;
@@ -47,8 +45,6 @@
     --brass:#16654f; --brass-ink:#215c4a; --brass-soft:#deeee6; --brass-soft-ink:#154534; --frost:#18655c; --frost-soft:#dbeceb;
     --good:#14835b; --good-soft:#dff3eb; --warn:#af6a10; --warn-soft:#fff0d9; --critical:#c33f2a; --critical-soft:#fde9e4;
     --cat2:#36748e; --cat3:#8761a3; --cat4:#6a7d34; --cat5:#bf7620;
-    --map-land:#e2e8e2; --map-land-covered:#b4d5c5; --map-land-hover:#87beab; --map-active:#84c1a8;
-    --map-edge:#ffffff; --map-dot:#254a441e; --map-label:#1b3e35;
     --on-accent:#fff; --shadow-soft:0 2px 3px #1b463606; --shadow-raised:0 12px 32px #19332a22;
   }
   html, body{ margin:0; padding:0; }
@@ -242,39 +238,52 @@
   .step:last-child::after{ display:none; }
   .step.done::after{ background: var(--good); }
 
-  .prov{ fill: var(--map-land); stroke: var(--map-edge); stroke-width:0.8; transition: fill 0.2s ease; }
-  .prov.covered{ fill: var(--map-land-covered); cursor:pointer; }
-  .prov.covered:hover{ fill: var(--map-land-hover); }
-  .prov.active{ fill: var(--brass-soft); }
-  .prov.active:hover{ fill: var(--brass-soft); }
-  .map-link{ fill:none; stroke: var(--brass); stroke-width:1.2; stroke-dasharray:3 3; opacity:0.7; pointer-events:none; }
-  .map-hub{ fill: var(--brass); stroke: var(--surface-raised); stroke-width:1.5; pointer-events:none; }
-  .map-hub-label{ font-size:10.5px; font-weight:600; fill: var(--brass-ink); paint-order:stroke; stroke: var(--surface-raised); stroke-width:3px; pointer-events:none; }
+  /* 地图像独立的浅色图纸，深色主题下也保持底图、图例与状态色的对比度。 */
+  .map-country{ filter:drop-shadow(0 3px 0 #64a4a6) drop-shadow(0 8px 7px #21626d33); }
+  .prov{ fill:url(#territory); stroke:#f4ffff; stroke-width:1.5; stroke-linejoin:round; }
+  .prov.covered{ fill:var(--region); cursor:pointer; transition:filter .18s; }
+  .prov.covered:hover{ filter:brightness(1.1); }
+  .map-country:has(.active) .covered:not(.active){ opacity:.6; }
+  .prov.active{ fill:url(#focus-region); }
+  .map-link{ fill:none; stroke:#146b75; stroke-width:1.8; stroke-dasharray:5 3; opacity:.7; pointer-events:none; }
+  .map-link.overview{ stroke-width:1.45; stroke-dasharray:4 3; opacity:.5; }
+  .map-hub{ fill:#103d56; stroke:white; stroke-width:1.6; pointer-events:none; }
+  .map-hub-label{ font:600 16px var(--font-body); fill:#134456; paint-order:stroke; stroke:#fff; stroke-width:4px; pointer-events:none; }
   .pin{ cursor:pointer; transition: opacity 0.2s ease; }
   .pin .hit{ fill:transparent; }
   .pin:focus{ outline:none; }
-  .pin:focus-visible .core{ stroke: var(--frost); stroke-width:3; }
-  .pin .core{ stroke: var(--surface-raised); stroke-width:2; }
-  .pin.good .core{ fill: var(--good); }
-  .pin.warn .core{ fill: var(--warn); }
-  .pin.critical .core{ fill: var(--critical); }
-  .pin .ring{ fill:none; stroke: var(--critical); stroke-width:1.5; opacity:0; }
+  .pin,.pin-callout{ color:#008159; }
+  .pin.warn,.pin-callout.warn{ color:#f2950e; }
+  .pin.critical,.pin-callout.critical{ color:#eb4d38; }
+  .pin .core{ fill:currentColor; stroke:white; stroke-width:2; filter:drop-shadow(0 2px 2px #193f4c4f); }
+  .pin .halo{ fill:currentColor; opacity:.22; }
+  .pin:hover .halo,.pin.sel .halo{ opacity:.45; }
+  .pin .ring{ fill:none; stroke:currentColor; stroke-width:1.5; opacity:0; }
   .pin.critical .ring{ animation: pinpulse 2s ease-out infinite; }
   .pin.critical.dim .ring{ animation:none; }
   @keyframes pinpulse{ 0%{ transform:scale(1); opacity:0.85; } 100%{ transform:scale(2.9); opacity:0; } }
   .pin.dim{ opacity:0.22; }
-  .pin.sel .core{ stroke: var(--ink); stroke-width:2.5; }
-  .pin-label{ font-size:10.5px; fill: var(--ink); paint-order:stroke; stroke: var(--surface-raised); stroke-width:3px; pointer-events:none; }
+  .pin.sel .core,.pin:focus-visible .core{ stroke:#103d56; stroke-width:3; }
+  .pin-callout{ pointer-events:none; }
+  .pin-callout line{ stroke:currentColor; stroke-width:1.7; }
+  .pin-callout rect{ fill:#fffffffa; filter:drop-shadow(0 2px 3px #16475233); }
+  .pin-label{ font:600 16px var(--font-body); fill:#193e45; }
+  .pin-label.compact{ display:none; font-size:24px; }
+  @media(max-width:560px){
+    .pin-label.has-short{ display:none; }
+    .pin-label.compact{ display:inline; }
+  }
+  @media (prefers-reduced-motion:reduce){ .pin.critical .ring{ animation:none; } }
   .map-tip{ position:absolute; pointer-events:none; background: var(--ink); color: var(--surface); border-radius: var(--radius-s); padding:8px 11px; font-size:12px; line-height:1.5; box-shadow: var(--shadow-raised); transform: translate(-50%, calc(-100% - 12px)); white-space:nowrap; z-index:5; }
   .map-tip .tn{ font-weight:600; }
   .map-tip .ts{ opacity:0.75; font-size:11px; }
   .footer-note{ text-align:center; color: var(--ink-faint); font-size:11.5px; margin-top: 30px; }
 
-  .nanhai-bg{ fill: var(--surface-sunken); }
-  .prov-inset{ fill: var(--map-land-covered); stroke: var(--map-edge); stroke-width:0.4; }
-  .nanhai-jd{ fill: var(--ink-muted); stroke: var(--ink-muted); stroke-width:1; stroke-linecap:round; }
-  .nanhai-frame{ fill:none; stroke: var(--border-strong); stroke-width:1; }
-  .nanhai-label{ font-size:9px; fill: var(--ink-muted); }
+  .nanhai-bg{ fill:#e0f3f8; }
+  .prov-inset{ fill:#7cb9b3; stroke:#fff; stroke-width:.5; }
+  .nanhai-jd{ fill:#49717b; stroke:#49717b; stroke-width:1; stroke-linecap:round; }
+  .nanhai-frame{ fill:none; stroke:#80b6c1; stroke-width:1.2; }
+  .nanhai-label{ font-size:11px; fill:#345f6b; }
   /* Overview */
   .cockpit{ display:grid; gap:var(--gap); grid-template-columns:minmax(0,1.9fr) minmax(380px,1fr); grid-template-rows:auto minmax(0,1fr) auto; }
   .panel,.side-col,.grid-2 > *{ min-width:0; }
@@ -333,37 +342,50 @@
   .chip{ border-radius:6px; }
   .cockpit .chip{ background:transparent; padding:5px 13px; border:none; font-size:12.5px; }
   .cockpit .chip[aria-pressed="true"]{ color:var(--brass); background:var(--brass-soft); font-weight:600; }
+  .chip[data-mfilter]:not([data-mfilter="all"])::before{
+    content:""; display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px;
+    vertical-align:2px; background:var(--status);
+  }
+  [data-mfilter="good"]{ --status:#009965; }
+  [data-mfilter="warn"]{ --status:#f2950e; }
+  [data-mfilter="critical"]{ --status:#eb4d38; }
   .chip:hover{ color:var(--brass); }
   .chip[aria-pressed="true"]:hover{ color:var(--on-accent); }
   .map-body{ position:relative; flex:1; min-height:0; display:flex; flex-direction:column; }
-  .map-stage{ position:relative; flex:1; min-height:0; padding:10px 14px 0; background:radial-gradient(circle,var(--map-dot) .8px,transparent 1px) 0 0 / 15px 15px; }
+  .map-stage{
+    position:relative; flex:1; min-height:0; padding:11px 14px;
+    background-color:#d8eff5;
+    background-image:linear-gradient(#5596a416 1px,transparent 1px),linear-gradient(90deg,#5596a416 1px,transparent 1px),
+      radial-gradient(ellipse at 28% 24%,#f5fcfa 2%,#e2f5f5 45%,#c7e6f3 100%);
+    background-size:36px 36px,36px 36px,cover;
+  }
+  .map-compass{ position:absolute; top:14px; left:20px; width:38px; color:#336779; pointer-events:none; }
   #projectMap{ width:100%; height:100%; display:block; }
   .map-legend{ display:flex; align-items:center; padding:8px 18px 12px; color:var(--ink-faint); font-size:11.5px; gap:18px; }
   .lg{ display:flex; align-items:center; gap:7px; }
-  .lghub{ width:7px; height:7px; background:var(--ink-muted); transform:rotate(45deg); }
+  .lghub{ width:7px; height:7px; background:#103d56; outline:1px solid #a6c4ce; transform:rotate(45deg); }
   .map-note{ margin-left:auto; }
-  .map-card{ position:absolute; bottom:12px; left:18px; pointer-events:none; }
+  .map-card{
+    position:absolute; bottom:15px; left:18px; pointer-events:none; overflow-wrap:anywhere;
+    --ink-muted:#4b676b; --critical:#c93824; --warn:#b25a06; --good:#007350;
+    --critical-soft:#ffe9e5; --warn-soft:#fff0da; --good-soft:#e1f6eb;
+    --ink:#123739; --surface-raised:#fff; --surface-sunken:#ecf6f4; --brass:#16654f; --border-strong:#b5c6be;
+    color:#123739; background:#ffffffed; border:1px solid #ffffff; border-radius:12px;
+    padding:13px 17px; box-shadow:0 4px 16px #20526912;
+  }
   .map-card .mc-title{ display:flex; align-items:center; gap:7px; font-size:14px; font-weight:600; }
   .map-card .mc-sub{ font-size:12px; color:var(--ink-muted); margin-top:4px; }
   .map-card .mc-stats{ display:flex; gap:16px; margin-top:12px; }
   .map-card .drawer-stat{ background:none; padding:0; text-align:left; }
   .map-card .drawer-stat .v{ font-family:var(--font-body); font-size:24px; font-weight:500; }
   .map-card .drawer-stat .l{ font-size:12px; color:var(--ink-muted); margin:0; }
-  .map-card:has(.mc-actions){ pointer-events:auto; background:var(--surface-raised); border:1px solid var(--border-strong); border-radius:var(--radius-m); box-shadow:var(--shadow-raised); padding:14px; max-width:calc(100% - 34px); }
+  .map-card:has(.mc-actions){ pointer-events:auto; padding:14px; max-width:238px; box-shadow:0 6px 24px #14465720; }
+  .map-card .btn.sm{ padding-inline:7px; }
+  .map-card .mc-title{ flex-wrap:wrap; }
   .mc-actions{ display:flex; flex-wrap:wrap; margin-top:12px; gap:6px; }
   .map-card:has(.mc-actions) .drawer-stat .v{ font-size:15px; }
   .map-card:has(.mc-actions) .mc-stats{ justify-content:space-between; }
   .map-tip{ z-index:2; }
-  .map-hub{ fill:var(--ink-muted); }
-  .prov.active{ fill:var(--map-active); }
-  .pin .core{ stroke-width:1.6; stroke:var(--map-edge); }
-  .pin .halo{ opacity:.17; fill:var(--good); }
-  .pin.critical .halo{ opacity:.22; fill:var(--critical); }
-  .pin.warn .halo{ fill:var(--warn); }
-  .pin:hover .halo{ opacity:.45; }
-  .pin-label,.map-hub-label{ font:500 15.5px var(--font-body); stroke:var(--map-edge); stroke-width:3px; }
-  .map-hub-label{ fill:var(--map-label); }
-  .pin-label{ fill:var(--ink); }
   .ck-dealers .panel-head{ border-bottom:0; padding-top:12px; }
   .ck-dealers .filter-row .chip{ padding-block:4px; }
   .dealer-list,#regionList{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); padding:4px 0 16px; }
@@ -525,12 +547,13 @@
     .map-stage{ display:flex; flex-direction:column; height:auto; padding:10px; }
     #projectMap{ height:auto; aspect-ratio:772/548; }
     .map-card,.map-card:has(.mc-actions){ position:static; margin:8px 4px 0; max-width:100%; }
-    .map-card:not(:has(.mc-actions)){ display:grid; grid-template-columns:1fr auto; }
+    .map-card:not(:has(.mc-actions)){ display:grid; grid-template-columns:1fr auto; padding:9px 10px; }
+    .map-compass{ width:23px; top:9px; left:11px; }
     .map-card:not(:has(.mc-actions)) .mc-stats{ grid-column:2; grid-row:1/3; margin:0; }
     .map-card .mc-sub{ font-size:11px; }
     .map-card .mc-title{ font-size:13px; }
     .map-card .drawer-stat .v{ font-size:18px; }
-    .map-legend{ font-size:10px; padding:4px 14px 13px; gap:10px; flex-wrap:wrap; }
+    .map-legend{ font-size:10px; padding:10px 14px; gap:10px; flex-wrap:wrap; }
     .map-panel .panel-head,.ck-dealers .panel-head{ gap:9px; padding-inline:14px; }
     .ck-dealers .scope{ display:none; }
     .dealer-list,#regionList{ grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -624,7 +647,24 @@
       </div>
       <div class="map-body">
         <div class="map-stage" id="mapStage">
-          <svg id="projectMap" viewBox="0 0 772 548" role="group" aria-label="全国接入点位分布地图"></svg>
+          <svg class="map-compass" viewBox="0 0 40 54" aria-hidden="true">
+            <text x="20" y="10" fill="currentColor" font-size="11" font-weight="600" text-anchor="middle">N</text>
+            <circle cx="20" cy="34" r="16" fill="#fff9" stroke="#8fb7bf"/>
+            <path d="M20 14 L26 40 20 36 14 40Z" fill="currentColor"/>
+            <path d="M20 51 L26 40 20 36 14 40Z" fill="#8eb7bc"/>
+          </svg>
+          <svg id="projectMap" viewBox="0 0 772 548" role="group" aria-label="全国接入点位分布地图">
+            <defs>
+              <linearGradient id="territory" x2=".6" y2="1"><stop stop-color="#e5efed"/><stop offset="1" stop-color="#b6cfcc"/></linearGradient>
+              <linearGradient id="dl-hd" x2=".6" y2="1"><stop stop-color="#79d8c2"/><stop offset="1" stop-color="#3bafa7"/></linearGradient>
+              <linearGradient id="dl-hn" x2=".6" y2="1"><stop stop-color="#8dd7cd"/><stop offset="1" stop-color="#63b9c9"/></linearGradient>
+              <linearGradient id="dl-hb" x2=".6" y2="1"><stop stop-color="#a0d9d5"/><stop offset="1" stop-color="#71b8c2"/></linearGradient>
+              <linearGradient id="dl-hz" x2=".6" y2="1"><stop stop-color="#abdfc8"/><stop offset="1" stop-color="#6dbea2"/></linearGradient>
+              <linearGradient id="dl-xn" x2=".6" y2="1"><stop stop-color="#abdcd0"/><stop offset="1" stop-color="#6ebfb0"/></linearGradient>
+              <linearGradient id="dl-db" x2=".6" y2="1"><stop stop-color="#89cfc0"/><stop offset="1" stop-color="#52b2a4"/></linearGradient>
+              <linearGradient id="focus-region" x2=".6" y2="1"><stop stop-color="#71d9bf"/><stop offset="1" stop-color="#268d89"/></linearGradient>
+            </defs>
+          </svg>
           <div class="map-card" id="mapCard"></div>
           <div class="map-tip" id="mapTip" hidden></div>
         </div>
@@ -789,7 +829,7 @@
   themeBtns.forEach(function(b){ b.addEventListener('click', function(){ setTheme(b.dataset.themeBtn); try{ localStorage.setItem('nuanshu-theme',b.dataset.themeBtn); }catch(e){} }); });
   var savedTheme;
   try{ savedTheme = localStorage.getItem('nuanshu-theme'); }catch(e){}
-  setTheme(savedTheme || 'dark');
+  setTheme(savedTheme || 'light');
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){
     if(document.querySelector('[data-theme-btn="system"].active')) setTheme('system');
   });
@@ -1590,6 +1630,7 @@
   var mapTip = document.getElementById('mapTip');
   var mapStage = document.getElementById('mapStage');
   var gProv = svgEl('g', {}), gLinks = svgEl('g', {}), gHubs = svgEl('g', {}), gPins = svgEl('g', {}), gLabels = svgEl('g', {});
+  gProv.setAttribute('class', 'map-country');
   [gProv, gLinks, gPins, gHubs, gLabels].forEach(function(g){ mapSvg.appendChild(g); });
 
   var provEls = {};
@@ -1598,6 +1639,7 @@
     var t = svgEl('title', {}); t.textContent = p[0] + (provinceRegion[p[0]] ? ' · ' + dealerName(provinceRegion[p[0]]) : '');
     el.appendChild(t);
     if(provinceRegion[p[0]]){
+      el.style.setProperty('--region', 'url(#' + provinceRegion[p[0]] + ')');
       el.addEventListener('click', function(){ selectRegionFromMap(provinceRegion[p[0]]); });
     }
     gProv.appendChild(el);
@@ -1621,12 +1663,12 @@
     var t = svgEl('text', { x:758, y:534, 'class':'nanhai-label', 'text-anchor':'end' });
     t.textContent = '南海诸岛';
     g.appendChild(t);
-    gProv.appendChild(g);
+    mapSvg.insertBefore(g, gLinks);
   })();
 
   Object.keys(hubs).forEach(function(k){
     var h = hubs[k], xy = mapProject(h.lon, h.lat);
-    gHubs.appendChild(svgEl('rect', { x:xy[0]-3.5, y:xy[1]-3.5, width:7, height:7, transform:'rotate(45 '+xy[0]+' '+xy[1]+')', 'class':'map-hub' }));
+    gHubs.appendChild(svgEl('rect', { x:xy[0]-4, y:xy[1]-4, width:8, height:8, transform:'rotate(45 '+xy[0]+' '+xy[1]+')', 'class':'map-hub' }));
   });
 
   var pinEls = {};
@@ -1659,9 +1701,12 @@
       + '<div class="ts">' + m.city + ' · ' + (m.home ? '业主家庭 · ' + m.devices + ' 台设备' : m.devices + ' 台设备 · 在线 ' + Math.round(m.online*100) + '%') + '</div>'
       + (m.note ? '<div class="ts">' + m.note + '</div>' : '');
     var z = (stageBox.width / mapStage.offsetWidth) || 1; // 宽屏 zoom 放大时，屏幕坐标换算回布局坐标
-    mapTip.style.left = ((box.left - stageBox.left + ox + xy[0]*s) / z) + 'px';
-    mapTip.style.top = ((box.top - stageBox.top + oy + (xy[1]-pinRadius(m.devices))*s) / z) + 'px';
     mapTip.hidden = false;
+    var margin = mapTip.offsetWidth/2 + 6;
+    var x = (box.left - stageBox.left + ox + xy[0]*s) / z;
+    var y = (box.top - stageBox.top + oy + (xy[1]-pinRadius(m.devices))*s) / z;
+    mapTip.style.left = Math.max(margin, Math.min(x, mapStage.offsetWidth - margin)) + 'px';
+    mapTip.style.top = Math.max(mapTip.offsetHeight + 16, y) + 'px';
   }
   function hideMapTip(){ mapTip.hidden = true; }
 
@@ -1814,6 +1859,53 @@
     });
   }
 
+  // 标注优先靠近项目，依次避让相邻点位、南海小图和已排好的标注。
+  function drawPinLabels(items){
+    var occupied = [{x:638, y:370, w:134, h:178}, {x:435,y:503,w:42,h:36}, {x:580,y:417,w:22,h:59}];
+    mapProjects.forEach(function(m){
+      if(pinEls[m.id].classList.contains('dim')) return;
+      var pt = mapProject(m.lon, m.lat);
+      occupied.push({x:pt[0]-13,y:pt[1]-13,w:26,h:26});
+    });
+    if(selectedDealer){
+      var hub = hubs[selectedDealer], center = mapProject(hub.lon, hub.lat);
+      occupied.push({x:center[0]-36,y:center[1]-53,w:72,h:23});
+    }
+    items.forEach(function(m){
+      var pt=mapProject(m.lon,m.lat), x=pt[0], y=pt[1], dir=m.lab==='l' ? -1 : 1;
+      var name = m.name.length > 8 ? m.name.slice(0,7)+'…' : m.name;
+      var w=Math.max(88,name.length*16+20), h=34, d=w/2+22;
+      var offsets=[[dir*d,-24],[dir*d,24],[-dir*d,24],[-dir*d,-24],[0,54],[0,-54],
+        [d,65],[-d,65],[d,-65],[-d,-65],[-d-65,37],[d+65,37],[-d-65,-37],[d+65,-37],
+        [d+22,-110],[-d-22,-110],[0,98],[0,-98],[-d-45,91],[d+45,91]];
+      // 华东沿海、珠三角的点位较密，优先把引线引向外侧。
+      if(selectedDealer && m.lon>121 && m.lat<33) offsets.unshift([d+22,-19]);
+      if(y>445) offsets.unshift([d,56],[-d-62,38]);
+      var pos=offsets.map(function(o){ return {x:x+o[0]-w/2,y:y+o[1]-h/2,w:w,h:h}; }).find(function(b){
+        return b.x>2 && b.y>2 && b.x+w<770 && b.y+h<546 && !occupied.some(function(a){
+          return b.x<a.x+a.w+4 && b.x+w+4>a.x && b.y<a.y+a.h+4 && b.y+h+4>a.y;
+        });
+      });
+      if(!pos) return;
+      occupied.push(pos);
+      var callout = svgEl('g', {'class':'pin-callout '+m.status, 'aria-hidden':'true'});
+      var cx=pos.x+w/2, cy=pos.y+h/2;
+      var k=(pinRadius(m.devices)+2)/Math.hypot(cx-x,cy-y);
+      callout.appendChild(svgEl('line',{x1:x+(cx-x)*k,y1:y+(cy-y)*k,x2:cx,y2:cy}));
+      callout.appendChild(svgEl('rect',{x:pos.x,y:pos.y,width:w,height:h,rx:8}));
+      var shortName=m.city.split('·')[0];
+      var t=svgEl('text',{x:cx,y:cy+5,'class':'pin-label'+(shortName.length<=3?' has-short':''),'text-anchor':'middle'});
+      t.textContent=name;
+      callout.appendChild(t);
+      if(shortName.length<=3){
+        var compact=svgEl('text',{x:cx,y:cy+8,'class':'pin-label compact','text-anchor':'middle'});
+        compact.textContent=shortName;
+        callout.appendChild(compact);
+      }
+      gLabels.appendChild(callout);
+    });
+  }
+
   function renderMap(){
     if(selectedProject){
       var linked = mapProjects.filter(function(x){ return x.projectId===selectedProject; })[0];
@@ -1836,15 +1928,17 @@
     });
     gLinks.innerHTML = '';
     gLabels.innerHTML = '';
+    mapProjects.forEach(function(m){
+      if(pinEls[m.id].classList.contains('dim') || !hubs[m.dealer]) return;
+      var h=hubs[m.dealer], a=mapProject(h.lon,h.lat), b=mapProject(m.lon,m.lat);
+      var dist=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      if(dist<18) return;
+      var mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2-dist*.35;
+      gLinks.appendChild(svgEl('path',{d:'M'+a[0]+' '+a[1]+' Q'+mx+' '+my+' '+b[0]+' '+b[1], 'class':selectedDealer?'map-link':'map-link overview'}));
+    });
     if(selectedDealer){
       var h = hubs[selectedDealer], hxy = mapProject(h.lon, h.lat);
-      mapProjects.filter(function(m){ return m.dealer===selectedDealer; }).forEach(function(m){
-        var xy = mapProject(m.lon, m.lat);
-        if(Math.abs(xy[0]-hxy[0]) + Math.abs(xy[1]-hxy[1]) < 6) return;
-        var mx = (hxy[0]+xy[0])/2, my = (hxy[1]+xy[1])/2 - Math.hypot(xy[0]-hxy[0], xy[1]-hxy[1])*0.25;
-        gLinks.appendChild(svgEl('path', { d:'M'+hxy[0]+' '+hxy[1]+' Q'+mx+' '+my+' '+xy[0]+' '+xy[1], 'class':'map-link' }));
-      });
-      var lbl = svgEl('text', { x:hxy[0], y:hxy[1]-16, 'class':'map-hub-label', 'text-anchor':'middle' });
+      var lbl = svgEl('text', { x:hxy[0], y:hxy[1]-36, 'class':'map-hub-label', 'text-anchor':'middle' });
       lbl.textContent = dealerName(selectedDealer).replace('运营中心','') + '中心';
       gLabels.appendChild(lbl);
     }
@@ -1852,15 +1946,7 @@
       var visible = !pinEls[m.id].classList.contains('dim');
       return visible && (m.id === mapSelected || (!mapSelected && (selectedDealer || m.status === 'critical')));
     });
-    labelled.forEach(function(m){
-      var xy = mapProject(m.lon, m.lat);
-      var off = pinRadius(m.devices) + 5;
-      var t = svgEl('text', m.lab === 'l'
-        ? { x:xy[0] - off, y:xy[1] + 4, 'class':'pin-label', 'text-anchor':'end' }
-        : { x:xy[0] + off, y:xy[1] + 4, 'class':'pin-label' });
-      t.textContent = m.name;
-      gLabels.appendChild(t);
-    });
+    drawPinLabels(labelled);
     renderMapCard();
     renderRegionList();
     renderPendingList();

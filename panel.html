@@ -238,14 +238,45 @@
   .hp-shortcut[aria-pressed="true"]{ background:rgba(255,160,98,0.16); border-color:#ffab70; color:#ffcfaa; }
 
   /* scenes tab */
-  .hp-scene-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
-  @media (max-width:560px){ .hp-scene-grid{ grid-template-columns:1fr; } }
-  .hp-scenecard{ background:#222624; border:1px solid rgba(255,255,255,0.07); border-radius:16px; padding:16px; display:flex; align-items:center; gap:12px; }
-  .hp-scenecard .sci{ width:40px; height:40px; border-radius:12px; background:rgba(255,160,98,0.14); display:flex; align-items:center; justify-content:center; font-size:18px; flex:none; }
-  .hp-scenecard .scn{ font-size:13px; font-weight:600; color:#eef2ec; }
-  .hp-scenecard .scd{ font-size:10.5px; color:#adb5b1; margin-top:3px; }
-  .hp-runbtn{ margin-left:auto; border:1px solid rgba(255,255,255,0.18); background:transparent; color:#dce6e0; padding:7px 13px; border-radius:10px; font-size:11px; cursor:pointer; flex:none; }
-  .hp-runbtn:hover{ background:rgba(255,160,98,0.18); border-color:#ffab70; }
+  .hp-scene-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(10px,1.3cqw,18px) }
+  .hp-scenecard[data-mode="home"]{ --scene:url('images/room-living.webp'); --frame:72% 62% }
+  .hp-scenecard[data-mode="away"]{ --scene:url('images/scene-away.webp'); --frame:78% 57% }
+  .hp-scenecard[data-mode="sleep"]{ --scene:url('images/room-master.webp'); --frame:74% 56% }
+  .hp-scenecard[data-mode="eco"]{ --scene:url('images/scene-eco.webp'); --frame:67% 39% }
+  .hp-scenecard[data-mode="movie"]{ --scene:url('images/scene-movie.webp'); --frame:69% 48% }
+  .hp-scenecard[data-mode="cook"]{ --scene:url('images/scene-cook.webp'); --frame:67% 64% }
+  .hp-scenecard{
+    --inset:clamp(14px,1.8cqw,24px);
+    position:relative; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start;
+    min-height:max(146px,16.2cqw); padding:var(--inset); gap:15px; border:1px solid #ffffff26; border-radius:18px;
+    background:linear-gradient(90deg,#0b0e0db0,transparent 78%),linear-gradient(0deg,#080b0ba6,transparent 58%),
+               var(--scene) var(--frame) / cover #222624;
+    color:#fff; text-shadow:0 1px 5px #0007;
+  }
+  .hp-scenecard .sci,.hp-runbtn{
+    display:inline-flex; justify-content:center; align-items:center; gap:5px; background:#15191685;
+    color:#fff; border:1px solid #ffffff55; border-radius:28px; backdrop-filter:blur(12px);
+  }
+  .hp-scenecard .sci{ width:40px; height:40px }
+  .hp-scenecard .scn{ font-size:clamp(16px,1.7cqw,21px); font-weight:600 }
+  .hp-scenecard .scd{ margin-top:4px; color:#f4f5f3; font-size:clamp(12px,1.13cqw,14px); line-height:1.5; text-wrap:balance }
+  .hp-runbtn{ position:absolute; top:var(--inset); right:var(--inset); min-height:38px; padding:7px 16px; font-size:13px; cursor:pointer }
+  .hp-runbtn:hover{ background:#151916dc; border-color:#fff }
+  .hp-scenecard.is-running{ border-color:var(--warm); box-shadow:inset 0 0 0 1px var(--warm) }
+  .hp-scenecard.is-running .hp-runbtn,.hp-scenecard.is-running .sci{ color:#211607; background:var(--warm); border-color:transparent }
+  @media(min-width:681px){
+    .hp-content[data-page="scenes"]{ display:grid; grid-template-rows:auto 1fr }
+    .hp-scene-grid{ grid-template-rows:repeat(3,1fr) }
+    .hp-scenecard{ min-height:0; gap:4px }
+  }
+  @media(min-width:681px) and (max-width:960px){
+    .hp-scenecard{ --inset:1.6cqw }
+    .hp-scenecard .scn{ font-size:15px }
+    .hp-scenecard .scd{ margin-top:1px }
+  }
+  @media(min-width:381px) and (max-width:680px){
+    .hp-scenecard{ min-height:clamp(146px,21svh,192px) }
+  }
 
   /* data tab */
   .hp-datatabs{ display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
@@ -373,16 +404,21 @@
   .hl-opts{ display:flex; gap:6px; }
   .hs-mini[aria-pressed="true"]{ background:#ffab70; border-color:#ffab70; color:#20160a; font-weight:600; }
   .hs-camgrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
-  .hs-cam{ position:relative; aspect-ratio:16/9; border-radius:12px; border:1px solid rgba(255,255,255,0.1); background: radial-gradient(ellipse at 30% 70%, #3b4a44, #111a16 70%); color:#e8efe9; cursor:pointer; overflow:hidden; font-family:inherit; }
-  .hs-cam::before{ content:""; position:absolute; left:14%; right:14%; bottom:18%; height:30%; border-radius:4px 4px 0 0; background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.02)); }
-  .hs-cam.off{ background:#0d1411; }
-  .hs-cam.off::before{ display:none; }
-  .hs-cam .rec{ position:absolute; top:7px; left:9px; font-size:9px; color:#ff6a5a; font-weight:700; }
-  .hs-cam .ts{ position:absolute; top:7px; right:9px; font-size:9px; font-family: var(--font-mono); opacity:0.8; }
-  .hs-cam .zn{ position:absolute; bottom:7px; left:9px; font-size:10.5px; }
-  .hs-cam .pw{ position:absolute; bottom:6px; right:8px; width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:9px; background:#ffab70; color:#20160a; }
-  .hs-cam.off .pw{ background:transparent; border:1px solid rgba(255,255,255,0.2); color:#adb5b1; }
-  .hs-cam .offtxt{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:10.5px; color:#a3ada7; }
+  .hs-cam{ position:relative; aspect-ratio:16/9; border-radius:12px; border:1px solid #ffffff26;
+    background:#0d1411; color:white; cursor:pointer; overflow:hidden; font-family:inherit }
+  .hs-cam[data-hs-cam="cam1"]{ --feed:url('images/cam-entry.webp') }
+  .hs-cam[data-hs-cam="cam2"]{ --feed:url('images/cam-living.webp') }
+  .hs-cam[data-hs-cam="cam3"]{ --feed:url('images/cam-garage.webp') }
+  .hs-cam[data-hs-cam="cam4"]{ --feed:url('images/cam-garden.webp') }
+  .hs-cam:not(.off){ background:linear-gradient(#080d0dc9,transparent 35% 56%,#080d0de6),var(--feed) center/cover }
+  .hs-cam .rec,.hs-cam .ts,.hs-cam .zn,.hs-cam .pw{ position:absolute; text-shadow:0 1px 3px #0009 }
+  .hs-cam .rec{ top:7px; left:9px; font-size:10px; display:flex; align-items:center; gap:4px }
+  .hs-cam .rec::before{ content:""; width:6px; height:6px; border-radius:50%; background:#ff7054 }
+  .hs-cam .ts{ top:7px; right:9px; font:10px var(--font-mono) }
+  .hs-cam .zn{ bottom:9px; left:9px; font-size:12px; font-weight:500 }
+  .hs-cam .pw{ bottom:6px; right:8px; width:23px; height:23px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--warm); color:#20160a }
+  .hs-cam.off .pw{ background:transparent; border:1px solid #ffffff42; color:#adb5b1 }
+  .hs-cam .offtxt{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:6px; font-size:11px; color:#b9c0bc }
   .hs-ct{ padding:9px 0; border-bottom:1px solid rgba(255,255,255,0.07); }
   .hs-ct:last-child{ border-bottom:none; }
   .hs-cthead{ display:flex; align-items:center; justify-content:space-between; font-size:11.5px; color:#dce6e0; margin-bottom:7px; }
@@ -428,17 +464,9 @@
   .hp-tick-lbl{ font-size:11px }
   .hp-autobtn{ width:54px }
   .hp-fanrow input{ min-width:60px }
-  .hp-roomtab,.hp-dtab,.hp-runbtn,.hs-mini,.hs-tog,.hp-faq-q{ font-size:13px; padding:9px 14px }
-  .hp-scenecard{ flex-wrap:wrap; min-height:13cqw; padding:2cqw; flex-direction:column; justify-content:center; align-items:flex-start; gap:16px; position:relative }
-  .hp-scenecard .scn{ font-size:16px }
-  .hp-scenecard .scd,.hs-sub,.hp-devinfo dl,.hp-maint-row,.hp-setrow,.hp-metercell .ml,.hp-faq-a,.hp-ds{ font-size:12px }
-  .hp-scenecard .sci{ border-radius:100%; color:var(--warm) }
-  .hp-scenecard .hp-runbtn{ position:absolute; top:2cqw; right:2cqw; border-radius:34px }
-  .hp-scenecard.is-running{ background:#483428; border-color:#ffad7055 }
-  .hp-scenecard.is-running .hp-runbtn{ color:var(--warm); border-color:currentColor }
+  .hp-roomtab,.hp-dtab,.hs-mini,.hs-tog,.hp-faq-q{ font-size:13px; padding:9px 14px }
+  .hs-sub,.hp-devinfo dl,.hp-maint-row,.hp-setrow,.hp-metercell .ml,.hp-faq-a,.hp-ds{ font-size:12px }
   .hs-cthead svg{ vertical-align:middle; margin-right:6px }
-  .hs-cam[data-hs-cam=cam2]:not(.off){ background:linear-gradient(#10131255,transparent,#10131299),url("images/room-living.webp") center/cover }
-  .hs-cam[data-hs-cam=cam2]::before{ display:none }
   .hp-setrow,.hl-opts{ flex-wrap:wrap }
   .hp-idle{ background:linear-gradient(90deg,#14121099,transparent 65%),linear-gradient(0deg,#100e0df7,transparent 68%),url("images/room-master.webp") 65% 50%/cover; overflow-y:auto }
   .hl-mid{ align-items:start }
@@ -471,9 +499,7 @@
     .hp-roomtab,.hp-dtab,.hs-mini,.hs-tog{ font-size:12px; padding:8px 12px }
     .hp-modebtn{ font-size:11px; padding:7px }
     .hp-shortcut{ padding:9px; font-size:12px }
-    .hp-scene-grid{ grid-template-columns:1fr 1fr }
-    .hp-scenecard{ padding:14px; justify-content:start }
-    .hp-scenecard .hp-runbtn{ top:14px; right:14px; padding:7px 12px }
+    .hp-scenecard .hp-runbtn{ min-height:35px; padding:7px 12px }
     .hp-scenecard .sci{ width:34px; height:34px }
     .hp-scenecard .sci svg{ width:18px }
   }
@@ -873,7 +899,7 @@
     '<div class="hp-backbar"><button type="button" class="hp-backbtn" id="hpBack" aria-label="返回首页">'+NSIcon("chevron-left",16)+'</button><div class="hp-floortabs">'+floortabs+'</div></div>'+
     '<div class="hp-roomtabs" style="margin-bottom:14px;">'+roomtabs+'</div>'+
     '<div class="hp-detail">'+
-      '<div class="hp-roomphoto" style="--photo:url(images/room-'+(key==='living'?'living':['master','elder','kids'].includes(key)?'master':'study')+'.webp)">'+
+      '<div class="hp-roomphoto" style="--photo:url(images/'+(r.key==='cinema'?'scene-movie':'room-'+r.key)+'.webp)">'+
         '<div class="hp-stat-tile"><div class="sv mono">'+r.temp.toFixed(1)+'℃</div><div class="sl">房间温度</div></div>'+
         '<div class="hp-stat-tile"><div class="sv mono">'+r.humidity+'%</div><div class="sl">房间湿度</div></div>'+
       '</div>'+
@@ -931,8 +957,8 @@
     return '<div class="hp-sectitle"><h3>全屋场景</h3><span class="home-sub">与业主小程序同步</span></div><div class="hp-scene-grid">'+
       scenes.map(function(s){
         var active = hvac.active() === s.key;
-        return '<div class="hp-scenecard'+(active?' is-running':'')+'"><div class="sci">'+NSIcon(icons[s.key],22)+'</div><div><div class="scn">'+s.label+'模式</div><div class="scd">'+s.desc+'</div></div>'+
-          '<button type="button" class="hp-runbtn" data-scene="'+s.key+'" aria-pressed="'+active+'">'+(active?'已启用':'执行')+'</button></div>';
+        return '<div class="hp-scenecard'+(active?' is-running':'')+'" data-mode="'+s.key+'"><div class="sci">'+NSIcon(icons[s.key],22)+'</div><div><div class="scn">'+s.label+'模式</div><div class="scd">'+s.desc+'</div></div>'+
+          '<button type="button" class="hp-runbtn" data-scene="'+s.key+'" aria-label="执行'+s.label+'模式" aria-pressed="'+active+'">'+(active?NSIcon('check',15)+'已启用':'执行')+'</button></div>';
       }).join('') + '</div>';
   }
   function bindScenes(){
@@ -1325,9 +1351,9 @@
           + '<button type="button" class="hs-mini'+(x.d.alarm ? ' solid' : '')+'" data-hs-alarm="'+x.kind+':'+x.d.id+'">'+(x.d.alarm ? '解除' : '模拟报警')+'</button></div>';
       }).join('');
     var cams = SH.cameras.map(function(c){
-      return '<button type="button" class="hs-cam'+(c.on ? '' : ' off')+'" data-hs-cam="'+c.id+'" aria-pressed="'+c.on+'">'
-        + (c.on ? '<span class="rec">● REC</span><span class="ts">'+shNow()+'</span>' : '<span class="offtxt">隐私模式</span>')
-        + '<span class="zn">'+c.zone+'</span><span class="pw">'+NSIcon('power',12)+'</span></button>';
+      return '<button type="button" class="hs-cam'+(c.on ? '' : ' off')+'" data-hs-cam="'+esc(c.id)+'" aria-label="'+esc(c.zone)+'摄像头" aria-pressed="'+c.on+'">'
+        + (c.on ? '<span class="rec">模拟</span><span class="ts">'+shNow()+'</span>' : '<span class="offtxt">'+NSIcon('lock',13)+'隐私模式</span>')
+        + '<span class="zn">'+esc(c.zone)+'</span><span class="pw">'+NSIcon('power',13)+'</span></button>';
     }).join('');
     var curtains = SH.curtains.map(function(c){
       return '<div class="hs-ct"><div class="hs-cthead"><span>'+NSIcon('blinds',16)+' '+c.zone+'窗帘</span>'

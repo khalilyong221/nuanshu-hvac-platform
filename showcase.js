@@ -92,9 +92,10 @@
   const sets = {
     access: [['app-access','服务商访问权限'], ['app-report','月度健康报告']],
     service: [['panel-service','面板预约维修'], ['console-order','服务工单详情']],
-    home: [['app-smart','智能家居'], ['panel-lock','面板锁屏']]
+    home: [['app-smart','分区摄像头'], ['panel-scenes','全屋场景']]
   };
-  const slides = [...Object.values(sets).flat(), ['console-monitor','设备监测'], ['app-login','业主登录'],
+  const slides = [...Object.values(sets).flat(), ['panel-smart','安防与家居'], ['app-kids','儿童房温控'],
+    ['panel-lock','面板锁屏'], ['console-monitor','设备监测'], ['app-login','业主登录'],
     ['app','业主首页'], ['panel','墙面面板'], ['console','项目总览']];
   let index = 0, group = 'access';
   const gallery = $('#gallery');

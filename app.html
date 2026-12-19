@@ -62,9 +62,11 @@
   [hidden]{ display:none!important; }
   @media(prefers-reduced-motion:reduce){ *{ animation-duration:.001ms!important; transition-duration:.001ms!important; }}
   .shell{ display:grid; grid-template-columns:minmax(0,1fr) clamp(490px,42vw,670px); height:100vh; height:100dvh; }
-  .interior{ position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:space-between; background:#2d2925 url('images/room-living.webp') 70% center/cover no-repeat; color:#fff; padding:clamp(25px,3.3vw,58px) clamp(30px,4.2vw,82px); }
-  .interior[data-room="master"]{ background-image:url('images/room-master.webp'); }
-  .interior[data-room="study"]{ background-image:url('images/room-study.webp'); }
+  .interior,.rd-stats{ --room-image:url('images/room-living.webp'); }
+  :is(.interior,.rd-stats)[data-room="master"]{ --room-image:url('images/room-master.webp'); }
+  :is(.interior,.rd-stats)[data-room="kids"]{ --room-image:url('images/room-kids.webp'); }
+  :is(.interior,.rd-stats)[data-room="study"]{ --room-image:url('images/room-study.webp'); }
+  .interior{ position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:space-between; background:#2d2925 var(--room-image) 70% center/cover no-repeat; color:#fff; padding:clamp(25px,3.3vw,58px) clamp(30px,4.2vw,82px); }
   .interior::before{ content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg,#15140f66,transparent 28%,transparent 45%,#13120eee),linear-gradient(100deg,#0c0c0a40,transparent 70%); }
   .interior-head,.interior-links,.brandmark,.ambient,.ambient span{ display:flex; align-items:center; }
   .interior-head{ gap:18px; justify-content:space-between; }
@@ -107,11 +109,17 @@
   .home-hero{ position:relative; isolation:isolate; border-radius:var(--radius-l); padding:18px; color:#fff; margin:0 0 12px; background:#163d36; --accent:#ffab6d; }
   .home-hero[data-mode="cool"]{ --accent:#9ce1ff; }
   .home-hero[data-mode="dry"],.home-hero[data-mode="fan"]{ --accent:#a9ecd7; }
+  .home-hero[data-on="false"]{ --accent:#c8cfcd; }
+  .home-hero[data-on="false"] .dial>svg{ opacity:.5; }
   .home-hero::before{ content:''; position:absolute; z-index:-1; inset:0; background:radial-gradient(ellipse at 90% 10%,#427a68,transparent 80%),linear-gradient(115deg,#17362f,#102822); border-radius:inherit; }
   .home-hero .roomnow,.roomnow b,.roomnow span{ display:flex; align-items:center; }
   .home-hero .roomnow{ gap:10px; font-size:12px; color:#fffd; }
-  .roomnow b{ margin-right:auto; font-size:15px; color:white; gap:7px; }
+  .roomnow b{ font-size:15px; color:white; gap:7px; }
   .roomnow span{ gap:4px; }
+  .home-power{ margin-left:auto; display:inline-flex; align-items:center; justify-content:center; gap:6px; flex-shrink:0; padding:0 14px; min-height:40px; border:0; border-radius:24px; font-size:13px; font-weight:600; background:#fff; color:#17382f; cursor:pointer; }
+  .home-power[aria-pressed="true"]{ color:#15211c; background:var(--accent); }
+  .home-power:focus-visible{ outline-color:#fff; outline-offset:3px; }
+  .home-power:hover{ filter:brightness(1.08); }
   .gauge-wrap{ display:flex; align-items:center; justify-content:space-evenly; gap:7px; margin:6px 0; }
   .dial{ width:min(63%,198px); position:relative; text-align:center; line-height:1; }
   .dial svg{ width:100%; height:auto; }
@@ -443,14 +451,16 @@
   .sh-mini.solid{ background: var(--critical); border-color: var(--critical); color: #fff; }
   .sh-camgrid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .sh-cam{ background: var(--surface-raised); border:1px solid var(--border); border-radius: var(--radius-m); overflow:hidden; }
-  .sh-camview{ position:relative; aspect-ratio: 16/10; background: radial-gradient(ellipse at 30% 70%, #3b4a44, #1a2420 70%); color:#e8efe9; }
-  .sh-cam:not(.off) .sh-camview::before{ content:""; position:absolute; width:25%; height:37%; left:37.5%; top:31.5%; border:1px solid #ffffff36; border-radius:9px; }
-  .sh-cam:nth-child(2):not(.off) .sh-camview{ background:linear-gradient(#1119,transparent,#111a),url('images/room-living.webp') 66% center/cover; }
-  .sh-cam.off .sh-camview{ background:#1c1f1e; }
-  .sh-cam.off .sh-camview::before{ display:none; }
-  .sh-camview .rec{ position:absolute; top:6px; left:7px; font-size:9px; color:#ff6a5a; font-weight:700; }
-  .sh-camview .ts{ position:absolute; top:6px; right:7px; font-size:9px; opacity:0.8; }
-  .sh-camview .zn{ position:absolute; bottom:5px; left:7px; font-size:10px; opacity:0.85; }
+  .sh-camview{ position:relative; aspect-ratio:16/10; background:#1c1f1e; color:white; }
+  .sh-cam[data-camera="cam1"]{ --feed:url('images/cam-entry.webp'); }
+  .sh-cam[data-camera="cam2"]{ --feed:url('images/cam-living.webp'); }
+  .sh-cam[data-camera="cam3"]{ --feed:url('images/cam-garage.webp'); }
+  .sh-cam[data-camera="cam4"]{ --feed:url('images/cam-garden.webp'); }
+  .sh-cam:not(.off) .sh-camview{ background:linear-gradient(#090f10ba,transparent 38%,transparent 60%,#090f10b8),#17201e var(--feed,none) center/cover; text-shadow:0 1px 3px #111; }
+  .sh-camview .rec{ position:absolute; top:6px; left:7px; display:flex; align-items:center; gap:4px; font-size:10px; }
+  .sh-camview .rec::before{ content:''; width:6px; height:6px; border-radius:50%; background:#ff775d; }
+  .sh-camview .ts{ position:absolute; top:6px; right:7px; font-size:10px; }
+  .sh-camview .zn{ position:absolute; bottom:5px; left:7px; font-size:11px; }
   .sh-camview .offtxt{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:10.5px; color:#8a938f; }
   .sh-camfoot{ display:flex; align-items:center; justify-content:space-between; padding:7px 9px; font-size:11px; }
   /* 窗帘开合长条：从关滑到开，不显示数值 */
@@ -495,9 +505,7 @@
   .rd-head .backbtn{ border:none; font-size:23px; width:36px; height:36px; }
   .chev,.fold-chev{ font-size:20px; }
   .page-title{ font-size:23px; margin:0 0 16px; font-weight:600; letter-spacing:-.03em; }
-  .rd-stats{ gap:0; background:linear-gradient(110deg,#18221eeb,#26312bad),url('images/room-living.webp') center 70%/cover; border-radius:20px; padding:20px 0; }
-  .rd-stats[data-room="master"]{ background-image:linear-gradient(105deg,#110f0daf,#191b19ad),url('images/room-master.webp'); }
-  .rd-stats[data-room="study"]{ background-image:linear-gradient(105deg,#110f0daf,#191b19ad),url('images/room-study.webp'); }
+  .rd-stats{ gap:0; background:linear-gradient(105deg,#110f0daf,#191b19ad),#19302a var(--room-image) center 65%/cover; border-radius:20px; padding:20px 0; }
   .rd-stat{ border:none; border-radius:0; box-shadow:none; color:white; background:none; }
   .rd-stat+.rd-stat{ border-left:1px solid #fff3; }
   .rd-stat .l{ font-size:12px; color:#fffd; }
@@ -541,12 +549,20 @@
     .lg-logo svg{ width:38px; height:38px; }
     .phone:has(.logged-out) .phone-status{ border:none; }
     .home-hero::before{ background:linear-gradient(105deg,#13120cd4,#151d19a3),url('images/room-living.webp') 72% 67%/cover; }
+    .rd-stats{
+      min-height:clamp(142px,27svh,270px); padding:0 0 14px; align-items:end;
+      background:linear-gradient(0deg,#0a100ff2,transparent 60%),#19302a var(--room-image) 67% center/cover;
+    }
+    .rd-stat{ padding:0 8px; text-shadow:0 1px 5px #0007 }
+    .rd-stat .v{ font-size:27px }
     .screen-body{ scrollbar-width:none; }
     .mode-chip{ min-height:40px; }
   }
   @media(max-width:375px){
     .home-hero{ padding:14px; }
     .home-hero .roomnow{ gap:6px; }
+    .roomnow .actual-label{ display:none; }
+    .home-power{ padding:0 11px; }
     .gauge-num{ font-size:35px; }
     .dial-copy{ gap:4px; }
     .gauge-wrap .roundbtn{ width:37px; height:37px; }
@@ -964,8 +980,8 @@
         + '<button type="button" class="sh-mini'+(x.d.alarm ? ' solid' : '')+'" data-sh-alarm="'+x.kind+':'+x.d.id+'">'+(x.d.alarm ? '解除报警' : '模拟报警')+'</button></div>';
     }).join('');
     var cams = SH.cameras.map(function(c){
-      return '<div class="sh-cam'+(c.on ? '' : ' off')+'"><div class="sh-camview">'
-        + (c.on ? '<span class="rec">● REC</span><span class="ts mono">'+shNow()+'</span>' : '<span class="offtxt">隐私模式 · 已关闭</span>')
+      return '<div class="sh-cam'+(c.on ? '' : ' off')+'" data-camera="'+esc(c.id)+'"><div class="sh-camview">'
+        + (c.on ? '<span class="rec">模拟</span><span class="ts mono">'+shNow()+'</span>' : '<span class="offtxt">隐私模式 · 已关闭</span>')
         + '<span class="zn">'+c.zone+'</span></div>'
         + '<div class="sh-camfoot"><span>'+c.zone+'摄像头</span>'+shSwitch('data-sh-cam', c.id, c.on, c.zone+'摄像头')+'</div></div>';
     }).join('');
@@ -1834,8 +1850,9 @@
     var selectedScene = scenes.find(function(s){ return s.key === hvac.active(); });
     return homeBarHtml(home) + accessBannerHtml(home) + shAlarmBanner()
       + '<div class="weather-card">'+NSIcon('cloud-sun',16)+'<span>'+loc+'室外 12℃</span> · <span>湿度 79%</span><span class="tag warn">PM2.5 142 · 中度污染</span></div>'
-      + '<div class="home-hero" data-mode="'+room.mode+'">'
-      + '<div class="roomnow" id="roomNowTxt"><b>'+NSIcon('sofa',19)+' 客厅</b><span>'+NSIcon('thermometer',16)+' 实测 '+room.temp.toFixed(1)+'℃</span><span>'+NSIcon('droplet',15)+' '+room.humidity+'%</span></div>'
+      + '<div class="home-hero" data-mode="'+room.mode+'" data-on="'+room.on+'">'
+      + '<div class="roomnow" id="roomNowTxt"><b>'+NSIcon('sofa',19)+' 客厅</b><span>'+NSIcon('thermometer',16)+'<span class="actual-label">实测</span>'+room.temp.toFixed(1)+'℃</span><span>'+NSIcon('droplet',15)+' '+room.humidity+'%</span>'
+      + '<button type="button" id="homePower" class="home-power" aria-pressed="'+room.on+'" aria-label="客厅温控电源">'+NSIcon('power',18)+(room.on?'关机':'开机')+'</button></div>'
       + '<div class="gauge-wrap">'
       + '<button class="roundbtn" id="tempDown" aria-label="降低设定温度">'+NSIcon('minus',21)+'</button>'
       + '<div class="dial"><svg viewBox="0 0 200 168" fill="none" aria-hidden="true">'
@@ -1900,6 +1917,10 @@
         });
       });
       updateGauge();
+      document.getElementById('homePower').addEventListener('click', function(){
+        changeRoom('living', {on:!rooms[0].on});
+        document.getElementById('homePower').focus({preventScroll:true});
+      });
       document.getElementById('tempUp').addEventListener('click', function(){ changeRoom('living', {target:rooms[0].target+0.5}); });
       document.getElementById('tempDown').addEventListener('click', function(){ changeRoom('living', {target:rooms[0].target-0.5}); });
     }

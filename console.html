@@ -1,3 +1,5 @@
+<!doctype html>
+<html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>暖枢云控</title>
@@ -19,87 +21,40 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjQgNjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMxNzNmMzciLz48cGF0aCBkPSJNMTcuOSA0Ni4xQTIwIDIwIDAgMSAxIDQ2LjEgNDYuMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmM2NDU3IiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNy45IDQ2LjFBMjAgMjAgMCAxIDEgNDkuMyAyMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjRiODYwIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjQ5LjMiIGN5PSIyMiIgcj0iMy40IiBmaWxsPSIjZmZmMGNmIi8+PHBhdGggZD0iTTMyIDIxLjUgNDIgMjkuNXYxMWEyIDIgMCAwIDEtMiAySDI0YTIgMiAwIDAgMS0yLTJ2LTExWiIgZmlsbD0iI2YzZTNiNSIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzUiIHI9IjMuNCIgZmlsbD0iI2UzOWIzYyIvPjwvc3ZnPg==">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-  /* ============ design tokens (shared across 暖枢 NUANSHU 三端) ============ */
-  /* 深蓝数据大屏为默认外观；切换到浅色时使用淡蓝浅色版 */
-  /* 变量**命名**与 app.html / panel.html 一致，但取值是独立的深蓝主题：
-     两套主题（中控台深蓝 / 端点暖米）不能合并成一份共享 CSS，详见 app.html 顶部注释。 */
-  :root{
-    --surface: #050f26;
-    --surface-raised: #0b1c40;
-    --surface-sunken: #0a1835;
-    --surface-inset: #07132d;
-    --ink: #e3eeff;
-    --ink-muted: #9db2d8;
-    --ink-faint: #6b81aa;
-    --border: #1b3669;
-    --border-strong: #2b5192;
-    --brass: #3d8bff;
-    --brass-ink: #d3e4ff;
-    --brass-soft: #153571;
-    --brass-soft-ink: #d3e4ff;
-    --frost: #4cd3ff;
-    --frost-soft: #0e2d52;
-    --good: #39d98f;
-    --good-soft: #0d3534;
-    --warn: #ffc247;
-    --warn-soft: #3a2f12;
-    --critical: #ff6a5a;
-    --critical-soft: #3f1a22;
-    --cat1: #3d8bff;
-    --cat2: #4cd3ff;
-    --cat3: #b48cff;
-    --cat4: #7fdc6a;
-    --cat5: #ffb35c;
-    --shadow-soft: 0 0 0 1px rgba(61,139,255,0.06), 0 10px 26px -14px rgba(0,0,0,0.7);
-    --shadow-raised: 0 0 0 1px rgba(61,139,255,0.18), 0 0 28px -6px rgba(61,139,255,0.35);
-    --map-land: #0f2550;
-    --map-land-covered: #163a78;
-    --map-land-hover: #21509c;
-    --map-edge: #050f26;
-    --font-display: 'Oswald', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-    --font-body: 'IBM Plex Sans', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-    --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
-    --radius-s: 8px;
-    --radius-m: 14px;
-    --radius-l: 18px;
-    --on-accent: #ffffff;
+  /* 暖枢云控 | 日间与夜间主题 */
+  :root {
+    color-scheme: dark;
+    --surface:#101615; --surface-raised:#18201f; --surface-sunken:#1e2928; --surface-inset:#121a19;
+    --ink:#f1f5f3; --ink-muted:#b3c2bc; --ink-faint:#92a5a0; --border:#2b3634; --border-strong:#42534e;
+    --brass:#83e1bd; --brass-ink:#8deac8; --brass-soft:#203e35; --brass-soft-ink:#b2f1d9;
+    --frost:#89d6cc; --frost-soft:#223f3c;
+    --good:#65d8ab; --good-soft:#203c33; --warn:#f4b360; --warn-soft:#423422; --critical:#ff816d; --critical-soft:#412b27;
+    --cat1:var(--brass); --cat2:#89bdd6; --cat3:#bfa8e8; --cat4:#d9db8e; --cat5:#f4b360;
+    --shadow-soft:none; --shadow-raised:0 12px 32px #02080744;
+    --map-land:#233331; --map-land-covered:#30564c; --map-land-hover:#477d6a; --map-active:#447b66;
+    --map-edge:#162d26; --map-dot:#73968425; --map-label:#d0e3d8;
+    --font-body:'IBM Plex Sans','PingFang SC','Microsoft YaHei',sans-serif;
+    --font-display:var(--font-body); --font-mono:'IBM Plex Mono','Microsoft YaHei',monospace;
+    --radius-s:6px; --radius-m:9px; --radius-l:12px;
+    --on-accent:#0b3023;
+    --gap:clamp(12px,1vw,18px);
+    --pad:clamp(14px,1.65vw,32px);
   }
-  :root[data-theme="light"]{
-    --surface: #e9f0f8;
-    --surface-raised: #ffffff;
-    --surface-sunken: #e3ebf4;
-    --surface-inset: #d5e1ee;
-    --ink: #14202e;
-    --ink-muted: #4e6073;
-    --ink-faint: #8a9aac;
-    --border: #d3deea;
-    --border-strong: #b4c5d8;
-    --brass: #1f6fe0;
-    --brass-ink: #134a9a;
-    --brass-soft: #d6e6fb;
-    --brass-soft-ink: #134a9a;
-    --frost: #0f7fa8;
-    --frost-soft: #d3eef7;
-    --good: #2c7a4b;
-    --good-soft: #d7ead9;
-    --warn: #a4720a;
-    --warn-soft: #f2e0b3;
-    --critical: #a63a24;
-    --critical-soft: #f4d9cd;
-    --cat1: #1f6fe0;
-    --cat2: #0f7fa8;
-    --cat3: #7a4778;
-    --cat4: #5c7530;
-    --cat5: #b86a16;
-    --shadow-soft: 0 1px 2px rgba(20,40,70,0.06), 0 6px 18px -8px rgba(20,50,90,0.20);
-    --shadow-raised: 0 4px 10px rgba(20,40,70,0.10), 0 16px 40px -12px rgba(20,50,90,0.30);
-    --map-land: #dde7f2;
-    --map-land-covered: #c7d7e9;
-    --map-land-hover: #afc4dc;
-    --map-edge: #ffffff;
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --surface:#f1f3f0; --surface-raised:#fff; --surface-sunken:#f2f5f2; --surface-inset:#eaf0ec;
+    --ink:#172522; --ink-muted:#455e55; --ink-faint:#61736d; --border:#e1e7e2; --border-strong:#b5c6be;
+    --brass:#16654f; --brass-ink:#215c4a; --brass-soft:#deeee6; --brass-soft-ink:#154534; --frost:#18655c; --frost-soft:#dbeceb;
+    --good:#14835b; --good-soft:#dff3eb; --warn:#af6a10; --warn-soft:#fff0d9; --critical:#c33f2a; --critical-soft:#fde9e4;
+    --cat2:#36748e; --cat3:#8761a3; --cat4:#6a7d34; --cat5:#bf7620;
+    --map-land:#e2e8e2; --map-land-covered:#b4d5c5; --map-land-hover:#87beab; --map-active:#84c1a8;
+    --map-edge:#ffffff; --map-dot:#254a441e; --map-label:#1b3e35;
+    --on-accent:#fff; --shadow-soft:0 2px 3px #1b463606; --shadow-raised:0 12px 32px #19332a22;
   }
-
-
+  html, body{ margin:0; padding:0; }
+  body{ font-variant-numeric:tabular-nums; }
+  *{scrollbar-color:var(--border-strong) transparent; scrollbar-width:thin;}
+  [data-ns-icon],.ns-icon{ display:inline-flex; align-items:center; flex-shrink:0; vertical-align:middle; }
   *{ box-sizing: border-box; }
   body{ background: var(--surface); color: var(--ink); font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
   h1,h2,h3{ font-family: var(--font-display); text-wrap: balance; }
@@ -111,83 +66,45 @@
   [hidden]{ display:none !important; }
   @media (prefers-reduced-motion: reduce){ *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; } }
 
-  /* 大屏铺满整个窗口；宽屏下整体等比放大，避免内容显得过小 */
-  .shell{ --ui-scale: 1; width:100%; margin: 0 auto; padding: 20px clamp(16px, 1.8vw, 36px) 64px; zoom: var(--ui-scale); }
-  @media (min-width: 1800px){ .shell{ --ui-scale: 1.12; } }
-  @media (min-width: 2400px){ .shell{ --ui-scale: 1.3; } }
-  @media (min-width: 3200px){ .shell{ --ui-scale: 1.6; } }
-
-  .nameplate{
-    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap: wrap;
-    background: linear-gradient(155deg, var(--surface-raised), var(--surface-sunken));
-    border: 1px solid var(--border); border-radius: var(--radius-l); padding: 18px 24px;
-    box-shadow: var(--shadow-soft); position: relative; overflow: hidden;
+  /* Navigation */
+  .shell{ --ui-scale:1; padding:0 var(--pad) var(--pad); zoom: var(--ui-scale); }
+  @media(min-width:1850px) and (min-height:940px){ .shell{ --ui-scale:1.1; } }
+  @media(min-width:2400px) and (min-height:1240px){ .shell{ --ui-scale:1.35; } }
+  @media(min-width:3200px) and (min-height:1600px){ .shell{ --ui-scale:1.7; } }
+  .nameplate{ display:flex; align-items:center; justify-content:space-between; gap:18px; margin:0 calc(-1 * var(--pad)) var(--gap); padding:0 var(--pad); border-bottom:1px solid var(--border); background:var(--surface-raised); }
+  .nameplate-left{ display:flex; align-items:center; gap:clamp(20px,3vw,56px); }
+  .brandmark{ display:flex; align-items:center; gap:11px; color:var(--ink); text-decoration:none; }
+  .brand-badge, .brand-badge svg{ display:block; width:36px; height:36px; }
+  .brand-text .name{ font-size:17px; font-weight:600; letter-spacing:1px; line-height:1; }
+  .brand-text .sub{ font-size:10px; color:var(--ink-muted); margin-top:5px; letter-spacing:.18em; font-weight:500; }
+  .nameplate-right,.theme-toggle,.status-chip,.section-tabs{ display:flex; align-items:center; }
+  .nameplate-right{ gap:20px; }
+  .section-tabs{ gap:clamp(12px,1.9vw,34px); }
+  .section-tab,.ext-link{ display:flex; align-items:center; gap:8px; background:none; color:var(--ink-muted); border:0; padding:0 1px; cursor:pointer; position:relative; font-size:14px; height:64px; white-space:nowrap; text-decoration:none; }
+  .section-tab[aria-selected="true"]{ color:var(--brass); font-weight:600; }
+  .section-tab[aria-selected="true"]::after{ content:""; position:absolute; inset:auto 0 0; height:3px; border-radius:2px; background:currentColor; }
+  .section-tab:hover,.ext-link:hover{ color:var(--brass); }
+  .badge{ font:500 11px/18px var(--font-body); text-align:center; min-width:18px; padding:0 4px; border-radius:9px; color:var(--critical); background:var(--critical-soft); }
+  .status-chip{ gap:10px; font-size:12px; color:var(--ink-muted); }
+  .dot{ display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--good); box-shadow:0 0 0 4px var(--good-soft); }
+  .theme-toggle{ gap:2px; padding-left:18px; border-left:1px solid var(--border); }
+  .theme-toggle button{ display:grid; place-items:center; height:32px; width:32px; border:none; border-radius:7px; color:var(--ink-faint); background:none; cursor:pointer; }
+  .theme-toggle .active,.theme-toggle button:hover{ color:var(--brass); background:var(--brass-soft); }
+  .btn.primary, .chip[aria-pressed="true"], .step.done .sc, .step.active .sc{ color:var(--on-accent); }
+  @media(max-width:1130px){ .nameplate-right{ gap:10px; } .status-chip{ display:none; } .theme-toggle{ border:none; padding:0; } }
+  @media(max-width:910px){
+    .nameplate{ display:grid; grid-template-columns:1fr auto; gap:6px; padding-top:12px; }
+    .nameplate-left{ display:contents; }
+    .nameplate-right{ grid-area:1 / 2; }
+    .section-tabs{ grid-area:2 / 1 / 3 / 3; justify-content:space-between; }
+    .section-tab,.ext-link{ height:46px; font-size:13px; gap:5px; }
   }
-  .nameplate::before{
-    content:""; position:absolute; inset:0;
-    background: repeating-linear-gradient(115deg, rgba(147,100,31,0.05) 0 2px, transparent 2px 26px);
-    pointer-events:none;
+  @media(max-width:640px){
+    .section-tabs{ gap:2px; }
+    .section-tab,.ext-link{ flex-direction:column; height:auto; padding:7px 4px 10px; font-size:12px; gap:4px; }
+    .section-tab .badge{ position:absolute; left:58%; top:0; font-size:10px; }
+    .ext-link i:last-child{ display:none; }
   }
-  .brandmark{ display:flex; align-items:center; gap:14px; position:relative; }
-  .brand-badge{
-    width:46px; height:46px; border-radius:12px;
-    background: conic-gradient(from 220deg, var(--frost), var(--brass), var(--frost));
-    display:flex; align-items:center; justify-content:center;
-    box-shadow: inset 0 0 0 3px var(--surface-raised), var(--shadow-soft); flex: none;
-  }
-  .brand-badge svg{ width:100%; height:100%; display:block; }
-  .brand-badge{ background:none; box-shadow: var(--shadow-soft); overflow:hidden; } /* 图标「温控环」自带底色 */
-
-  .brand-text .name{ font-size: 22px; font-weight:600; letter-spacing:0.5px; line-height:1.1; }
-  .brand-text .sub{ font-size:12.5px; color: var(--ink-muted); letter-spacing:0.4px; margin-top:3px; }
-  .nameplate-right{ display:flex; align-items:center; gap:10px; position:relative; flex-wrap:wrap; }
-  .status-chip{ display:flex; align-items:center; gap:7px; background: var(--surface-raised); border:1px solid var(--border); padding: 7px 12px; border-radius: 999px; font-size:12.5px; color:var(--ink-muted); box-shadow: var(--shadow-soft); }
-  .dot{ width:7px; height:7px; border-radius:50%; background:var(--good); flex:none; }
-  .dot.pulse{ animation: pulse 2.2s ease-in-out infinite; }
-  @keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:0.35; } }
-  .theme-toggle{ display:flex; align-items:center; gap:6px; background: var(--surface-raised); border:1px solid var(--border); border-radius:999px; padding:5px; box-shadow: var(--shadow-soft); }
-  .theme-toggle button{ border:none; background:transparent; color:var(--ink-muted); width:30px; height:30px; border-radius:999px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px; }
-  .theme-toggle button.active{ background: var(--brass-soft); color: var(--brass-ink); }
-
-  .arch-nav{ margin: 18px 0 18px; display:flex; align-items:stretch; gap:10px; flex-wrap: wrap; background: var(--surface-inset); border:1px solid var(--border); border-radius: var(--radius-l); padding:10px; box-shadow: inset 0 1px 4px rgba(0,0,0,0.08); }
-  .arch-node{ flex:1 1 190px; min-width:170px; border:1px solid transparent; border-radius: var(--radius-m); padding:12px 14px; display:flex; align-items:center; gap:11px; text-decoration:none; color: var(--ink-muted); }
-  .arch-node .idx{ font-family: var(--font-mono); font-size:11px; color: var(--ink-faint); width:24px; height:24px; border-radius:50%; border:1px solid var(--border-strong); display:flex; align-items:center; justify-content:center; flex:none; }
-  .arch-node .txt{ display:flex; flex-direction:column; gap:2px; }
-  .arch-node .t1{ font-weight:600; font-size:13.5px; color:var(--ink); }
-  .arch-node .t2{ font-size:11px; color:var(--ink-faint); }
-  .arch-node.current{ background: var(--surface-raised); box-shadow: var(--shadow-raised); }
-  .arch-node.current .idx{ background: var(--brass); border-color: var(--brass); color: var(--surface-raised); }
-  .arch-node.link{ cursor:pointer; }
-  .arch-node.link:hover{ background: var(--surface-raised); }
-  .arch-node.link:hover .t1{ color: var(--frost); }
-  .arch-flow{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding: 4px 4px; flex: 0 0 auto; color: var(--ink-faint); min-width:64px; }
-  .arch-flow .arrow{ font-size:15px; }
-  .arch-flow small{ font-size:9.5px; text-align:center; line-height:1.25; }
-
-  /* section tabs (internal navigation within this one product) */
-  .section-tabs{ display:flex; gap:8px; margin: 4px 0 20px; flex-wrap:wrap; border-bottom:1px solid var(--border); padding-bottom:0; }
-  .section-tab{
-    border:none; background:transparent; color:var(--ink-faint); font-size:13.5px; font-weight:500;
-    padding:10px 4px; cursor:pointer; position:relative; display:flex; align-items:center; gap:7px; margin-right:18px;
-  }
-  .section-tab .n{ font-family: var(--font-mono); font-size:10.5px; color:var(--ink-faint); border:1px solid var(--border-strong); border-radius:5px; padding:1px 5px; }
-  .section-tab[aria-selected="true"]{ color: var(--ink); }
-  .section-tab[aria-selected="true"] .n{ background: var(--brass); border-color: var(--brass); color: var(--surface-raised); }
-  .section-tab::after{ content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:transparent; border-radius:2px; }
-  .section-tab[aria-selected="true"]::after{ background: var(--brass); }
-  .section-tab .badge{ background: var(--critical-soft); color: var(--critical); font-size:10.5px; font-weight:600; border-radius:999px; padding:1px 6px; }
-
-  /* 外部入口：跳到别的页面（不是本页分区）。故意不复用 .section-tab ——
-     那个 class 被 JS 全量选择并绑了切换逻辑，复用会执行 activateSection(null) 把分区全隐藏。 */
-  .ext-link{ border:none; background:transparent; color:var(--ink-faint); font-size:13.5px; font-weight:500;
-    padding:10px 4px; cursor:pointer; position:relative; display:flex; align-items:center; gap:7px;
-    margin-right:18px; text-decoration:none; }
-  .ext-link .n{ font-family:var(--font-mono); font-size:10.5px; color:var(--ink-faint);
-    border:1px solid var(--border-strong); border-radius:5px; padding:1px 5px; }
-  .ext-link:hover{ color:var(--ink); }
-  .ext-link:hover .n{ background:var(--brass); border-color:var(--brass); color:var(--surface-raised); }
-  .nameplate .ext-link{ margin-right:0; padding:7px 14px; border-radius:999px; font-size:13px; }
-
   .panel{ background: var(--surface-raised); border:1px solid var(--border); border-radius: var(--radius-l); box-shadow: var(--shadow-soft); }
   .panel-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding: 16px 18px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
   .panel-head h2{ font-size:15.5px; font-weight:600; margin:0; letter-spacing:0.2px; }
@@ -211,49 +128,12 @@
   input[type="text"], input[type="search"]{ background: var(--surface-sunken); border:1px solid var(--border); border-radius: var(--radius-s); padding: 8px 12px; font-size:13px; color: var(--ink); font-family: var(--font-body); }
   input[type="text"]:focus, input[type="search"]:focus{ background: var(--surface-raised); }
 
-  .kpi-row{ display:grid; grid-template-columns: repeat(4,1fr); gap:12px; margin-bottom:16px; }
-  @media (max-width:900px){ .kpi-row{ grid-template-columns: repeat(2,1fr); } }
-  .kpi-card{ background: var(--surface-raised); border:1px solid var(--border); border-radius: var(--radius-m); padding:14px 15px 12px; box-shadow: var(--shadow-soft); position:relative; overflow:hidden; }
-  .kpi-card .label{ font-size:11.5px; color: var(--ink-faint); display:flex; justify-content:space-between; align-items:center; }
-  .kpi-card .value{ font-family: var(--font-display); font-size:25px; font-weight:600; margin-top:5px; line-height:1; }
-  .kpi-card .value small{ font-size:13px; color: var(--ink-faint); font-weight:400; margin-left:3px; }
-  .kpi-card .delta{ font-size:11px; margin-top:7px; display:flex; align-items:center; gap:4px; }
-  .kpi-card .delta.up{ color: var(--good); }
-  .kpi-card .delta.down{ color: var(--critical); }
-  .kpi-card .delta.flat{ color: var(--ink-faint); }
-  /* 口径后缀：只在「全网汇总」口径的两张卡上出现 */
-  .kpi-card .label .kpi-scope{ font-style:normal; font-size:9.5px; font-weight:500; margin-left:5px;
-    padding:1px 4px; border-radius:3px; background: rgba(127,145,137,0.16); color: var(--ink-faint); letter-spacing:0; }
-  /* 演示数据集说明：紧贴 KPI 行的下一行 */
-  .kpi-demo{ font-size:10.5px; line-height:1.45; color: var(--ink-faint); margin:-6px 0 12px; }
-  .kpi-demo[hidden]{ display:none; }
-  .kpi-demo b{ color: var(--ink); font-weight:600; }
-  .kpi-demo span{ opacity:.8; }
-
   .breadcrumb{ display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink-faint); padding:12px 18px 0; flex-wrap:wrap; }
   .breadcrumb .cur{ color:var(--ink); font-weight:600; }
   .breadcrumb button{ border:none; background:none; color:var(--frost); cursor:pointer; font-size:12px; padding:0; }
 
   .grid-2{ display:grid; grid-template-columns: 0.85fr 1.15fr; gap:16px; align-items:start; }
   @media (max-width: 980px){ .grid-2{ grid-template-columns: 1fr; } }
-
-  .dealer-list{ max-height: 560px; overflow-y:auto; }
-  .dealer-row{
-    display:grid; grid-template-columns: 1.4fr 0.6fr 0.6fr 0.7fr; gap:8px; align-items:center;
-    padding:12px 18px; border-bottom:1px solid var(--border); cursor:pointer; font-size:12.5px;
-  }
-  .dealer-row:hover{ background: var(--surface-sunken); }
-  .dealer-row.selected{ background: var(--brass-soft); }
-  .dealer-row .dn{ font-weight:600; font-size:13px; }
-  .dealer-row .dr{ color:var(--ink-faint); font-size:11px; margin-top:1px; }
-  .dealer-row .dval{ font-family: var(--font-mono); text-align:right; color:var(--ink-muted); }
-  .dealer-row .dval .l{ display:block; font-family:var(--font-body); font-size:10px; color:var(--ink-faint); text-align:right; }
-  .dealer-list-head{
-    display:grid; grid-template-columns: 1.4fr 0.6fr 0.6fr 0.7fr; gap:8px;
-    padding: 8px 18px; font-size:10.5px; color: var(--ink-faint); border-bottom:1px solid var(--border);
-    text-transform:uppercase; letter-spacing:0.4px;
-  }
-  .dealer-list-head span:not(:first-child){ text-align:right; }
 
   .project-row{
     display:grid; grid-template-columns: 1.6fr 0.9fr 0.6fr 0.7fr 22px; gap:8px; align-items:center;
@@ -362,81 +242,6 @@
   .step:last-child::after{ display:none; }
   .step.done::after{ background: var(--good); }
 
-  /* top bar: brand + section tabs on the left */
-  .nameplate{ padding: 12px 18px; margin-bottom: 16px; }
-  .nameplate-left{ display:flex; align-items:center; gap:18px; flex-wrap:wrap; position:relative; min-width:0; }
-  .nameplate .brand-badge{ width:38px; height:38px; border-radius:10px; }
-  .nameplate .brand-badge svg{ width:100%; height:100%; }
-  .nameplate .brand-text .name{ font-size:18px; }
-  .nameplate .brand-text .sub{ font-size:11px; }
-  .nameplate .section-tabs{ margin:0; border-bottom:none; gap:2px; background: var(--surface-sunken); border:1px solid var(--border); border-radius:999px; padding:4px; }
-  .nameplate .section-tab{ margin-right:0; padding:7px 14px; border-radius:999px; font-size:13px; }
-  .nameplate .section-tab:hover{ color: var(--ink); }
-  .nameplate .section-tab::after{ display:none; }
-  .nameplate .section-tab[aria-selected="true"]{ background: var(--surface-raised); box-shadow: var(--shadow-soft); }
-  @media (max-width: 720px){ .nameplate .section-tabs{ width:100%; overflow-x:auto; flex-wrap:nowrap; border-radius: var(--radius-m); } .nameplate .section-tab{ white-space:nowrap; } }
-  .arch-nav{ margin-top: 24px; }
-  /* map as the main stage */
-  .map-panel .panel-head h2{ font-size:17px; }
-
-
-  /* ===== 深蓝数据大屏外观 ===== */
-  body{ background-color: var(--surface); }
-  :root:not([data-theme="light"]) body{
-    background-image:
-      radial-gradient(ellipse 70% 38% at 50% -6%, rgba(46,120,255,0.38), transparent 70%),
-      radial-gradient(ellipse 50% 40% at 100% 100%, rgba(20,90,200,0.18), transparent 70%),
-      linear-gradient(rgba(70,130,255,0.055) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(70,130,255,0.055) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
-    background-attachment: fixed;
-  }
-  :root[data-theme="light"] body{
-    background-image: linear-gradient(rgba(44,116,160,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(44,116,160,0.05) 1px, transparent 1px);
-    background-size: 28px 28px; background-attachment: fixed;
-  }
-  :root:not([data-theme="light"]) .panel,
-  :root:not([data-theme="light"]) .kpi-card{
-    background: linear-gradient(180deg, rgba(30,74,160,0.32), rgba(11,28,64,0.92) 120px), var(--surface-raised);
-    border-color: var(--border);
-  }
-  :root:not([data-theme="light"]) .panel-head{ background: linear-gradient(90deg, rgba(61,139,255,0.16), transparent 70%); }
-  :root:not([data-theme="light"]) .kpi-card .value{ color: #7db3ff; }
-  :root:not([data-theme="light"]) .nameplate{
-    background: linear-gradient(90deg, #0a1a3c, #102f68 50%, #0a1a3c);
-    border-color: #24498a;
-    box-shadow: 0 1px 0 rgba(90,160,255,0.35) inset, 0 10px 30px -16px rgba(0,0,0,0.8);
-  }
-  :root:not([data-theme="light"]) .nameplate::after{
-    content:""; position:absolute; left:10%; right:10%; bottom:-1px; height:2px;
-    background: linear-gradient(90deg, transparent, #4c9bff, transparent); pointer-events:none;
-  }
-  .nameplate::before{ display:none; }
-  :root:not([data-theme="light"]) .nameplate .section-tabs{ background: rgba(5,15,38,0.55); border-color: #24498a; }
-  .nameplate .section-tab[aria-selected="true"]{ background: linear-gradient(180deg, #4d98ff, #2468d8); color: var(--on-accent); box-shadow: 0 0 16px -2px rgba(61,139,255,0.6); }
-  .nameplate .section-tab[aria-selected="true"] .n{ background: rgba(255,255,255,0.22); border-color: transparent; color: var(--on-accent); }
-  .btn.primary, .chip[aria-pressed="true"], .arch-node.current .idx, .step.done .sc, .step.active .sc, .section-tab[aria-selected="true"] .n{ color: var(--on-accent); }
-  :root:not([data-theme="light"]) .chip[aria-pressed="true"]{ box-shadow: 0 0 12px -2px rgba(61,139,255,0.6); }
-  :root:not([data-theme="light"]) .map-tip{ background: rgba(8,22,52,0.95); color: var(--ink); border:1px solid var(--border-strong); }
-  :root:not([data-theme="light"]) .prov{ stroke-width:1; }
-  :root:not([data-theme="light"]) .prov.active{ fill: #1f5cc4; }
-  :root:not([data-theme="light"]) .map-link{ stroke: #6fb0ff; opacity:0.9; }
-  :root:not([data-theme="light"]) .map-hub{ fill: #7fd8ff; }
-  :root:not([data-theme="light"]) .map-hub-label{ fill: #bfe6ff; }
-  :root:not([data-theme="light"]) .map-stage{ background: radial-gradient(ellipse at 60% 55%, rgba(40,110,230,0.16), transparent 65%); }
-  :root:not([data-theme="light"]) .arch-nav{ background: rgba(7,19,45,0.8); }
-  :root:not([data-theme="light"]) .dealer-row.selected, :root:not([data-theme="light"]) .device-row.selected, :root:not([data-theme="light"]) .region-row.selected{ box-shadow: inset 3px 0 0 #3d8bff; }
-
-  /* project map */
-  .map-panel{ margin-bottom:16px; }
-  .map-stage{ position:relative; padding: 10px 14px 14px 18px; border-right:1px solid var(--border); min-width:0; }
-  @media (max-width: 980px){ .map-stage{ border-right:none; border-bottom:1px solid var(--border); } }
-  .map-stage svg{ width:100%; height:auto; display:block; }
-  .map-legend{ display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; font-size:11.5px; color:var(--ink-muted); padding: 4px 0 6px; }
-  .map-legend .lg{ display:inline-flex; align-items:center; gap:5px; }
-  .map-legend .lgdot{ width:10px; height:10px; border-radius:50%; border:2px solid var(--surface-raised); box-shadow:0 0 0 1px var(--border-strong); }
-  .map-legend .lghub{ width:9px; height:9px; transform:rotate(45deg); background:var(--brass); }
-  .map-note{ position:absolute; left:22px; bottom:16px; font-size:10.5px; color:var(--ink-faint); }
   .prov{ fill: var(--map-land); stroke: var(--map-edge); stroke-width:0.8; transition: fill 0.2s ease; }
   .prov.covered{ fill: var(--map-land-covered); cursor:pointer; }
   .prov.covered:hover{ fill: var(--map-land-hover); }
@@ -463,113 +268,117 @@
   .map-tip{ position:absolute; pointer-events:none; background: var(--ink); color: var(--surface); border-radius: var(--radius-s); padding:8px 11px; font-size:12px; line-height:1.5; box-shadow: var(--shadow-raised); transform: translate(-50%, calc(-100% - 12px)); white-space:nowrap; z-index:5; }
   .map-tip .tn{ font-weight:600; }
   .map-tip .ts{ opacity:0.75; font-size:11px; }
-  .map-card{ padding: 14px 18px; border-bottom:1px solid var(--border); min-height: 136px; }
-  .map-card .mc-empty{ color: var(--ink-faint); font-size:12.5px; line-height:1.6; }
-  .map-card .mc-title{ font-size:15px; font-weight:600; font-family: var(--font-display); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .map-card .mc-sub{ font-size:11.5px; color: var(--ink-faint); margin-top:3px; }
-  .map-card .mc-stats{ display:grid; grid-template-columns: repeat(3,1fr); gap:8px; margin:12px 0; }
-  .map-card .mc-actions{ display:flex; gap:8px; flex-wrap:wrap; }
-  .region-list-head{ display:grid; grid-template-columns: 1.3fr 0.6fr 1.1fr; gap:8px; padding: 8px 18px; font-size:10.5px; color: var(--ink-faint); border-bottom:1px solid var(--border); text-transform:uppercase; letter-spacing:0.4px; }
-  .region-row{ display:grid; grid-template-columns: 1.3fr 0.6fr 1.1fr; gap:8px; align-items:center; padding:9px 18px; border-bottom:1px solid var(--border); font-size:12.5px; cursor:pointer; }
-  .region-row:last-child{ border-bottom:none; }
-  .region-row:hover{ background: var(--surface-sunken); }
-  .region-row.selected{ background: var(--brass-soft); }
-  .region-row .rn{ font-weight:600; }
-  .region-row .rc{ font-family: var(--font-mono); color: var(--ink-muted); }
-  .status-bar{ display:flex; height:8px; border-radius:4px; overflow:hidden; gap:2px; background: var(--surface-sunken); }
-  .status-bar span{ display:block; height:100%; }
-  .status-bar .sb-good{ background: var(--good); }
-  .status-bar .sb-warn{ background: var(--warn); }
-  .status-bar .sb-critical{ background: var(--critical); }
-
   .footer-note{ text-align:center; color: var(--ink-faint); font-size:11.5px; margin-top: 30px; }
 
   .nanhai-bg{ fill: var(--surface-sunken); }
   .prov-inset{ fill: var(--map-land-covered); stroke: var(--map-edge); stroke-width:0.4; }
-  :root:not([data-theme="light"]) .nanhai-bg{ fill: #06112a; }
   .nanhai-jd{ fill: var(--ink-muted); stroke: var(--ink-muted); stroke-width:1; stroke-linecap:round; }
   .nanhai-frame{ fill:none; stroke: var(--border-strong); stroke-width:1; }
   .nanhai-label{ font-size:9px; fill: var(--ink-muted); }
-  /* ===== 驾驶舱：项目总览一屏放下（左栏指标 · 中间地图 · 右栏网点与项目） ===== */
-  .cockpit{ display:flex; flex-direction:column; gap:16px; }
-  .cockpit > .map-panel{ order:1; margin-bottom:0; }
-  .cockpit > .ck-right{ order:2; }
-  .cockpit > .ck-left{ order:3; }
-  .map-panel{ overflow:hidden; display:flex; flex-direction:column; min-width:0; }
-  .map-panel .panel-head{ position:relative; z-index:3; }
-  .map-body{ position:relative; height: clamp(420px, 62vw, 640px); }
-  .map-stage{ position:absolute; inset:0; padding: 40px 16px 30px; border:none !important; display:flex; flex-direction:column; }
-  .map-stage svg{ flex:1; min-height:0; width:100%; height:100%; }
-  .map-legend{ position:absolute; top:12px; left:16px; right:16px; justify-content:center; padding:0; z-index:2; }
-  .map-note{ left:auto; right:16px; bottom:10px; }
-  .ck-left{ display:flex; flex-direction:column; min-width:0; overflow:hidden; }
-  .ck-left > *{ flex-shrink:0; }
-  .ck-pad{ padding:12px; display:flex; flex-direction:column; gap:10px; }
-  .ck-left .map-card{ border-top:1px solid var(--border); }
-  .ck-right{ display:flex; flex-direction:column; gap:16px; min-width:0; min-height:0; }
-  .ck-dealers, .ck-projects{ display:flex; flex-direction:column; min-height:0; overflow:hidden; }
-  .ck-dealers > *, .ck-projects > *{ flex-shrink:0; }
-  .ov-title{ font-size:12.5px; font-weight:600; color: var(--ink); display:flex; align-items:center; gap:7px; letter-spacing:0.3px; }
-  .ov-title::before{ content:""; width:3px; height:12px; border-radius:2px; background: var(--brass); }
-  /* 口径角标：标明这组数字是「全网规模」而不是「当前演示数据集」，避免 64 / 16 / 3 被当成互相矛盾 */
-  .ov-scope{ font-size:10px; font-weight:500; color: var(--ink-faint); letter-spacing:0;
-    padding:1.5px 6px; border-radius:4px; background: rgba(127,145,137,0.13);
-    border:1px solid rgba(127,145,137,0.18); white-space:nowrap; }
-  .ov-pad{ padding: 12px 18px 6px; border-top:1px solid var(--border); }
-  .ck-left .kpi-row{ grid-template-columns: 1fr 1fr; gap:8px; margin:0; }
-  .ck-left .kpi-row .kpi-card{ padding:9px 10px 8px; border-radius: var(--radius-s); box-shadow:none; background: color-mix(in srgb, var(--surface-sunken) 85%, transparent); }
-  .ck-left .kpi-card .label{ font-size:10.5px; }
-  .ck-left .kpi-card .value{ font-size:19px; margin-top:4px; }
-  .ck-left .kpi-card .value small{ font-size:10.5px; }
-  .ck-left .kpi-card .delta{ font-size:10px; margin-top:4px; }
-  @media (min-width: 1101px) and (min-height: 620px){
-    .cockpit{ display:grid; grid-template-columns: minmax(270px, 20%) minmax(0, 1fr) minmax(380px, 27%); align-items:stretch; }
-    .cockpit > .map-panel, .cockpit > .ck-right, .cockpit > .ck-left{ order:0; }
-    .cockpit > .ck-left{ grid-column:1; grid-row:1; overflow-y:auto; }
-    .ck-left > #pendingList{ flex:1 1 auto; min-height:96px; overflow-y:auto; }
-    .ck-left .ck-pad{ gap:8px; padding:10px 12px; }
-    .ck-left .kpi-row .kpi-card{ padding:7px 9px 6px; }
-    .ck-left .kpi-card .value{ font-size:17px; margin-top:2px; }
-    .ck-left .kpi-card .delta{ margin-top:2px; }
-    .ck-left .tm-bars{ height:56px; }
-    .ck-left .map-card{ padding:10px 14px; }
-    .ck-left .map-card .mc-stats{ margin:8px 0 2px; }
-    .ck-left .map-card .mc-empty{ display:none; }
-    .ck-left .region-row, .ck-left .pend-row{ padding-top:6px; padding-bottom:6px; }
-    .ck-left .ov-pad{ padding-top:9px; padding-bottom:5px; }
-    .ck-left .tm-bars{ height:48px; }
-    .cockpit > .map-panel{ grid-column:2; grid-row:1; }
-    .cockpit > .ck-right{ grid-column:3; grid-row:1; }
-    .cockpit .map-body{ flex:1; min-height:0; height:auto; }
-    .ck-dealers{ flex:0 1 auto; max-height:54%; }
-    .ck-dealers .dealer-list{ flex:1 1 auto; min-height:0; max-height:none; }
-    .ck-projects{ flex:1 1 0; }
-    .ck-projects #projectPanelBody{ flex:1 1 auto; min-height:0; overflow-y:auto; }
-    .ck-projects .project-list{ max-height:none; overflow:visible; }
-    .ck-projects .project-row, .ck-projects .project-list-head{ grid-template-columns: minmax(0,1.5fr) minmax(0,1.1fr) 0.8fr 0.5fr 12px; padding-left:16px; padding-right:12px; }
-    .ck-projects .project-row .pn{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .ck-projects .project-row .pn .pill{ margin-left:4px; }
-    .ck-projects .project-row .psub{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    /* 仅在「项目总览」时整页锁定为一屏 */
-    html.is-cockpit, html.is-cockpit body{ overflow:hidden; }
-    html.is-cockpit .shell{ height: calc(100vh / var(--ui-scale)); display:flex; flex-direction:column; padding-bottom:16px; }
-    html.is-cockpit .nameplate{ flex-shrink:0; }
-    html.is-cockpit #sec-overview{ flex:1; min-height:0; }
-    html.is-cockpit .footer-note{ display:none; }
-  }
-  @media (min-width: 1101px) and (max-width: 1500px){ html.is-cockpit .nameplate .status-chip{ display:none; } }
-  /* 屏幕较矮时，左栏指标卡省略环比行，保证一屏放下 */
-  @media (min-width: 1101px) and (min-height: 620px) and (max-height: 1150px){
-    .ck-left .kpi-card .delta{ display:none; }
-  }
-  .ck-left .map-card{ min-height:0; }
-  .trend-mini{ background: color-mix(in srgb, var(--surface-sunken) 85%, transparent); border-radius: var(--radius-s); padding:10px 10px 6px; }
-  .tm-bars{ display:flex; align-items:flex-end; gap:4px; height:92px; }
-  .tm-col{ flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:2px; }
-  .tm-bar{ width:100%; border-radius:3px 3px 0 0; background: color-mix(in srgb, var(--brass) 55%, transparent); min-height:3px; }
-  .tm-col.last .tm-bar{ background: var(--frost); }
-  .tm-v{ font-family: var(--font-mono); font-size:10px; color: var(--frost); line-height:1; }
-  .tm-axis{ display:flex; justify-content:space-between; font-family: var(--font-mono); font-size:9.5px; color: var(--ink-faint); margin-top:4px; }
+  /* Overview */
+  .cockpit{ display:grid; gap:var(--gap); grid-template-columns:minmax(0,1.9fr) minmax(380px,1fr); grid-template-rows:auto minmax(0,1fr) auto; }
+  .panel,.side-col,.grid-2 > *{ min-width:0; }
+  .ck-dealers,.ck-metrics{ grid-column:1/-1; }
+  .ck-metrics{ display:flex; align-items:center; padding:16px 0; }
+  .kpi-row{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); flex:1; }
+  .kpi-card,.metric-trend{ padding:0 clamp(12px,1.6vw,30px); border-left:1px solid var(--border); }
+  .kpi-card:first-child{ border:none; }
+  .ck-metrics .label{ display:flex; gap:7px; align-items:center; font-size:12.5px; color:var(--ink-muted); white-space:nowrap; }
+  .label .ns-icon{ color:var(--ink-faint); }
+  .kpi-card .value{ line-height:1.25; margin:4px 0; font-size:clamp(26px,2.1vw,32px); font-weight:500; letter-spacing:-.03em; white-space:nowrap; }
+  .kpi-card .value small{ font-size:12px; font-weight:400; letter-spacing:0; color:var(--ink-muted); margin-left:5px; }
+  .kpi-card .delta{ display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--ink-faint); }
+  .kpi-card .delta b{ display:flex; align-items:center; color:var(--good); font-weight:500; gap:3px; }
+  .kpi-card:nth-child(3) .value{ color:var(--brass); }
+  .metric-trend{ flex:0 0 19%; }
+  .tm-bars{ display:flex; height:44px; align-items:end; gap:5px; margin-top:4px; }
+  .tm-col{ flex:1; height:100%; display:flex; align-items:center; flex-direction:column; justify-content:end; }
+  .tm-bar{ width:100%; border-radius:2px 2px 0 0; background:color-mix(in srgb, var(--brass) 38%, var(--surface-raised)); }
+  .tm-col:hover .tm-bar,.tm-col.last .tm-bar{ background:var(--brass); }
+  .tm-v{ font-size:10px; color:var(--brass); }
+  .tm-axis{ display:flex; justify-content:space-between; font-size:11px; color:var(--ink-faint); }
+  .map-panel,.ck-right,.ck-projects,.pending{ display:flex; flex-direction:column; overflow:hidden; min-height:0; min-width:0; }
+  .ck-right{ gap:var(--gap); }
+  .pending{ flex:0 1 43%; }
+  #pendingList,.ck-projects #projectPanelBody{ flex:1; min-height:0; overflow:auto; }
+  .ck-projects{ flex:1; }
+  .ck-right:has(#crumbBack) .pending{ display:none; }
+  .ck-right:has(#crumbBack) .kpi-demo{ display:none; }
+  .ck-projects #projectPanelBody .project-list{ max-height:none; overflow:visible; }
+  .ck-projects .project-row,.ck-projects .project-list-head{ grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 60px 42px 14px; padding:10px 16px; font-size:12.5px; }
+  .ck-projects .project-row{ min-height:45px; }
+  .ck-projects .project-row .pn,.ck-projects .project-row .psub{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:block; }
+  .ck-projects .project-row .psub{ font-size:12px; color:var(--ink-muted); }
+  .ck-projects .project-row .pn{ font-weight:500; }
+  .ck-projects .project-row .pn .star{ color:var(--warn); }
+  .ck-projects .dval{ font-family:var(--font-body); font-size:12.5px; }
+  .ck-projects .project-list-head span:nth-child(n+3){ text-align:right; }
+  .ck-projects .project-list-head,.device-list-head,.order-list-head,.fault-list-head{ font-size:12px; color:var(--ink-faint); background:var(--surface-sunken); }
+  .ck-projects .info-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ck-projects .device-mini-row{ grid-template-columns:10px 1.4fr 1fr 65px; padding:10px 14px; }
+  .ck-projects .device-mini-row span:nth-child(3){ display:none; }
+  .ck-projects .device-mini-row .btn{ padding:4px 0; }
+  .info-cell .v, .cfg-row, .order-row > *, .shc-evt{ overflow-wrap:anywhere; }
+  .kpi-demo{ font-size:11.5px; color:var(--ink-faint); padding:10px 16px; border-top:1px solid var(--border); }
+  .kpi-demo .ns-icon{ margin-right:5px; }
+  .breadcrumb,.pending .panel-head,.ck-dealers .panel-head{ flex:none; display:flex; align-items:center; gap:8px; min-height:52px; padding:9px 16px; border-bottom:1px solid var(--border); }
+  .breadcrumb .cur{ font-size:15px; }
+  .breadcrumb button,.pending .btn{ display:flex; align-items:center; gap:4px; padding:6px 0; font-size:12.5px; color:var(--brass); }
+  .panel-head h2{ display:flex; align-items:center; gap:10px; }
+  .panel-head .desc{ font-size:12px; }
+  .scope{ font-weight:400; font-size:12px; color:var(--ink-faint); border-left:1px solid var(--border-strong); padding-left:10px; }
+  .panel-head .scope{ font-family:var(--font-body); }
+  .map-panel .panel-head{ padding:14px 18px; }
+  .cockpit .filter-row{ padding:3px; gap:0; background:var(--surface-inset); border:1px solid var(--border); border-radius:8px; }
+  .chip{ border-radius:6px; }
+  .cockpit .chip{ background:transparent; padding:5px 13px; border:none; font-size:12.5px; }
+  .cockpit .chip[aria-pressed="true"]{ color:var(--brass); background:var(--brass-soft); font-weight:600; }
+  .chip:hover{ color:var(--brass); }
+  .chip[aria-pressed="true"]:hover{ color:var(--on-accent); }
+  .map-body{ position:relative; flex:1; min-height:0; display:flex; flex-direction:column; }
+  .map-stage{ position:relative; flex:1; min-height:0; padding:10px 14px 0; background:radial-gradient(circle,var(--map-dot) .8px,transparent 1px) 0 0 / 15px 15px; }
+  #projectMap{ width:100%; height:100%; display:block; }
+  .map-legend{ display:flex; align-items:center; padding:8px 18px 12px; color:var(--ink-faint); font-size:11.5px; gap:18px; }
+  .lg{ display:flex; align-items:center; gap:7px; }
+  .lghub{ width:7px; height:7px; background:var(--ink-muted); transform:rotate(45deg); }
+  .map-note{ margin-left:auto; }
+  .map-card{ position:absolute; bottom:12px; left:18px; pointer-events:none; }
+  .map-card .mc-title{ display:flex; align-items:center; gap:7px; font-size:14px; font-weight:600; }
+  .map-card .mc-sub{ font-size:12px; color:var(--ink-muted); margin-top:4px; }
+  .map-card .mc-stats{ display:flex; gap:16px; margin-top:12px; }
+  .map-card .drawer-stat{ background:none; padding:0; text-align:left; }
+  .map-card .drawer-stat .v{ font-family:var(--font-body); font-size:24px; font-weight:500; }
+  .map-card .drawer-stat .l{ font-size:12px; color:var(--ink-muted); margin:0; }
+  .map-card:has(.mc-actions){ pointer-events:auto; background:var(--surface-raised); border:1px solid var(--border-strong); border-radius:var(--radius-m); box-shadow:var(--shadow-raised); padding:14px; max-width:calc(100% - 34px); }
+  .mc-actions{ display:flex; flex-wrap:wrap; margin-top:12px; gap:6px; }
+  .map-card:has(.mc-actions) .drawer-stat .v{ font-size:15px; }
+  .map-card:has(.mc-actions) .mc-stats{ justify-content:space-between; }
+  .map-tip{ z-index:2; }
+  .map-hub{ fill:var(--ink-muted); }
+  .prov.active{ fill:var(--map-active); }
+  .pin .core{ stroke-width:1.6; stroke:var(--map-edge); }
+  .pin .halo{ opacity:.17; fill:var(--good); }
+  .pin.critical .halo{ opacity:.22; fill:var(--critical); }
+  .pin.warn .halo{ fill:var(--warn); }
+  .pin:hover .halo{ opacity:.45; }
+  .pin-label,.map-hub-label{ font:500 15.5px var(--font-body); stroke:var(--map-edge); stroke-width:3px; }
+  .map-hub-label{ fill:var(--map-label); }
+  .pin-label{ fill:var(--ink); }
+  .ck-dealers .panel-head{ border-bottom:0; padding-top:12px; }
+  .ck-dealers .filter-row .chip{ padding-block:4px; }
+  .dealer-list,#regionList{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); padding:4px 0 16px; }
+  .dealer-row,.region-row{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:2px 16px; cursor:pointer; border-bottom:none; border-left:1px solid var(--border); font-size:12px; color:var(--ink-muted); }
+  .dealer-row:first-child,.region-row:first-child{ border-left:none; }
+  .dealer-row:hover,.region-row:hover{ background:var(--surface-sunken); }
+  .dealer-row.selected,.region-row.selected{ background:var(--brass-soft); }
+  .dealer-row .dn,.region-row .rn{ font-size:14px; font-weight:500; color:var(--ink); }
+  .dealer-row .rate,.region-row .rc{ margin-left:auto; color:var(--brass); font-size:14px; font-weight:500; }
+  .dealer-row .dr{ font-size:12px; color:var(--ink-muted); flex-basis:100%; }
+  .meter,.status-bar{ display:flex; width:100%; height:4px; overflow:hidden; border-radius:4px; background:var(--border); gap:2px; }
+  .meter span,.status-bar .sb-good{ background:var(--good); }
+  .status-bar .sb-warn{ background:var(--warn); }
+  .status-bar .sb-critical{ background:var(--critical); }
+  .region-row{ row-gap:10px; }
   .pend-row{ display:grid; grid-template-columns: 22px 1fr auto; gap:8px; align-items:center; padding:8px 18px; cursor:pointer; border-bottom:1px solid var(--border); }
   .pend-row:last-child{ border-bottom:none; }
   .pend-row:hover{ background: var(--surface-sunken); }
@@ -607,14 +416,6 @@
   .pn2{ font-size:11px; color: var(--ink-faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .pend-city{ font-size:11px; color: var(--ink-muted); }
   .pend-empty{ padding:10px 18px 14px; font-size:12px; color: var(--good); }
-  @media (max-width: 1100px){
-    .map-body{ height:auto; display:flex; flex-direction:column; }
-    .map-stage{ position:relative; inset:auto; padding: 12px 12px 30px; order:1; }
-    .map-stage svg{ flex:none; height:auto; }
-    .map-legend{ position:static; justify-content:flex-start; padding-bottom:6px; }
-    .map-note{ right:auto; left:14px; }
-    .map-legend{ left:auto; right:auto; }
-  }
   .device-mini-row .btn{ white-space:nowrap; justify-self:end; }
   .cfg-title{ font-size:12.5px; font-weight:600; padding: 12px 18px 6px; border-top:1px solid var(--border); }
   .cfg-table{ padding: 0 18px 12px; }
@@ -646,61 +447,175 @@
   .shc-evt .mono{ color: var(--ink-faint); }
   .shc-evt.crit{ color: var(--critical); }
   .shc-src{ font-size:10px; color: var(--ink-faint); border:1px solid var(--border); border-radius:999px; padding:0 7px; white-space:nowrap; }
+  /* Desktop and compact layouts */
+  .mc-empty,.footer-note{ display:none; }
+  .ck-projects .pn .ns-icon{ margin:0 7px 2px 0; color:var(--ink-faint); }
+  .pend-row{ grid-template-columns:26px minmax(0,1fr) auto; gap:10px; padding:10px 16px; }
+  .pend-icon{ width:26px; height:26px; }
+  .pn1{ font-size:13px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pn2{ margin-top:2px; font-size:11.5px; }
+  .pend-city{ font-size:12px; }
+  .shell > section:not(.cockpit) .panel{ overflow:hidden; }
+  .device-row,.fault-row,.order-row,.alert-item{ font-size:13.5px; padding-block:15px; }
+  .fault-row .ftxt,.alert-item .atxt .a2,.info-cell .l,.step .sl{ font-size:12px; }
+  .device-list{ max-height:calc(100vh - 264px); min-height:400px; }
+  .series-check{ border-radius:6px; }
+  .fault-row .btn{ justify-self:end; }
+  .map-card .mc-stats .l{ font-size:11.5px; }
+  .chip[aria-pressed=true]:hover{ color:var(--on-accent); }
+  .cockpit .chip[aria-pressed=true]:hover{ color:var(--brass); }
+  .map-panel{ background:var(--surface-raised); }
+  @media (min-width:1041px) and (min-height:670px){
+    html.is-cockpit .shell{ height:calc(100dvh / var(--ui-scale)); padding-bottom:var(--gap); display:flex; flex-direction:column; }
+    .nameplate{ flex:none; }
+    .cockpit{ flex:1; min-height:0; }
+  }
+  @media (max-height:815px) and (min-width:1041px){
+    .section-tab,.ext-link{ height:55px; }
+    .ck-metrics{ padding-block:12px; }
+    .kpi-card .value{ font-size:25px; margin:2px 0; }
+    .tm-bars{ height:36px; }
+    .map-panel .panel-head{ padding:10px 16px; }
+    .ck-dealers .panel-head,.pending .panel-head,.breadcrumb{ min-height:40px; padding-block:5px; }
+    .dealer-list,#regionList{ padding:2px 0 10px; }
+    .pend-row{ padding-block:5px; }
+    .ck-projects .project-row{ min-height:39px; padding-block:7px; }
+    .kpi-demo{ padding-block:6px; }
+    .ck-dealers .filter-row{ padding:1px; }
+    .map-card .mc-stats{ gap:11px; }
+    .map-card .drawer-stat .v{ font-size:20px; }
+    .map-card:has(.mc-actions){ padding:10px; }
+    .map-card:has(.mc-actions) .mc-actions{ max-width:196px; }
+  }
+  @media (max-width:1150px){
+    .kpi-card,.metric-trend,.dealer-row,.region-row{ padding-inline:11px; }
+    .map-panel .panel-head .desc{ font-size:11px; }
+    .cockpit .chip{ padding-inline:10px; }
+  }
+  @media (max-width:1040px),(max-height:669px){
+    .cockpit{ grid-template-columns:minmax(0,1fr); grid-template-rows:auto; }
+    .ck-right{ display:grid; grid-template-columns:1fr 1.25fr; }
+    .ck-right:has(#crumbBack){ display:flex; }
+    .ck-right:has(#crumbBack) .ck-projects{ flex:1 0 auto; }
+    .ck-projects #projectPanelBody,.pending #pendingList{ max-height:340px; }
+    .ck-right:has(#crumbBack) #projectPanelBody{ max-height:none; }
+    .map-stage{ height:clamp(360px,53vw,600px); flex:none; }
+    .dealer-list,#regionList{ grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:16px; }
+    .device-list{ max-height:400px; min-height:0; }
+  }
+  @media(max-width:960px){
+    .grid-2{grid-template-columns:minmax(0,1fr)!important;}
+    .ck-metrics{ display:grid; grid-template-columns:1fr; }
+    .metric-trend{ display:flex; align-items:center; gap:24px; margin:12px 14px 0; padding:8px 0 0; border-left:0; border-top:1px solid var(--border); }
+    #mapTrend{ flex:1; }
+    .tm-bars{ height:27px; }
+    .tm-axis{ font-size:10px; }
+    .kpi-card .value{ font-size:23px; }
+    .kpi-card .value small{ font-size:10px; }
+    .ck-projects .project-row,.ck-projects .project-list-head{ grid-template-columns: minmax(0,1.5fr) minmax(0,1fr) 56px 42px 12px; padding-inline:12px; }
+  }
+  @media(max-width:760px){
+    .ck-right{display:flex;}
+    .ck-right .ck-projects,.ck-right .pending,.ck-projects #projectPanelBody{flex:none;}
+    .ck-projects #projectPanelBody,.pending #pendingList{max-height:none;}
+    .kpi-row { grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:14px; }
+    .kpi-card:nth-child(4){ border-left:0; }
+    .kpi-card .label{ font-size:12px; gap:4px; }
+    .kpi-card .delta{ font-size:10.5px; gap:2px; }
+    .map-stage{ display:flex; flex-direction:column; height:auto; padding:10px; }
+    #projectMap{ height:auto; aspect-ratio:772/548; }
+    .map-card,.map-card:has(.mc-actions){ position:static; margin:8px 4px 0; max-width:100%; }
+    .map-card:not(:has(.mc-actions)){ display:grid; grid-template-columns:1fr auto; }
+    .map-card:not(:has(.mc-actions)) .mc-stats{ grid-column:2; grid-row:1/3; margin:0; }
+    .map-card .mc-sub{ font-size:11px; }
+    .map-card .mc-title{ font-size:13px; }
+    .map-card .drawer-stat .v{ font-size:18px; }
+    .map-legend{ font-size:10px; padding:4px 14px 13px; gap:10px; flex-wrap:wrap; }
+    .map-panel .panel-head,.ck-dealers .panel-head{ gap:9px; padding-inline:14px; }
+    .ck-dealers .scope{ display:none; }
+    .dealer-list,#regionList{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .ck-dealers .filter-row .chip{font-size:12px;}
+    .device-row,.device-list-head{grid-template-columns:10px 1.5fr .9fr .7fr 12px; font-size:12px; gap:6px; padding-inline:12px; }
+    .device-list-head span:nth-child(3),.device-row span:nth-child(3){display:none;}
+    .order-list-head,.fault-list-head{ display:none; }
+    .order-row{ grid-template-columns:1fr 1fr auto; gap:9px; font-size:12px; padding:14px; }
+    .order-row span:nth-child(6){ grid-area:1 / 3; }
+    .order-row span:nth-child(3){ grid-area:2 / 1; }
+    .order-row span:nth-child(4),.order-row span:nth-child(5),.order-row span:nth-child(3){ color:var(--ink-muted); }
+    .fault-row{ grid-template-columns:16px 1fr 1fr; font-size:12px; padding:14px; }
+    .fault-row .ftxt:nth-child(4){grid-column:2/4;}
+    .fault-row .ftxt:nth-child(5){grid-column:2;}
+    .filter-row input{ width:100%; }
+  }
+  @media(max-width:480px){
+    :root{--pad:10px; --gap:10px;}
+    .kpi-card{ padding-inline:8px; }
+    .kpi-card .delta b .ns-icon{display:none;}
+    .kpi-card .value{font-size:21px;}
+    .kpi-card .value small{font-size:10px;margin-left:2px;}
+    .kpi-card .delta{gap:5px;}
+    .ck-projects .project-row,.ck-projects .project-list-head{grid-template-columns:minmax(0,1fr) 70px 44px 12px;}
+    .ck-projects .project-row .psub,.project-list-head span:nth-child(2){display:none;}
+    .filter-row{gap:4px;padding-inline:12px;}
+    .filter-row .chip{padding-inline:8px;}
+    .cockpit .map-panel .filter-row{width:100%;}
+    .map-panel .filter-row .chip{flex:1;}
+    .map-panel .panel-head{padding-block:12px;}
+    .map-card .mc-stats{gap:9px;}
+    .map-legend span:nth-child(2){display:none;}
+    .map-card .mc-sub{font-size:10.5px;}
+    .toast{max-width:94vw;white-space:normal;}
+  }
 </style>
 
 <div class="shell">
 
   <div class="nameplate">
     <div class="nameplate-left">
-    <div class="brandmark">
+    <a href="showcase.html" class="brandmark" aria-label="暖枢云控，返回暖枢首页">
       <div class="brand-badge">
         <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="15" fill="#173f37"/><path d="M17.9 46.1A20 20 0 1 1 46.1 46.1" fill="none" stroke="#2c6457" stroke-width="4" stroke-linecap="round"/><path d="M17.9 46.1A20 20 0 1 1 49.3 22" fill="none" stroke="#f4b860" stroke-width="4" stroke-linecap="round"/><circle cx="49.3" cy="22" r="3.4" fill="#fff0cf"/><path d="M32 21.5 42 29.5v11a2 2 0 0 1-2 2H24a2 2 0 0 1-2-2v-11Z" fill="#f3e3b5"/><circle cx="32" cy="35" r="3.4" fill="#e39b3c"/></svg>
       </div>
       <div class="brand-text">
-        <div class="name">暖枢云控 <span class="mono" style="font-size:13px;color:var(--ink-faint);font-weight:400;">NUANSHU CONSOLE</span></div>
-        <div class="sub">服务商中控台 · 大型经销商级 SaaS 运维平台</div>
+        <div class="name">暖枢云控</div>
+        <div class="sub">NUANSHU</div>
       </div>
-    </div>
+    </a>
       <div class="section-tabs" role="tablist" aria-label="控制台分区">
-        <button class="section-tab" role="tab" data-section="overview" aria-selected="true"><span class="n">01</span>项目总览</button>
-        <button class="section-tab" role="tab" data-section="monitor" aria-selected="false"><span class="n">02</span>运行监测</button>
-        <button class="section-tab" role="tab" data-section="faults" aria-selected="false"><span class="n">03</span>故障预警</button>
-        <button class="section-tab" role="tab" data-section="orders" aria-selected="false"><span class="n">04</span>服务工单 <span class="badge" id="orderBadge" hidden></span></button>
-        <a class="ext-link" href="pipeline.html" title="数据链路报告：采集 → 清洗 → 归一化 → 聚合（跳到另一个页面）"><span class="n">05</span>数据链路 ↗</a>
+        <button class="section-tab" role="tab" data-section="overview" aria-selected="true"><i data-ns-icon="map" data-size="17"></i>项目总览</button>
+        <button class="section-tab" role="tab" data-section="monitor" aria-selected="false"><i data-ns-icon="activity" data-size="17"></i>运行监测</button>
+        <button class="section-tab" role="tab" data-section="faults" aria-selected="false"><i data-ns-icon="bell-ring" data-size="17"></i>故障预警</button>
+        <button class="section-tab" role="tab" data-section="orders" aria-selected="false"><i data-ns-icon="clipboard-list" data-size="17"></i>服务工单 <span class="badge" id="orderBadge" hidden></span></button>
+        <a class="ext-link" href="pipeline.html" title="数据链路报告：采集 → 清洗 → 归一化 → 聚合（跳到另一个页面）"><i data-ns-icon="workflow" data-size="17"></i>数据链路 <i data-ns-icon="arrow-up-right" data-size="14"></i></a>
       </div>
     </div>
     <div class="nameplate-right">
       <div class="status-chip"><span class="dot pulse"></span> <span id="onlineChip">— 台设备在线中</span></div>
       <div class="theme-toggle" role="group" aria-label="主题切换">
-        <button type="button" data-theme-btn="light" aria-label="浅色主题">☀</button>
-        <button type="button" data-theme-btn="dark" aria-label="深色主题">☾</button>
-        <button type="button" data-theme-btn="system" aria-label="跟随系统" class="active">◐</button>
+        <button type="button" data-theme-btn="light" aria-label="浅色主题"><i data-ns-icon="sun" data-size="16"></i></button>
+        <button type="button" data-theme-btn="dark" aria-label="深色主题"><i data-ns-icon="moon" data-size="16"></i></button>
+        <button type="button" data-theme-btn="system" aria-label="跟随系统" class="active"><i data-ns-icon="monitor" data-size="16"></i></button>
       </div>
     </div>
   </div>
 
   <!-- ============ 01 项目总览 ============ -->
-  <!-- 驾驶舱布局：左栏运营指标 · 中间全国地图 · 右栏经销商网络与项目列表 -->
   <section id="sec-overview" class="cockpit">
-    <aside class="panel ck-left" aria-label="运营指标">
-      <div class="ck-pad">
-        <div class="ov-title">基础信息<span class="ov-scope" title="下面这组指标是全网口径，不是当前演示数据集">全网 · 6 个运营中心汇总</span></div>
-        <div class="kpi-row" id="kpiRow"></div>
-        <div class="kpi-demo" id="kpiDemoNote" hidden></div>
-        <div class="ov-title">近 12 个月新增项目</div>
-        <div class="trend-mini" id="mapTrend"></div>
+    <div class="panel ck-metrics" aria-label="全网运营指标">
+      <div class="kpi-row" id="kpiRow"></div>
+      <div class="metric-trend">
+        <div class="label">近 12 个月新增项目</div>
+        <div id="mapTrend"></div>
       </div>
-      <div class="map-card" id="mapCard"></div>
-      <div class="region-list-head"><span>大区</span><span>项目</span><span>运行状态</span></div>
-      <div id="regionList"></div>
-      <div class="ov-title ov-pad">待处理项目</div>
-      <div id="pendingList"></div>
-    </aside>
+    </div>
 
     <div class="panel map-panel">
       <div class="panel-head">
-        <div><h2>全国项目运营大屏</h2><div class="desc">重点项目分布 · 点击地图上的项目或区域，与右侧网点、项目列表联动</div></div>
-        <div class="filter-row" style="padding:0;border:none;" role="group" aria-label="按运行状态筛选">
+        <div>
+          <h2>项目分布<span class="scope" id="mapScope">全国</span></h2>
+          <div class="desc">全网建筑面积 18.4 万 m² · 供暖制冷面积 15.9 万 m²</div>
+        </div>
+        <div class="filter-row" role="group" aria-label="按运行状态筛选">
           <button class="chip" data-mfilter="all" aria-pressed="true">全部</button>
           <button class="chip" data-mfilter="good" aria-pressed="false">正常</button>
           <button class="chip" data-mfilter="warn" aria-pressed="false">预警</button>
@@ -709,35 +624,44 @@
       </div>
       <div class="map-body">
         <div class="map-stage" id="mapStage">
-          <div class="map-legend">
-            <span class="lg"><span class="lgdot" style="background:var(--good)"></span>✓ 运行正常</span>
-            <span class="lg"><span class="lgdot" style="background:var(--warn)"></span>! 有预警</span>
-            <span class="lg"><span class="lgdot" style="background:var(--critical)"></span>✕ 有故障</span>
-            <span class="lg"><span class="lghub"></span>大区运营中心</span>
-            <span class="lg" style="color:var(--ink-faint);">圆点大小 = 接入设备数</span>
-          </div>
-          <svg id="projectMap" viewBox="0 0 772 548" role="img" aria-label="全国重点项目分布地图"></svg>
-          <div class="map-note">示意图，仅供演示 · 边界数据：DataV.GeoAtlas</div>
+          <svg id="projectMap" viewBox="0 0 772 548" role="group" aria-label="全国接入点位分布地图"></svg>
+          <div class="map-card" id="mapCard"></div>
           <div class="map-tip" id="mapTip" hidden></div>
+        </div>
+        <div class="map-legend">
+          <span class="lg"><span class="lghub"></span>区域中心</span>
+          <span class="lg">点位大小表示设备数量</span>
+          <span class="map-note">示意图 · DataV.GeoAtlas</span>
         </div>
       </div>
     </div>
 
     <div class="ck-right">
-      <div class="panel ck-dealers">
+      <aside class="panel pending">
         <div class="panel-head">
-          <div><h2>经销商网络</h2><div class="desc">6 大区运营中心 · 点击筛选下方项目</div></div>
-          <span class="pill neutral" id="dealerCountPill"></span>
+          <h2>待处理项目<span class="badge" id="pendingCount"></span></h2>
+          <button class="btn ghost sm" id="goFaults">故障预警 <i data-ns-icon="arrow-up-right" data-size="15"></i></button>
         </div>
-        <div class="dealer-list-head"><span>网点</span><span>项目</span><span>设备</span><span>在线率</span></div>
-        <div class="dealer-list" id="dealerList"></div>
-      </div>
-
+        <div id="pendingList"></div>
+      </aside>
       <div class="panel ck-projects" id="projectPanel">
         <div class="breadcrumb" id="projectBreadcrumb"></div>
         <div id="projectPanelBody"></div>
+        <div class="kpi-demo" id="kpiDemoNote" hidden></div>
       </div>
     </div>
+
+    <section class="panel ck-dealers" aria-label="区域运营">
+      <div class="panel-head">
+        <h2>区域运营中心<span class="scope" id="dealerCountPill"></span></h2>
+        <div class="filter-row" role="group" aria-label="大区统计视图">
+          <button class="chip" data-dealers="dealerList" aria-pressed="true">网点规模</button>
+          <button class="chip" data-dealers="regionList" aria-pressed="false">点位状态</button>
+        </div>
+      </div>
+      <div class="dealer-list" id="dealerList"></div>
+      <div id="regionList" hidden></div>
+    </section>
   </section>
 
   <!-- ============ 02 运行监测 ============ -->
@@ -777,8 +701,8 @@
         </div>
 
         <div class="panel">
-          <div class="panel-head"><h2>运行详情 · 设备详情</h2></div>
-          <div id="deviceDrawer"><div class="drawer-empty">在左侧列表选择一台设备查看详情</div></div>
+          <div class="panel-head"><h2>设备详情</h2></div>
+          <div id="deviceDrawer"><div class="drawer-empty">选择设备以查看运行数据</div></div>
         </div>
       </div>
     </div>
@@ -831,7 +755,7 @@
 
     <div class="panel" id="orderDetailPanel" hidden>
       <div class="panel-head"><div><h2 id="orderDetailTitle">工单详情</h2><div class="desc" id="orderDetailSub"></div></div>
-        <button class="btn ghost sm" id="orderDetailClose">关闭 ✕</button>
+        <button class="btn ghost sm" id="orderDetailClose">关闭 <i data-ns-icon="x" data-size="14"></i></button>
       </div>
       <div style="padding:18px;">
         <div class="stepper" id="orderStepper"></div>
@@ -846,6 +770,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="ns-icons.js"></script>
 <script src="ns-operations.js"></script>
 <script src="ns-bookings.js"></script>
 <script>
@@ -856,13 +781,18 @@
   var root = document.documentElement;
   var themeBtns = document.querySelectorAll('[data-theme-btn]');
   function setTheme(mode){
-    if(mode === 'system'){ root.removeAttribute('data-theme'); }
+    if(mode === 'system'){ root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
     else{ root.setAttribute('data-theme', mode); }
-    themeBtns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-theme-btn') === mode); });
-    try{ localStorage.setItem('nuanshu-theme', mode); }catch(e){}
+    themeBtns.forEach(function(b){ var active = b.dataset.themeBtn === mode; b.classList.toggle("active", active); b.setAttribute("aria-pressed", String(active)); });
+
   }
-  themeBtns.forEach(function(b){ b.addEventListener('click', function(){ setTheme(b.getAttribute('data-theme-btn')); }); });
-  try{ var saved = localStorage.getItem('nuanshu-theme'); if(saved) setTheme(saved); }catch(e){}
+  themeBtns.forEach(function(b){ b.addEventListener('click', function(){ setTheme(b.dataset.themeBtn); try{ localStorage.setItem('nuanshu-theme',b.dataset.themeBtn); }catch(e){} }); });
+  var savedTheme;
+  try{ savedTheme = localStorage.getItem('nuanshu-theme'); }catch(e){}
+  setTheme(savedTheme || 'dark');
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){
+    if(document.querySelector('[data-theme-btn="system"].active')) setTheme('system');
+  });
 
   /* ---------- toast ---------- */
   var toastEl = document.getElementById('toast');
@@ -1027,34 +957,43 @@
     var demoProjects = projects.length - homeBound;
     var demoDevices = projects.reduce(function(s,p){ return s + p.deviceIds.length; }, 0);
     var kpis = [
-      { label:'接入项目<em class="kpi-scope">全网</em>', value: totalProjects, delta:'较上月 +6', up:true },
-      { label:'接入设备<em class="kpi-scope">全网</em>', value: totalDevices.toLocaleString(), delta:'较上月 +214', up:true },
-      { label:'总建筑面积', value:'18.4<small>万m²</small>', delta:'较上月 +0.6万', up:true },
-      { label:'总供暖/冷面积', value:'15.9<small>万m²</small>', delta:'较上月 +0.4万', up:true },
-      { label:'本月总耗电', value:'42.6<small>万kWh</small>', delta:'较上月 −4.1%', up:true },
-      { label:'本月总耗气', value:'8.1<small>万m³</small>', delta:'较上月 −2.0%', up:true },
-      { label:'CO₂ 减排量', value:'186.4<small>t</small>', delta:'较上月 +9.3%', up:true },
-      { label:'平均在线率', value:'92.1<small>%</small>', delta:'较上月 +0.4pt', up:true }
+      { icon:'building-2',label:'全网项目', value:totalProjects, delta:'+6' },
+      { icon:'cpu',label:'接入设备', value:totalDevices.toLocaleString(), delta:'+214' },
+      { icon:'radio',label:'设备在线率', value:(100 * totalOnline / totalDevices).toFixed(1)+'<small>%</small>', delta:'+0.4 pt' },
+      { icon:'zap',label:'本月用电', value:'42.6<small>万 kWh</small>', delta:'−4.1%' },
+      { icon:'flame',label:'本月用气', value:'8.1<small>万 m³</small>', delta:'−2.0%' },
+      { icon:'leaf',label:'碳减排量', value:'186.4<small>t</small>', delta:'+9.3%' }
     ];
     document.getElementById('kpiRow').innerHTML = kpis.map(function(k){
-      return '<div class="kpi-card"><div class="label"><span>'+k.label+'</span></div>'
-        + '<div class="value">'+k.value+'</div>'
-        + '<div class="delta '+(k.up?'up':'down')+'">'+(k.up?'▲':'▼')+' '+k.delta+'</div></div>';
+      return '<div class="kpi-card"><div class="label">'+NSIcon(k.icon,15)+k.label+'</div>'
+        + '<div class="value">'+k.value+'</div><div class="delta">较上月<b>'
+        + NSIcon(k.delta[0] === '+' ? 'arrow-up-right' : 'arrow-down-right',14) + k.delta+'</b></div></div>';
     }).join('');
-    /* 演示数据集单独一行，紧贴 KPI —— 被问「那 64 个项目在哪」时，答案就在旁边 */
     var note = document.getElementById('kpiDemoNote');
-    if(note){
-      note.innerHTML = '演示数据集：<b>' + demoProjects + ' 个项目 · ' + demoDevices + ' 台设备</b>'
-        + '<span>（有完整设备明细，可在右侧项目列表下钻）'
-        + (homeBound ? '；另有 ' + homeBound + ' 个业主自建家庭，尚无设备明细' : '')
-        + '</span>';
-      note.hidden = false;
-    }
+    note.innerHTML = NSIcon('info',13) + '演示范围 · ' +demoProjects+' 个项目，'+demoDevices+' 台设备'+(homeBound ? '，'+homeBound+' 个家庭' : '');
+    note.hidden = false;
   }
+
+  document.getElementById('goFaults').addEventListener('click',function(){ activateSection('faults'); });
+  document.querySelectorAll('[data-dealers]').forEach(function(button){
+    button.addEventListener('click', function(){
+      document.querySelectorAll('[data-dealers]').forEach(function(tab){
+        tab.setAttribute('aria-pressed',tab === button);
+        document.getElementById(tab.dataset.dealers).hidden = tab !== button;
+      });
+    });
+  });
 
   /* ============================================================ */
   /* SECTION TABS                                                   */
   /* ============================================================ */
+  document.addEventListener('keydown', function(event){
+    if((event.key === 'Enter' || event.key === ' ') && event.target.matches('.project-row,.dealer-row,.region-row')){
+      event.preventDefault();
+      event.target.click();
+    }
+  });
+
   var sectionTabs = document.querySelectorAll('.section-tab');
   sectionTabs.forEach(function(tab){
     tab.addEventListener('click', function(){ activateSection(tab.getAttribute('data-section')); });
@@ -1066,7 +1005,7 @@
     });
     // 项目总览为驾驶舱一屏布局，其余分区保持正常滚动
     document.documentElement.classList.toggle('is-cockpit', key === 'overview');
-    if(key === 'overview') window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
   }
   document.documentElement.classList.add('is-cockpit');
 
@@ -1077,16 +1016,17 @@
   var selectedProject = null;
 
   function renderDealerList(){
-    document.getElementById('dealerCountPill').textContent = dealers.length + ' 个网点';
+    document.getElementById('dealerCountPill').textContent = dealers.length + ' 大区 · 选择大区筛选项目';
     document.getElementById('dealerList').innerHTML = dealers.map(function(d){
       return '<div class="dealer-row'+(d.id===selectedDealer?' selected':'')+'" data-id="'+d.id+'" tabindex="0" role="button">'
-        + '<span><span class="dn">'+d.name+'</span><div class="dr">'+d.region+' · 负责人 '+d.manager+'</div></span>'
-        + '<span class="dval">'+d.projects+'<span class="l">项目</span></span>'
-        + '<span class="dval">'+d.devices+'<span class="l">设备</span></span>'
-        + '<span class="dval">'+Math.round(d.onlineRate*100)+'%<span class="l">在线率</span></span>'
+        + '<span class="dn">'+d.region+' · '+hubs[d.id].city+'</span>'
+        + '<span class="rate" title="设备在线率">'+Math.round(d.onlineRate*100)+'%</span>'
+        + '<span class="dr">'+d.projects+' 项目 · '+d.devices+' 台设备</span>'
+        + '<span class="meter"><span style="width:'+Math.round(d.onlineRate*100)+'%"></span></span>'
         + '</div>';
     }).join('');
     document.querySelectorAll('.dealer-row').forEach(function(row){
+      row.title = dealerName(row.dataset.id) + ' · 负责人 ' + dealers.find(function(d){return d.id === row.dataset.id;}).manager;
       row.addEventListener('click', function(){
         var id = row.getAttribute('data-id');
         selectedDealer = (selectedDealer === id) ? null : id;
@@ -1174,21 +1114,28 @@
       return;
     }
 
-    crumb.innerHTML = '<span class="cur">'+(selectedDealer ? dealers.filter(function(x){return x.id===selectedDealer;})[0].name : '全部网点')+' · 项目列表</span>'
-      + '<button id="hbNewHome" style="margin-left:auto;">＋ 新建家庭并绑定</button>';
+    crumb.innerHTML = '<span class="cur">'+(selectedDealer ? dealerName(selectedDealer).slice(0,2)+' · ' : '')+'项目列表</span>'
+      + '<button id="hbNewHome" style="margin-left:auto;">'+NSIcon('plus',15)+' 新建家庭</button>';
     document.getElementById('hbNewHome').addEventListener('click', function(){ selectedRequest = 'new'; selectedProject = null; renderProjectPanel(); });
     var list = projectsForSelection();
     body.innerHTML = '<div class="project-list-head"><span>项目</span><span>客户</span><span>面积</span><span>设备</span><span></span></div>'
       + '<div class="project-list">' + list.map(function(p){
-        return '<div class="project-row" data-id="'+p.id+'">'
-          + '<span class="pn">'+(p.star?'<span class="star">★</span>':'')+hmEsc(p.name)+(p.focus?' <span class="pill warn" style="font-size:10px;padding:1px 7px;">重点</span>':'')+(p.homeBound?' <span class="pill home" style="font-size:10px;padding:1px 7px;">业主家庭</span>':'')+'<div class="psub" style="font-weight:400;">'+p.code+'</div></span>'
+        return '<div class="project-row" tabindex="0" role="button" data-id="'+p.id+'" title="'+hmEsc(p.name)+' · '+p.code+'">'
+          + '<span class="pn">'+(p.homeBound ? NSIcon('house',14) : NSIcon('building-2',14))+hmEsc(p.name)+'</span>'
           + '<span class="psub">'+hmEsc(p.customer)+'</span>'
           + '<span class="dval">'+p.area.toLocaleString()+'m²</span>'
           + '<span class="dval">'+(p.homeBound ? p.home.devices.length : p.deviceIds.length)+' 台</span>'
           + '<span class="chev">›</span></div>';
       }).join('') + '</div>';
     body.querySelectorAll('.project-row').forEach(function(row){
-      row.addEventListener('click', function(){ selectedRequest = null; selectedProject = row.getAttribute('data-id'); renderProjectPanel(); });
+      row.addEventListener('click', function(){
+        selectedRequest = null;
+        selectedProject = row.getAttribute('data-id');
+        renderProjectPanel();
+        document.getElementById('projectPanelBody').scrollTop = 0;
+        document.getElementById('crumbBack').focus({preventScroll:true});
+        if(matchMedia('(max-width:1040px)').matches) document.getElementById('projectPanel').scrollIntoView({block:'start'});
+      });
     });
   }
 
@@ -1403,7 +1350,7 @@
     // 星海国际公寓的实时安防报警排在最前
     var live = (xhShared() ? shAlarms() : []).map(function(a){
       return '<div class="fault-row">'
-        + '<span class="sev critical">⚠</span>'
+        + '<span class="sev critical">'+NSIcon('circle-alert',16)+'</span>'
         + '<span>'+projName('p1')+'</span>'
         + '<span>'+a.name+'</span>'
         + '<span class="ftxt">'+(a.kind === 'smoke' ? '检测到烟雾' : '检测到燃气泄漏')+'（实时上报）</span>'
@@ -1414,7 +1361,7 @@
     el.innerHTML = live + faults.filter(visibleFault).map(function(f){
       var d = deviceById[f.deviceId];
       return '<div class="fault-row">'
-        + '<span class="sev '+f.sev+'">'+(f.sev==='critical'?'⚠':'●')+'</span>'
+        + '<span class="sev '+f.sev+'">'+NSIcon(f.sev==='critical'?'circle-alert':'triangle-alert',16)+'</span>'
         + '<span>'+projName(f.projectId)+'</span>'
         + '<span>'+d.name+'</span>'
         + '<span class="ftxt">'+f.text+'</span>'
@@ -1689,6 +1636,7 @@
     var g = svgEl('g', { 'class':'pin '+m.status, tabindex:'0', role:'button', 'aria-label': m.name + '，' + mapStatusMeta[m.status].label });
     g.appendChild(svgEl('circle', { cx:xy[0], cy:xy[1], r:Math.max(r+6, 13), 'class':'hit' }));
     g.appendChild(svgEl('circle', { cx:xy[0], cy:xy[1], r:7, 'class':'ring', style:'transform-origin:'+xy[0]+'px '+xy[1]+'px' }));
+    g.appendChild(svgEl('circle',{cx:xy[0],cy:xy[1],r:r+5,'class':'halo'}));
     g.appendChild(svgEl('circle', { cx:xy[0], cy:xy[1], r:r, 'class':'core' }));
     g.addEventListener('mouseenter', function(){ showMapTip(m); });
     g.addEventListener('mouseleave', hideMapTip);
@@ -1746,17 +1694,18 @@
 
   function renderMapCard(){
     var el = document.getElementById('mapCard');
+    document.getElementById('mapScope').textContent = selectedDealer ? dealerName(selectedDealer) : '全国';
     var m = mapSelected ? mapProjects.filter(function(x){ return x.id===mapSelected; })[0] : null;
     if(!m){
       var pool = selectedDealer ? mapProjects.filter(function(x){ return x.dealer===selectedDealer; }) : mapProjects;
       var c = { good:0, warn:0, critical:0 }, dev = 0;
       pool.forEach(function(x){ c[x.status]++; dev += x.devices; });
-      el.innerHTML = '<div class="mc-title">' + (selectedDealer ? dealerName(selectedDealer) : '全国重点项目') + '</div>'
-        + '<div class="mc-sub">' + pool.length + ' 个重点项目 · ' + dev.toLocaleString() + ' 台接入设备</div>'
+      el.innerHTML = '<div class="mc-title">' + (selectedDealer ? dealerName(selectedDealer) : '全国接入点位') + '</div>'
+        + '<div class="mc-sub">' + pool.length + ' 个点位 · ' + dev.toLocaleString() + ' 台接入设备</div>'
         + '<div class="mc-stats">'
-        + '<div class="drawer-stat"><div class="v" style="color:var(--good)">' + c.good + '</div><div class="l">✓ 正常</div></div>'
-        + '<div class="drawer-stat"><div class="v" style="color:var(--warn)">' + c.warn + '</div><div class="l">! 预警</div></div>'
-        + '<div class="drawer-stat"><div class="v" style="color:var(--critical)">' + c.critical + '</div><div class="l">✕ 故障</div></div>'
+        + '<div class="drawer-stat"><div class="v" style="color:var(--good)">' + c.good + '</div><div class="l">正常</div></div>'
+        + '<div class="drawer-stat"><div class="v" style="color:var(--warn)">' + c.warn + '</div><div class="l">预警</div></div>'
+        + '<div class="drawer-stat"><div class="v" style="color:var(--critical)">' + c.critical + '</div><div class="l">故障</div></div>'
         + '</div>'
         + '<div class="mc-empty">点击地图圆点看该点位概览；其中 3 个重点项目（星海国际公寓 · 云港商业广场 · 悦景办公园区）可下钻到设备明细。</div>';
       return;
@@ -1824,22 +1773,23 @@
     var reqs = HM.requests.filter(function(r){ return r.status === 'pending' && (!selectedDealer || hmDealerOf(r.province) === selectedDealer); });
     var bks = HM.bookings.filter(function(b){ var h = hmHome(b.homeId); return b.status === 'pending' && h && (!selectedDealer || h.dealer === selectedDealer); });
     var el = document.getElementById('pendingList');
+    document.getElementById('pendingCount').textContent = list.length + reqs.length + bks.length;
     if(!list.length && !reqs.length && !bks.length){ el.innerHTML = '<div class="pend-empty">✓ 当前范围内没有待处理项目</div>'; return; }
     el.innerHTML = bks.map(function(b){
       var h = hmHome(b.homeId);
       return '<div class="pend-row" data-bkid="' + b.id + '" tabindex="0" role="button">'
-        + '<span class="pend-icon req">约</span>'
+        + '<span class="pend-icon req">' + NSIcon('calendar-days',15) + '</span>'
         + '<span class="pend-txt"><span class="pn1">' + (b.source === '硬件面板' ? '面板求助' : '业主预约') + ' · ' + hmEsc(b.type) + '</span><span class="pn2">' + hmEsc(h.name + ' · ' + b.dateLabel + ' ' + b.slot.split(' ')[0]) + '</span></span>'
         + '<span class="pend-city">' + h.city + '</span></div>';
     }).join('') + reqs.map(function(r){
       return '<div class="pend-row' + (r.id === selectedRequest ? ' selected' : '') + '" data-rid="' + r.id + '" tabindex="0" role="button">'
-        + '<span class="pend-icon req">申</span>'
+        + '<span class="pend-icon req">' + NSIcon('user-round',15) + '</span>'
         + '<span class="pend-txt"><span class="pn1">' + (r.kind === 'add' ? '申请添加家庭' : '申请移除「' + hmEsc(r.homeName) + '」') + '</span><span class="pn2">业主 ' + hmMask(r.phone) + ' · ' + hmEsc(r.address) + '</span></span>'
         + '<span class="pend-city">' + r.city + '</span></div>';
     }).join('') + list.map(function(m){
       var meta = mapStatusMeta[m.status];
       return '<div class="pend-row' + (m.id === mapSelected ? ' selected' : '') + '" data-pid="' + m.id + '" tabindex="0" role="button">'
-        + '<span class="pend-icon ' + m.status + '">' + meta.icon + '</span>'
+        + '<span class="pend-icon ' + m.status + '">' + NSIcon(m.status === 'critical' ? 'circle-alert' : 'triangle-alert',16) + '</span>'
         + '<span class="pend-txt"><span class="pn1">' + m.name + '</span><span class="pn2">' + m.note + '</span></span>'
         + '<span class="pend-city">' + m.city.split('·')[0] + '</span></div>';
     }).join('');
@@ -1881,6 +1831,8 @@
       var hide = (mapFilter !== 'all' && m.status !== mapFilter) || (selectedDealer && m.dealer !== selectedDealer);
       el.classList.toggle('dim', !!hide);
       el.classList.toggle('sel', m.id === mapSelected);
+      ['critical','warn','good'].forEach(function(status){ el.classList.toggle(status, m.status === status); });
+      el.setAttribute('aria-label',m.name+'，'+mapStatusMeta[m.status].label);
     });
     gLinks.innerHTML = '';
     gLabels.innerHTML = '';

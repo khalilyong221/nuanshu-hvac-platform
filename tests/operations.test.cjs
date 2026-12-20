@@ -47,7 +47,8 @@ scenario('remote reset survives reload and closes only the linked repair, not a 
   await desk.click('.device-row[data-id="d3"]');
   await desk.click('[data-act="ticket"]');
   await desk.click('[data-section="overview"]');
-  await desk.locator('.project-row[data-id="p1"]').evaluate(el => el.click());
+  await desk.click('[data-overview="projects"]');
+  await desk.click('.project-row[data-id="p1"]');
   await desk.click('[data-ac-act="h-xh|f1"]');
   await app.waitForFunction(() => document.querySelector('.rp-score')?.innerText.includes('91'));
   assert.match(await desk.locator('.order-row').filter({hasText:'主动运维'}).innerText(), /待接单/);
@@ -93,7 +94,8 @@ scenario('revocation clears private telemetry and faults without hiding other pr
 
 scenario('a failed storage write does not mark the device as repaired', async ({app, consolePage: desk}) => {
   await access(app, 'full');
-  await desk.locator('.project-row[data-id="p1"]').evaluate(el => el.click());
+  await desk.click('[data-overview="projects"]');
+  await desk.click('.project-row[data-id="p1"]');
   await desk.evaluate(() => {
     const write = Storage.prototype.setItem;
     Storage.prototype.setItem = function(key, value) {

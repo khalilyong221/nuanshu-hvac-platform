@@ -671,7 +671,21 @@
     }
   });
   var rooms = hvac.rooms.filter(function(r){ return ['living','master','kids','study'].includes(r.key); });
+  // 操作前重读绑定，防止另一标签页刚解绑时旧控件继续发送指令。
+  function boundHome(id){
+    var user = loadSession();
+    HM = hmLoad();
+    if(session && user && session.phone === user.phone){
+      var home = myHomes().find(function(h){ return h.id === id; });
+      if(home) return home;
+    }
+    session = user;
+    goHomeView('list');
+    toast('家庭绑定已变化，请重新选择家庭');
+    return null;
+  }
   function changeRoom(key, patch, message){
+    if(!isFlagship(boundHome(currentHomeId))) return;
     var saved = hvac.set(key, patch);
     keepScroll(render);
     if(!saved) toast('浏览器未能保存设置，请检查本地存储权限');
@@ -1119,7 +1133,15 @@
     var m = Math.max(0, Math.ceil((until - Date.now()) / 60000)), hh = Math.floor(m / 60), mm = m % 60;
     return (hh ? hh + ' 小时 ' : '') + mm + ' 分钟';
   }
-  function hmSave(){ try{ localStorage.setItem(HM_KEY, JSON.stringify(HM)); }catch(e){} }
+  function hmSave(){
+    try{ localStorage.setItem(HM_KEY, JSON.stringify(HM)); return true; }
+    catch(e){
+      HM = hmLoad();
+      keepScroll(render);
+      toast('家庭数据保存失败，修改未生效，请检查浏览器存储');
+      return false;
+    }
+  }
   var HM = hmLoad();
 
   function loadSession(){ try{ var s = JSON.parse(localStorage.getItem(SESSION_KEY)); if(s && s.phone === OLD_DEMO_PHONE) s.phone = DEMO_PHONE; if(s && /^1\d{10}$/.test(s.phone)) return s; }catch(e){} return null; }
@@ -1159,7 +1181,12 @@
     else if(removedCount) toast('服务商已移除 ' + removedCount + ' 个家庭');
     else if(handled.length) toast('您的申请已处理：' + (handled[0].status === 'done' ? '已完成' : '未通过'));
     if(editHomeId && !myHomes().some(function(h){ return h.id === editHomeId; })){ editHomeId = null; if(homeView === 'homeEdit') homeView = 'homes'; }
-    if(currentTab === 'home' || currentTab === 'me' || currentTab === 'service') keepScroll(render);
+    if(currentHomeId && !myHomes().some(function(h){ return h.id === currentHomeId; })){
+      builderOpen = false;
+      goHomeView('list');
+      return;
+    }
+    if(currentTab !== 'history' || added.length) keepScroll(render);
   });
 
   // 服务网点按省份就近分配（与中控台 6 大区运营中心一致）
@@ -1363,14 +1390,13 @@
       if(ef.address.length < 4) e.address = '请填写小区、楼栋和门牌号';
       efErrs = e;
       if(Object.keys(e).length){ render(); focusFirstError(); return; }
-      HM = hmLoad();
-      var h = HM.homes.filter(function(x){ return x.id === editHomeId; })[0];
+      var h = boundHome(editHomeId);
       if(!h){ back(); return; }
       var moved = h.province !== c[0] || h.city !== c[1];
       h.name = ef.name; h.address = ef.address;
       if(moved){ h.province = c[0]; h.city = c[1]; h.lon = c[2]; h.lat = c[3]; h.dealer = c[4]; }
       h.updatedAt = nowStr();
-      hmSave();
+      if(!hmSave()) return;
       editHomeId = null; homeView = 'homes'; render();
       toast('已保存，服务商端同步更新' + (moved ? '，服务网点：' + dealerNames[c[4]] : ''));
     });
@@ -1408,7 +1434,7 @@
       HM = hmLoad();
       HM.requests.push({ id:'r' + Date.now().toString(36), phone:session.phone, kind:'add', province:ra.province, city:ra.city,
         address:ra.address, contact:ra.contact, note:ra.note, status:'pending', createdAt:nowStr(), handledAt:null, result:'' });
-      hmSave();
+      if(!hmSave()) return;
       back();
       toast('申请已提交，服务商会尽快与您联系');
     });
@@ -1448,21 +1474,20 @@
       HM = hmLoad();
       HM.requests.push({ id:'r' + Date.now().toString(36), phone:session.phone, kind:'remove', homeId:h.id, homeName:h.name,
         province:h.province, city:h.city, address:h.address, reason:rr.reason, note:rr.note, status:'pending', createdAt:nowStr(), handledAt:null, result:'' });
-      hmSave();
+      if(!hmSave()) return;
       back();
       toast('申请已提交，服务商核实后处理');
     });
   }
 
   /* ---------- 非演示样板家庭：设备列表 ---------- */
-  var devOn = {};
   function simpleHomeHtml(h){
     return '<div class="np-card"><div class="np-name">' + esc(h.name) + '</div>'
       + '<div class="np-addr">' + cityText(h) + ' · ' + esc(h.address) + '</div>'
       + '<div class="np-meta">' + h.code + ' · ' + dealerNames[h.dealer] + '</div></div>'
       + '<div class="section-label">已接入设备 <span class="mono" style="font-weight:400;color:var(--ink-faint);">' + h.devices.length + ' 台</span></div>'
       + (h.devices.length ? '<div class="room-list">' + h.devices.map(function(d){
-          var on = devOn[d.id] !== false;
+          var on = d.on !== false;
           return '<div class="room-card' + (on ? '' : ' off') + '"><span class="ri">' + NSIcon(deviceIcons[d.type] || 'settings',18) + '</span>'
             + '<span class="rt"><span class="rn">' + d.type + '</span><div class="rv">' + esc(d.room) + ' · ' + (on ? '运行中' : '已关闭') + '</div></span>'
             + '<span class="switch" role="switch" tabindex="0" aria-label="' + d.type + '开关" aria-checked="' + on + '" data-dev="' + d.id + '"></span></div>';
@@ -1470,14 +1495,24 @@
       + '<div class="np-hint" style="margin:10px 4px;">新增或更换设备由服务商上门安装后在后台录入。</div>';
   }
   function bindSimpleHome(){
+    var homeId = currentHomeId;
     document.querySelectorAll('[data-dev]').forEach(function(sw){
-      function toggle(){ var id = sw.getAttribute('data-dev'); devOn[id] = devOn[id] === false; keepScroll(render); }
+      function toggle(){
+        if(homeId !== currentHomeId) return;
+        var home = boundHome(homeId);
+        if(!home) return;
+        var device = home.devices.find(function(d){ return d.id === sw.dataset.dev; });
+        if(!device){ keepScroll(render); return; }
+        device.on = device.on === false;
+        if(hmSave()) keepScroll(render);
+      }
       sw.addEventListener('click', toggle);
       sw.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(); } });
     });
   }
   function notFlagshipNote(tabName){
     var h = currentHome();
+    if(!h) return '<div class="hm-empty"><b>该账号暂未绑定家庭</b><p>请先在首页申请添加家庭。</p></div>';
     return '<div class="hm-empty"><div class="ei">'+NSIcon('clipboard-list',18)+'</div><b>「' + esc(h.name) + '」暂无' + tabName + '</b>'
       + '<p>演示中只有「星海国际公寓 3栋 2703」接入了完整的' + tabName + '数据，可在首页顶部切换家庭查看。</p></div>';
   }
@@ -1537,11 +1572,10 @@
   function bindAccess(){
     document.getElementById('acBack').addEventListener('click', function(){ accessHomeId = null; homeView = 'list'; render(); });
     function update(fn){
-      HM = hmLoad();
-      var h = HM.homes.filter(function(x){ return x.id === accessHomeId; })[0];
+      var h = boundHome(accessHomeId);
       if(!h) return;
       var msg = fn(h);
-      hmSave();
+      if(!hmSave()) return;
       keepScroll(render);
       if(msg) toast(msg);
     }
@@ -1604,18 +1638,20 @@
   };
   var bookingTypes = ['年度保养', '故障维修', '滤网更换', '设备咨询'];
   var bookingSlots = NSBookings.slots;
-  function activeBooking(h){
-    return HM.bookings.filter(function(b){ return b.homeId === h.id && b.phone === session.phone && b.status !== 'cancelled' && b.status !== 'done'; }).slice(-1)[0] || null;
+  function activeBookings(h){
+    return HM.bookings.filter(function(b){ return b.homeId === h.id && b.phone === session.phone && b.status !== 'cancelled' && b.status !== 'done'; }).reverse();
   }
   function dealerCardHtml(h){
-    var d = dealerInfo[h.dealer], b = activeBooking(h);
+    var d = dealerInfo[h.dealer], bookings = activeBookings(h);
     return '<div class="section-label">我的服务商</div>'
       + '<div class="dl-card"><div class="dl-top"><span class="dl-logo">' + d.short + '</span>'
       + '<span class="dl-info"><b>' + dealerNames[h.dealer] + '</b><span>专属服务商 · 负责人 ' + d.manager + ' · 服务时间 8:00–20:00</span></span></div>'
-      + (b ? '<div class="dl-booking"><span class="tag ' + (b.status === 'pending' ? 'warn' : 'good') + '">' + bookingStatus[b.status] + '</span>'
+      + bookings.map(function(b){
+        return '<div class="dl-booking"><span class="tag ' + (b.status === 'pending' ? 'warn' : 'good') + '">' + bookingStatus[b.status] + '</span>'
           + '<span>' + esc(b.type + ' · ' + b.dateLabel + ' ' + b.slot.split(' ')[0] + (b.tech ? ' · 技师 ' + b.tech : '')) + '</span>'
-          + (NSBookings.canCancel(b) ? '<button type="button" class="dl-cancel" data-bk-cancel="' + esc(b.id) + '">取消</button>' : '') + '</div>' : '')
-      + '<div class="dl-actions"><button type="button" class="btn primary sm" data-bk-open="' + h.id + '">' + (b ? '再约一次' : '一键预约') + '</button>'
+          + (NSBookings.canCancel(b) ? '<button type="button" class="dl-cancel" data-bk-cancel="' + esc(b.id) + '">取消</button>' : '') + '</div>';
+      }).join('')
+      + '<div class="dl-actions"><button type="button" class="btn primary sm" data-bk-open="' + h.id + '">' + (bookings.length ? '再约一次' : '一键预约') + '</button>'
       + '<button type="button" class="btn sm" data-dl-call="' + h.id + '">联系负责人</button></div></div>';
   }
   function bindDealerCard(){
@@ -1715,7 +1751,7 @@
       ];
     }
     return [
-      { name:'暖通设备', items: h.devices.length ? h.devices.map(function(d){ return [d.type + ' · ' + d.room, 'ok', devOn[d.id] === false ? '已关闭，未发现异常' : '运行正常']; }) : [['设备', 'ok', '服务商尚未录入设备']] },
+      { name:'暖通设备', items: h.devices.length ? h.devices.map(function(d){ return [d.type + ' · ' + d.room, 'ok', d.on === false ? '已关闭，未发现异常' : '运行正常']; }) : [['设备', 'ok', '服务商尚未录入设备']] },
       { name:'维护', items:[ ['滤网', 'ok', '上次更换 2026 年 7 月'], ['年度保养', 'warn', '距上次保养已 11 个月，建议预约', '年度保养'] ] }
     ];
   }
@@ -1809,6 +1845,7 @@
     if(viewKey !== lastViewKey){ body.scrollTop = 0; lastViewKey = viewKey; }
     if(!session){ body.innerHTML = loginHtml(); bindLogin(); return; }
     var home = currentHome();
+    scenes = NSRooms.scenes.concat(isFlagship(home) && home.customScenes || []);
     if(currentTab==='home'){
       if(homeView==='homes'){ body.innerHTML = homesHtml(); bindHomes(); }
       else if(homeView==='homeEdit' && editHomeId){ body.innerHTML = homeEditHtml(); bindHomeEdit(); }
@@ -1828,8 +1865,8 @@
         else { body.innerHTML = roomDetailHtml(homeView); bindRoomDetail(homeView); }
       }
     }
-    else if(currentTab==='scenes'){ if(home && !isFlagship(home)){ body.innerHTML = notFlagshipNote('场景'); } else { body.innerHTML = scenesHtml(); bindScenes(); } }
-    else if(currentTab==='history'){ if(home && !isFlagship(home)){ body.innerHTML = notFlagshipNote('历史数据'); } else { body.innerHTML = historyHtml(); bindHistory(); } }
+    else if(currentTab==='scenes'){ if(!isFlagship(home)){ body.innerHTML = notFlagshipNote('场景'); } else { body.innerHTML = scenesHtml(); bindScenes(); } }
+    else if(currentTab==='history'){ if(!isFlagship(home)){ body.innerHTML = notFlagshipNote('历史数据'); } else { body.innerHTML = historyHtml(); bindHistory(); } }
     else if(currentTab==='service'){ body.innerHTML = serviceHtml(); bindService(); }
     else if(currentTab==='me'){ body.innerHTML = meHtml(); bindMe(); }
     var title = {scenes:'场景',history:'历史数据',service:'服务',me:'我的'}[currentTab];
@@ -1993,7 +2030,9 @@
   }
 
   function runScene(key){
+    if(!isFlagship(boundHome(currentHomeId))) return;
     var s = scenes.find(function(x){ return x.key === key; });
+    if(!s) return;
     var saved = hvac.run(s);
     keepScroll(render);
     toast(saved ? '已执行「'+s.label+'」，'+s.rooms.length+' 个房间已联动调整' : '浏览器未能保存场景设置');
@@ -2062,7 +2101,11 @@
         if(picked.some(function(p){ return p[1] < 16 || p[1] > 30 || !Number.isInteger(p[1]*2); })){
           toast('请按 0.5℃ 的步长设置 16–30℃ 范围内的温度'); return;
         }
-        scenes.push({ key:'custom'+Date.now(), label:name, icon:'⚙', rooms:picked });
+        var home = boundHome(currentHomeId);
+        if(!isFlagship(home)) return;
+        if(!home.customScenes) home.customScenes = [];
+        home.customScenes.push({ key:'custom'+Date.now(), label:name, rooms:picked });
+        if(!hmSave()) return;
         builderOpen = false;
         toast('已添加场景「'+name+'」');
         render();

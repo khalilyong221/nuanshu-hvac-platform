@@ -564,6 +564,7 @@
     .readout small{ font-size:11px; margin-left:1px }
     .room-mode{ right:9px; font-size:11px; gap:3px }
   }
+  #hpContent :is(button,input,select):disabled{ opacity:.55; cursor:not-allowed; }
 </style>
 
 <div class="shell">
@@ -770,6 +771,7 @@
   /* ---------------- render: sidebar ---------------- */
   function renderNav(){
     document.getElementById('hpNav').innerHTML = tabs.map(function(t){
+      if(t.key === 'me' && childLock) t = {key:t.key, icon:'lock', label:'解锁'};
       var badge = (t.key==='smart' && shAlarms().length) ? '<span class="nbadge">'+shAlarms().length+'</span>' : '';
       return '<button type="button" class="hp-navbtn" data-tab="'+t.key+'" aria-pressed="'+(view.tab===t.key)+'"><span class="ni">'+NSIcon(t.icon,23)+'</span><span>'+t.label+badge+'</span></button>';
     }).join('');
@@ -1089,7 +1091,7 @@
   }
 
   /* ---------------- service tab ---------------- */
-  var repairDraft = { note:'', date:'', slot:'' };
+  var repairDraft = { note:'', date:'', slot:'', phone:'' };
   function repairOptions(items, value){
     return items.map(function(item){
       return '<option value="'+item.value+'"'+(item.value === value ? ' selected' : '')+'>'+item.label+'</option>';
@@ -1102,8 +1104,16 @@
         (open?'<div class="hp-faq-a">'+f.a+'</div>':'')+'</div>';
     }).join('');
 
+    var contacts = panelHome().bindings || [];
+    var contactOptions = contacts.map(function(phone){
+      var masked = phone.slice(0,3) + '****' + phone.slice(-4);
+      return { value:phone, label:'报修联系人 · ' + masked };
+    });
+    if(contacts.length > 1) contactOptions.unshift({value:'', label:'请选择报修联系人'});
+    if(!contacts.length) contactOptions.push({value:'', label:'请先联系服务商绑定业主'});
     var escalateBody = view.escalate
       ? '<div class="hp-worker"><div class="wav"></div><div><div class="wn">预约故障维修 · '+hmEsc(panelHome().name)+'</div><div class="wr">通过本户演示账号提交，服务商确认后分配技师</div></div></div>'+
+        '<select id="hpContact" aria-label="报修联系人">'+repairOptions(contactOptions, repairDraft.phone)+'</select>'+
         '<textarea id="hpDesc" maxlength="120" aria-label="故障描述" placeholder="请简要描述您的问题">'+hmEsc(repairDraft.note)+'</textarea>'+
         '<select id="hpRepairDate" aria-label="上门日期">'+repairOptions(NSBookings.nextDays(), repairDraft.date)+'</select>'+
         '<select id="hpRepairSlot" aria-label="上门时段">'+repairOptions(NSBookings.slots.map(function(s){ return {value:s,label:s}; }), repairDraft.slot)+'</select>'+
@@ -1123,14 +1133,20 @@
     var eb = document.getElementById('hpEscalateBtn'); if(eb) eb.addEventListener('click', function(){ view.escalate = true; render(); });
     if(!view.escalate) return;
     var desc = document.getElementById('hpDesc'), date = document.getElementById('hpRepairDate'), slot = document.getElementById('hpRepairSlot');
+    var contact = document.getElementById('hpContact');
+    contact.addEventListener('change', function(){ repairDraft.phone = contact.value; });
     desc.addEventListener('input', function(){ repairDraft.note = desc.value; });
     date.addEventListener('change', function(){ repairDraft.date = date.value; });
     slot.addEventListener('change', function(){ repairDraft.slot = slot.value; });
     document.getElementById('hpSubmitRepair').addEventListener('click', function(){
-      var error = NSBookings.create({ homeId:'h-xh', phone:'18888888888', type:'故障维修',
+      if(!contact.value){
+        toast(panelHome().bindings.length ? '请选择报修联系人' : '请先联系服务商绑定业主');
+        return;
+      }
+      var error = NSBookings.create({ homeId:'h-xh', phone:contact.value, type:'故障维修',
         date:date.value, slot:slot.value, note:desc.value, source:'硬件面板' });
       if(error){ toast(error); return; }
-      repairDraft = { note:'', date:'', slot:'' };
+      repairDraft = { note:'', date:'', slot:'', phone:'' };
       view.escalate = false; view.faqOpen = null;
       toast('预约已提交，请在「我的」查看服务商确认进度'); render();
     });
@@ -1138,6 +1154,22 @@
 
   /* ---------------- me tab ---------------- */
   var brightness = 78, volume = 40, childLock = false;
+  var CHILD_LOCK_KEY = 'nuanshu-panel-child-lock';
+  try{ childLock = localStorage.getItem(CHILD_LOCK_KEY) === '1'; }catch(e){}
+  window.addEventListener('storage', function(e){
+    if(e.key === CHILD_LOCK_KEY){ childLock = e.newValue === '1'; render(); }
+  });
+  function applyChildLock(content){
+    if(!childLock || !['home','smart','scenes'].includes(view.tab)) return;
+    // 保留导航、查看报警和休眠。使用原生禁用状态同时覆盖触摸和键盘。
+    var browse = '#screenSleep,#hsGo,#hsAlarm,#hpBack,[data-hsq="go"],[data-floor],[data-room]';
+    content.querySelectorAll('button,input,select').forEach(function(el){
+      if(!el.matches(browse)){
+        el.disabled = true;
+        el.title = '儿童锁已开启，请前往「我的」解锁';
+      }
+    });
+  }
   function meHtml(){
     var saved;
     try { saved = JSON.parse(localStorage.getItem(HM_KEY)); } catch(e) {}
@@ -1160,7 +1192,7 @@
       '<div class="hp-card">'+
         '<div class="hp-setrow"><span>屏幕亮度</span><input type="range" id="hpBright" min="20" max="100" value="'+brightness+'"></div>'+
         '<div class="hp-setrow"><span>提示音量</span><input type="range" id="hpVol" min="0" max="100" value="'+volume+'"></div>'+
-        '<div class="hp-setrow"><span>儿童锁</span><button type="button" class="hp-switch" id="hpLock" aria-pressed="'+childLock+'"></button></div>'+
+        '<div class="hp-setrow"><span>儿童锁</span><button type="button" class="hp-switch" id="hpLock" aria-label="儿童锁" aria-pressed="'+childLock+'"></button></div>'+
         '<div class="hp-setrow"><span>自动锁屏<br><small style="color:#adb5b1;">无操作后显示锁屏，轻触进入首页</small></span><span class="hl-opts" role="group" aria-label="自动锁屏时间">'+
           [[10,'10 分钟'],[20,'20 分钟'],[0,'从不']].map(function(o){ return '<button type="button" class="hs-mini" data-idle="'+o[0]+'" aria-pressed="'+(idleMinutes===o[0])+'">'+o[1]+'</button>'; }).join('')+
         '</span></div>'+
@@ -1172,7 +1204,13 @@
     var br = document.getElementById('hpBright');
     br.addEventListener('input', function(e){ brightness = +e.target.value; document.querySelector('.hp-screen').style.filter = 'brightness('+(0.55+brightness/100*0.55)+')'; });
     document.getElementById('hpVol').addEventListener('input', function(e){ volume = +e.target.value; });
-    document.getElementById('hpLock').addEventListener('click', function(){ childLock = !childLock; toast(childLock?'儿童锁已开启':'儿童锁已关闭'); render(); });
+    document.getElementById('hpLock').addEventListener('click', function(){
+      childLock = !childLock;
+      try{ localStorage.setItem(CHILD_LOCK_KEY, childLock ? '1' : '0'); }
+      catch(e){ toast('儿童锁设置仅本页有效，无法保存'); render(); return; }
+      toast(childLock ? '儿童锁已开启，设备和场景仅可查看' : '儿童锁已关闭');
+      render();
+    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-idle]'), function(b){
       b.addEventListener('click', function(){
         idleMinutes = +b.getAttribute('data-idle');
@@ -1191,8 +1229,15 @@
   /* 本面板安装在「星海国际公寓 3栋 2703」；家庭名称与地址来自账号与家庭绑定共享数据（nuanshu-homes-v1），业主可在小程序中修改 */
   var HM_KEY = 'nuanshu-homes-v1';
   function panelHome(){
-    try{ var o = JSON.parse(localStorage.getItem(HM_KEY)); var h = o && o.homes && o.homes.filter(function(x){ return x.id === 'h-xh'; })[0]; if(h) return h; }catch(e){}
-    return { name:'我的一号家', address:'星海国际公寓 3栋 2703' };
+    try{
+      var o = JSON.parse(localStorage.getItem(HM_KEY)) || NSBookings.defaultHomes();
+      var h = o.homes.find(function(x){ return x.id === 'h-xh'; });
+      if(h){
+        h.bindings = h.bindings.map(function(p){ return p === '13800002703' ? '18888888888' : p; });
+        return h;
+      }
+    }catch(e){}
+    return { name:'我的一号家', address:'星海国际公寓 3栋 2703', bindings:[] };
   }
   // 服务商品牌露出：面板上显示负责该家庭的运营中心
   var panelDealers = { 'dl-hd':['华东运营中心','华东','陈海'], 'dl-hn':['华南运营中心','华南','林芳'], 'dl-hb':['华北运营中心','华北','王强'], 'dl-hz':['华中运营中心','华中','赵敏'], 'dl-xn':['西南运营中心','西南','刘洋'], 'dl-db':['东北运营中心','东北','孙磊'] };
@@ -1466,6 +1511,7 @@
     if(viewKey !== render.lastKey){ hc.scrollTop = 0; render.lastKey = viewKey; }
     renderNav();
     bind();
+    applyChildLock(hc);
     tickClock();
     if(brightness!==78 || true){ var scr = document.querySelector('.hp-screen'); if(scr) scr.style.filter = 'brightness('+(0.55+brightness/100*0.55)+')'; }
   }

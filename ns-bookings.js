@@ -62,6 +62,11 @@ window.NSBookings = (function(){
       if(!bound(h, input.phone)) return '当前账号未绑定此家庭，无法提交预约';
       var day = nextDays().find(function(d){ return d.value === input.date; });
       if(!day || slots.indexOf(input.slot) < 0) return '请重新选择有效的上门时间';
+      var duplicate = data.bookings.some(function(b){
+        return b.homeId === h.id && b.type === input.type && b.date === input.date &&
+          b.slot === input.slot && (canCancel(b) || b.status === 'progress');
+      });
+      if(duplicate) return '该家庭在此时段已有同类预约，请勿重复提交';
       var id;
       do { id = 'b' + crypto.getRandomValues(new Uint32Array(1))[0].toString(36).padStart(7,'0'); }
       while(data.bookings.some(function(b){ return b.id === id; }));

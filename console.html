@@ -949,7 +949,8 @@
   /* ---------- toast ---------- */
   var toastEl = document.getElementById('toast');
   var toastTimer = null;
-  function toast(msg){
+  function toast(msg, displayNotice){
+    if(root.classList.contains('is-presenting') && !displayNotice) return;
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
@@ -1100,7 +1101,7 @@
     document.getElementById('onlineChip').textContent = totalOnline.toLocaleString() + ' / ' + totalDevices.toLocaleString() + ' 台设备在线中';
 
     /* ⚠️ 口径分层，别把三个数字当成同一个集合：
-         64 项目 / 2,169 设备 = 6 个运营中心的汇总（全网示意）
+         64 项目 / 2,169 设备 = 6 个运营中心的演示基数，另加独立家庭及其设备
          16 个点             = 地图上的重点项目代表点位
          3 项目 / 18 设备    = 当前演示数据集（有完整设备明细、可下钻）
        注意 projects 在 hmApply() 之后会多出「业主自建家庭」（homeBound:true，deviceIds 为空），
@@ -1181,6 +1182,11 @@
     if(active) restoreProjects = overview.classList.contains('managing');
     showProjects(!active && restoreProjects);
     root.classList.toggle('is-presenting', active);
+    clearTimeout(toastTimer);
+    toastEl.classList.remove('show');
+    toastEl.textContent = '';
+    hideMapTip();
+    renderMap();
     presentMap.setAttribute('aria-pressed', active);
     presentMap.innerHTML = NSIcon(active ? 'minimize' : 'maximize',16) + (active ? '退出展示' : '全屏展示');
   }
@@ -1193,7 +1199,7 @@
     if(root.classList.contains('is-presenting')) return stopPresentation();
     setPresentation(true);
     if(document.fullscreenEnabled && root.requestFullscreen){
-      root.requestFullscreen().catch(function(){ toast('当前浏览器限制全屏，已切换为窗口展示'); });
+      root.requestFullscreen().catch(function(){ toast('当前浏览器限制全屏，已切换为窗口展示', true); });
     }
   });
   document.addEventListener('fullscreenchange',function(){
@@ -1246,6 +1252,8 @@
 
     // 业主申请 / 新建家庭（后台绑定）
     if(selectedRequest){
+      // 新建表单不依赖其他家庭的变化。保留原节点，避免后台刷新丢失草稿和焦点。
+      if(selectedRequest === 'new' && body.querySelector('#nhCreate')) return;
       crumb.innerHTML = '<button id="crumbBack">‹ 返回项目列表</button><span>/</span><span class="cur">'+(selectedRequest === 'new' ? '新建家庭并绑定' : '业主申请')+'</span>';
       document.getElementById('crumbBack').addEventListener('click', function(){ selectedRequest = null; renderProjectPanel(); });
       body.innerHTML = requestPanelHtml();
@@ -1876,12 +1884,15 @@
   // 故障点绘制在最上层
   mapProjects.filter(function(m){ return m.status==='critical'; }).forEach(function(m){ gPins.appendChild(pinEls[m.id]); });
 
+  function pinTitle(m){
+    return m.home && root.classList.contains('is-presenting') ? m.city + '住宅项目' : m.name;
+  }
   function showMapTip(m){
     var xy = mapProject(m.lon, m.lat);
     var box = mapSvg.getBoundingClientRect(), stageBox = mapStage.getBoundingClientRect();
     var s = Math.min(box.width / 772, box.height / 548);
     var ox = (box.width - 772*s) / 2, oy = (box.height - 548*s) / 2;
-    mapTip.innerHTML = '<div class="tn">' + mapStatusMeta[m.status].icon + ' ' + m.name + '</div>'
+    mapTip.innerHTML = '<div class="tn">' + mapStatusMeta[m.status].icon + ' ' + hmEsc(pinTitle(m)) + '</div>'
       + '<div class="ts">' + m.city + ' · ' + (m.home ? '业主家庭 · ' + m.devices + ' 台设备' : m.devices + ' 台设备 · 在线 ' + Math.round(m.online*100) + '%') + '</div>'
       + (m.note ? '<div class="ts">' + m.note + '</div>' : '');
     var z = (stageBox.width / mapStage.offsetWidth) || 1; // 宽屏 zoom 放大时，屏幕坐标换算回布局坐标
@@ -1942,17 +1953,19 @@
       return;
     }
     var meta = mapStatusMeta[m.status];
+    var smallArea = m.area < 10000;
+    var area = smallArea ? m.area : (m.area / 10000).toFixed(1);
     var actions = '';
-    if(m.projectId){ actions += '<button class="btn primary sm" id="mcDetail">查看项目详情 →</button>'; }
-    if(m.status === 'warn' || m.status === 'critical'){ actions += '<button class="btn sm" id="mcFaults">查看故障预警</button>'; }
+    if(m.projectId && !root.classList.contains('is-presenting')){ actions += '<button class="btn primary sm" id="mcDetail">查看项目详情 →</button>'; }
+    if(!root.classList.contains('is-presenting') && (m.status === 'warn' || m.status === 'critical')){ actions += '<button class="btn sm" id="mcFaults">查看故障预警</button>'; }
     actions += '<button class="btn ghost sm" id="mcClear">清除选择</button>';
-    el.innerHTML = '<div class="mc-title">' + m.name + ' <span class="pill ' + meta.pill + '"><span class="pdot"></span>' + meta.icon + ' ' + meta.label + '</span></div>'
+    el.innerHTML = '<div class="mc-title">' + hmEsc(pinTitle(m)) + ' <span class="pill ' + meta.pill + '"><span class="pdot"></span>' + meta.icon + ' ' + meta.label + '</span></div>'
       + '<div class="mc-sub">' + m.city + ' · ' + dealerName(m.dealer) + '</div>'
       + (m.note ? '<div class="mc-sub" style="color:var(--ink-muted);margin-top:6px;">' + m.note + '</div>' : '')
       + '<div class="mc-stats">'
       + '<div class="drawer-stat"><div class="v">' + m.devices + '</div><div class="l">接入设备</div></div>'
       + '<div class="drawer-stat"><div class="v">' + Math.round(m.online*100) + '%' + '</div><div class="l">在线率</div></div>'
-      + '<div class="drawer-stat"><div class="v">' + (m.area/10000).toFixed(1) + '</div><div class="l">面积 万m²</div></div>'
+      + '<div class="drawer-stat"><div class="v">' + area + '</div><div class="l">面积 ' + (smallArea ? 'm²' : '万m²') + '</div></div>'
       + '</div>'
       + '<div class="mc-actions">' + actions + '</div>';
     var b1 = document.getElementById('mcDetail');
@@ -1981,11 +1994,18 @@
     });
   }
 
-  var monthlyNew = [
-    ['25-10',3],['25-11',4],['25-12',2],['26-01',5],['26-02',3],['26-03',6],
-    ['26-04',4],['26-05',7],['26-06',5],['26-07',6],['26-08',8],['26-09',11]
-  ];
+  // 每个自然月的演示基数，按建档时间叠加独立家庭。跨年或跨月后仍归入原月份。
+  var monthlyBaseline = [5,3,6,4,7,5,6,8,11,3,4,2];
   function renderMapTrend(){
+    var now = new Date();
+    var monthlyNew = monthlyBaseline.map(function(_, i){
+      var month = new Date(now.getFullYear(), now.getMonth() - 11 + i, 1);
+      var key = month.getFullYear() + '-' + pad(month.getMonth()+1);
+      var added = HM.homes.filter(function(h){
+        return !h.projectId && h.createdAt.slice(0,7) === key;
+      }).length;
+      return [key.slice(2), monthlyBaseline[month.getMonth()] + added];
+    });
     var max = Math.max.apply(null, monthlyNew.map(function(m){ return m[1]; }));
     document.getElementById('mapTrend').innerHTML =
       '<div class="tm-bars">' + monthlyNew.map(function(m, i){
@@ -2062,7 +2082,8 @@
     }
     items.forEach(function(m){
       var pt=mapProject(m.lon,m.lat), x=pt[0], y=pt[1], dir=m.lab==='l' ? -1 : 1;
-      var name = m.name.length > 8 ? m.name.slice(0,7)+'…' : m.name;
+      var name = pinTitle(m);
+      if(name.length > 8) name = name.slice(0,7)+'…';
       var w=Math.max(88,name.length*16+20), h=34, d=w/2+22;
       var offsets=[[dir*d,-24],[dir*d,24],[-dir*d,24],[-dir*d,-24],[0,54],[0,-54],
         [d,65],[-d,65],[d,-65],[-d,-65],[-d-65,37],[d+65,37],[-d-65,-37],[d+65,-37],
@@ -2102,7 +2123,11 @@
     }
     if(mapSelected){
       var cur = mapProjects.filter(function(x){ return x.id===mapSelected; })[0];
-      if(selectedDealer && cur.dealer !== selectedDealer){ mapSelected = null; }
+      if(!cur || (selectedDealer && cur.dealer !== selectedDealer) ||
+          (mapFilter !== 'all' && cur.status !== mapFilter)){
+        mapSelected = null;
+        hideMapTip();
+      }
     }
     mapStage.closest('.map-panel').classList.toggle('network-wide', !selectedDealer && !mapSelected && mapFilter === 'all');
     PROVINCES.forEach(function(p){
@@ -2112,9 +2137,10 @@
       var el = pinEls[m.id];
       var hide = (mapFilter !== 'all' && m.status !== mapFilter) || (selectedDealer && m.dealer !== selectedDealer);
       el.classList.toggle('dim', !!hide);
+      el.setAttribute('tabindex', hide ? '-1' : '0');
       el.classList.toggle('sel', m.id === mapSelected);
       ['critical','warn','good'].forEach(function(status){ el.classList.toggle(status, m.status === status); });
-      el.setAttribute('aria-label',m.name+'，'+mapStatusMeta[m.status].label);
+      el.setAttribute('aria-label',pinTitle(m)+'，'+mapStatusMeta[m.status].label);
     });
     gLinks.innerHTML = '';
     gLabels.innerHTML = '';
@@ -2402,7 +2428,10 @@
     var m = Math.max(0, Math.ceil((until - Date.now()) / 60000)), hh = Math.floor(m / 60), mm = m % 60;
     return (hh ? hh + ' 小时 ' : '') + mm + ' 分钟';
   }
-  function hmSave(){ try{ localStorage.setItem(HM_KEY, JSON.stringify(HM)); }catch(e){} }
+  function hmSave(){
+    try{ localStorage.setItem(HM_KEY, JSON.stringify(HM)); return true; }
+    catch(e){ HM = hmLoad(); return false; }
+  }
   var HM = hmLoad();
   var selectedRequest = null; // 业主申请 id，或 'new' 表示后台直接新建家庭
 
@@ -2430,8 +2459,11 @@
   var hmDeviceTypes = ['空调主机', '风机盘管', '地暖主机', '新风机组', '生活热水机', '除湿机', '智能门锁', '烟雾报警器', '燃气探测器'];
   var hmHouseTypes = ['公寓', '别墅', '叠墅 / 复式', '自建房'];
 
-  dealers.forEach(function(d){ d.baseProjects = d.projects; });
-  var baseMonthlyNew = monthlyNew[monthlyNew.length - 1][1];
+  dealers.forEach(function(d){
+    d.baseProjects = d.projects;
+    d.baseDevices = d.devices;
+    d.baseOnline = d.devices * d.onlineRate;
+  });
 
   // 把独立的业主家庭并入项目列表、地图与大区统计（星海国际公寓 3栋 2703 属于已有项目 p1）
   function hmApply(){
@@ -2451,9 +2483,14 @@
       mapProjects.push(m);
       addPin(m);
     });
-    var thisMonth = hmNow().slice(0, 7);
-    dealers.forEach(function(d){ d.projects = d.baseProjects + standalone.filter(function(h){ return h.dealer === d.id; }).length; });
-    monthlyNew[monthlyNew.length - 1][1] = baseMonthlyNew + standalone.filter(function(h){ return h.createdAt.slice(0, 7) === thisMonth; }).length;
+    // 每次从演示基数重算，设备关机不等于断网。已有项目下的家庭不重复统计。
+    dealers.forEach(function(d){
+      var homes = standalone.filter(function(h){ return h.dealer === d.id; });
+      var added = homes.reduce(function(sum,h){ return sum + h.devices.length; }, 0);
+      d.projects = d.baseProjects + homes.length;
+      d.devices = d.baseDevices + added;
+      d.onlineRate = (d.baseOnline + added) / d.devices;
+    });
     // 业主预约 → 服务工单（工单号由预约 id 推导，多个中控台窗口保持一致）
     orders = orders.filter(function(o){ return !o.booking; });
     HM.bookings.filter(function(b){ return NSBookings.toOrder[b.status]; }).forEach(function(b){
@@ -2479,7 +2516,12 @@
     if(od && !od.hidden && od.dataset.order){ var still = orders.some(function(o){ return o.id === od.dataset.order; }); if(still) showOrderDetail(od.dataset.order, true); else od.hidden = true; }
   }
   function bookingOrderId(b){ return 'BK-' + b.id.toUpperCase(); }
-  function hmCommit(msg){ hmSave(); hmRefresh(); if(msg) toast(msg); }
+  function hmCommit(msg){
+    var saved = hmSave();
+    hmRefresh();
+    if(!saved) toast('家庭数据保存失败，请检查浏览器存储后重试');
+    else if(msg) toast(msg);
+  }
   window.addEventListener('storage', function(e){
     if(e.key !== HM_KEY) return;
     var before = HM;
